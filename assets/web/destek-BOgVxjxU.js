@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper-CjMaQks1.js";matchMedia(`(prefers-reduced-motion: reduce)`).matches||e(()=>import(`./scroll-CnuAAUr0.js`).then(e=>e.initReveals()),[]);
