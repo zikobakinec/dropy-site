@@ -1,10 +1,10 @@
 import "./styles/site.css";
-import { detectTier, readEnv } from "./scene/tier";
+import { detectTier, readEnv, tierOverride } from "./scene/tier";
 import { initTilt } from "./tilt";
 
 const progress = { current: 0 };
 const env = readEnv();
-const tier = detectTier(env);
+const tier = tierOverride(location.search) ?? detectTier(env);
 document.documentElement.dataset.tier = tier;
 
 initTilt();

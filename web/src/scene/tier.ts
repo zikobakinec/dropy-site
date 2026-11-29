@@ -10,6 +10,12 @@ export function detectTier(e: TierEnv): Tier {
   return "high";
 }
 
+/** Debug switch: ?tier=high|low|none forces a tier (QA on any device). */
+export function tierOverride(search: string): Tier | null {
+  const v = new URLSearchParams(search).get("tier");
+  return v === "high" || v === "low" || v === "none" ? v : null;
+}
+
 export function readEnv(): TierEnv {
   let webgl = false;
   try {

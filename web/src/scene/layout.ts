@@ -61,6 +61,15 @@ export function heroOf(slot: Slot, narrow: boolean): Vec3 {
   return clearOfText(slot.home);
 }
 
+/**
+ * Where a point at depth z appears on the backdrop plane, seen from a camera on
+ * the z axis: x/y grow with distance (perspective), and so does apparent size.
+ */
+export function blobOnBackdrop(x: number, y: number, z: number, cameraZ: number, backdropZ: number): [number, number, number] {
+  const k = (cameraZ - backdropZ) / Math.max(0.1, cameraZ - z);
+  return [x * k, y * k, k];
+}
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const lerp3 = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 

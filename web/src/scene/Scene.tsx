@@ -1,45 +1,78 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { AdaptiveDpr, Center, PerformanceMonitor, Text3D } from "@react-three/drei";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { geo, mat, labelTexture } from "./geometry";
-import { heroOf, makeSlots, targetAt, type Slot } from "./layout";
+import { blobTexture, geo, mat } from "./geometry";
+import { buildStudioEnvironment } from "./studio";
+import { blobOnBackdrop, heroOf, makeSlots, targetAt, type Slot } from "./layout";
 import { OBJECTS } from "./tier";
+import { COLORS } from "../ui/tokens";
+import digits from "./fonts/manrope-800-digits.typeface.json";
 
-export interface SceneProps { tier: "high" | "low"; progress: { current: number } }
+// Postprocessing is the heaviest part of the scene and only runs on the high
+// tier, so it lives in its own chunk, fetched after the scene is on screen.
+const Effects = lazy(() => import("./Effects"));
+const GlassMaterial = lazy(() => import("./high").then((m) => ({ default: m.GlassMaterial })));
+const BackdropShadows = lazy(() => import("./high").then((m) => ({ default: m.BackdropShadows })));
 
-function Shape({ slot }: { slot: Slot }) {
-  const label = useMemo(() => (slot.kind === "tag" ? labelTexture(slot.label) : null), [slot]);
-  useEffect(() => () => label?.dispose(), [label]);
-  if (slot.kind === "tag")
-    return (
-      <group>
-        <mesh geometry={geo.tag} material={slot.label === "-50%" ? mat.teal : mat.coral} castShadow receiveShadow />
-        <mesh geometry={geo.label} position={[-0.1, 0, 0.08]}>
-          <meshBasicMaterial map={label} transparent toneMapped={false} />
-        </mesh>
-        <mesh geometry={geo.label} position={[-0.1, 0, -0.08]} rotation={[0, Math.PI, 0]}>
-          <meshBasicMaterial map={label} transparent toneMapped={false} />
-        </mesh>
-      </group>
-    );
-  if (slot.kind === "percent")
-    return (
-      <group>
-        <mesh geometry={geo.ring} material={mat.coralGloss} position={[-0.26, 0.26, 0]} castShadow />
-        <mesh geometry={geo.ring} material={mat.coralGloss} position={[0.26, -0.26, 0]} castShadow />
-        <mesh geometry={geo.slash} material={mat.coralGloss} rotation={[0, 0, -Math.PI / 4]} castShadow />
-      </group>
-    );
+export type Quality = "high" | "low";
+export interface SceneProps { tier: Quality; progress: { current: number } }
+
+// Shadows fall on an invisible "page" behind the objects, offset down-right as
+// if lit from the top-left, so the objects read as floating above the site.
+const BACKDROP_Z = -5;
+const SHADOW_OFFSET: [number, number] = [0.35, -0.45];
+const font = digits as unknown as Parameters<typeof Text3D>[0]["font"];
+
+function Label({ text, flip = false }: { text: string; flip?: boolean }) {
   return (
-    <group>
-      <mesh geometry={geo.bag} material={mat.paper} castShadow receiveShadow />
-      <mesh geometry={geo.handle} material={mat.teal} position={[0, 0.45, 0]} />
+    <group position={[-0.15, 0, flip ? -0.07 : 0.07]} rotation={[0, flip ? Math.PI : 0, 0]}>
+      <Center>
+        <Text3D font={font} size={0.21} height={0.03} curveSegments={5} bevelEnabled bevelSize={0.006} bevelThickness={0.008} bevelSegments={2} letterSpacing={-0.01} material={mat.label}>
+          {text}
+        </Text3D>
+      </Center>
     </group>
   );
 }
 
-function Floater({ slot, i, count, progress }: { slot: Slot; i: number; count: number; progress: { current: number } }) {
+function Shape({ slot, glass }: { slot: Slot; glass: boolean }) {
+  if (slot.kind === "tag")
+    return (
+      <group>
+        {glass ? (
+          <mesh geometry={geo.tag}>
+            {/* Plain coral until the glass chunk arrives. */}
+            <Suspense fallback={<primitive object={mat.coral} attach="material" />}>
+              <GlassMaterial />
+            </Suspense>
+          </mesh>
+        ) : (
+          <mesh geometry={geo.tag} material={slot.label === "-50%" ? mat.teal : mat.coral} />
+        )}
+        <Label text={slot.label} />
+        <Label text={slot.label} flip />
+      </group>
+    );
+  if (slot.kind === "percent")
+    return (
+      <Center>
+        <Text3D font={font} size={1} height={0.14} curveSegments={10} bevelEnabled bevelSize={0.035} bevelThickness={0.04} bevelSegments={5} material={mat.coralGloss}>
+          %
+        </Text3D>
+      </Center>
+    );
+  return (
+    <group>
+      <mesh geometry={geo.bag} material={mat.paper} />
+      <mesh geometry={geo.handle} material={mat.handle} position={[0, 0.45, 0]} />
+    </group>
+  );
+}
+
+function Floater({ slot, i, count, progress, glass, blob }: { slot: Slot; i: number; count: number; progress: { current: number }; glass: boolean; blob: THREE.Texture | null }) {
   const ref = useRef<THREE.Group>(null);
+  const shadow = useRef<THREE.Mesh>(null);
   const { pointer, viewport } = useThree();
   useFrame((state, dt) => {
     const g = ref.current;
@@ -59,17 +92,52 @@ function Floater({ slot, i, count, progress }: { slot: Slot; i: number; count: n
       g.rotation.x = slot.spin[0] + t * 0.15 + pointer.y * 0.4;
       g.rotation.y = slot.spin[1] + t * 0.2 + pointer.x * 0.5;
     }
+    const s = shadow.current;
+    if (s) {
+      // Baked blob on the backdrop, right behind the object as the camera sees it,
+      // nudged down-right; softer and fainter the further the object floats from it.
+      const [bx, by, bscale] = blobOnBackdrop(g.position.x, g.position.y, g.position.z, state.camera.position.z, BACKDROP_Z);
+      const gap = g.position.z - BACKDROP_Z;
+      s.position.set(bx + SHADOW_OFFSET[0] * gap * 0.2, by + SHADOW_OFFSET[1] * gap * 0.2, BACKDROP_Z);
+      s.scale.setScalar(slot.scale * bscale * (1.2 + gap * 0.08));
+      (s.material as THREE.MeshBasicMaterial).opacity = Math.max(0.06, 0.32 - gap * 0.04);
+    }
   });
   return (
-    <group ref={ref} position={heroOf(slot, window.innerWidth < window.innerHeight)} scale={slot.scale}>
-      <Shape slot={slot} />
-    </group>
+    <>
+      <group ref={ref} position={heroOf(slot, window.innerWidth < window.innerHeight)} scale={slot.scale}>
+        <Shape slot={slot} glass={glass} />
+      </group>
+      {blob && (
+        <mesh ref={shadow} geometry={geo.blob}>
+          <meshBasicMaterial map={blob} transparent depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
+    </>
   );
 }
 
+/** Warm studio light from glowing panels (no HDR file to download), prefiltered once. */
+function Studio() {
+  const gl = useThree((st) => st.gl);
+  const scene = useThree((st) => st.scene);
+  useEffect(() => {
+    const env = buildStudioEnvironment(gl);
+    scene.environment = env;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+    };
+  }, [gl, scene]);
+  return null;
+}
+
 export function Scene({ tier, progress }: SceneProps) {
-  const count = OBJECTS[tier];
-  const slots = useMemo(() => makeSlots(count), [count]);
+  const [quality, setQuality] = useState<Quality>(tier);
+  const count = OBJECTS[quality];
+  const slots = useMemo(() => makeSlots(OBJECTS[tier]), [tier]);
+  const glassIdx = useMemo(() => new Set(slots.flatMap((s, i) => (s.kind === "tag" ? [i] : [])).slice(0, 2)), [slots]);
+  const blob = useMemo(() => (quality === "low" ? blobTexture() : null), [quality]);
   const [active, setActive] = useState(true);
 
   // Stop rendering in a background tab.
@@ -78,23 +146,33 @@ export function Scene({ tier, progress }: SceneProps) {
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
+  useEffect(() => () => blob?.dispose(), [blob]);
 
+  const high = quality === "high";
   return (
     <Canvas
       dpr={tier === "high" ? [1, 2] : [1, 1.25]}
-      shadows={tier === "high"}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0, 8], fov: 40 }}
-      gl={{ antialias: tier === "high", alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: !high, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       eventSource={document.body}
       eventPrefix="client"
     >
-      <ambientLight intensity={0.7} />
-      <hemisphereLight args={["#fff6ea", "#146b68", 0.5]} />
-      <directionalLight position={[4, 6, 5]} intensity={1.6} castShadow={tier === "high"} shadow-mapSize={[1024, 1024]} />
-      {slots.map((s, i) => (
-        <Floater key={i} slot={s} i={i} count={count} progress={progress} />
-      ))}
+      {/* A slow device drops to the low look for the rest of the visit instead of stuttering. */}
+      <PerformanceMonitor onDecline={() => setQuality("low")} flipflops={2} onFallback={() => setQuality("low")} />
+      <AdaptiveDpr pixelated={false} />
+      <Suspense fallback={null}>
+        <Studio />
+        {slots.slice(0, count).map((s, i) => (
+          <Floater key={i} slot={s} i={i} count={count} progress={progress} glass={high && glassIdx.has(i)} blob={blob} />
+        ))}
+      </Suspense>
+      {high && (
+        <Suspense fallback={null}>
+          <BackdropShadows position={[SHADOW_OFFSET[0], SHADOW_OFFSET[1], BACKDROP_Z]} />
+          <Effects />
+        </Suspense>
+      )}
     </Canvas>
   );
 }

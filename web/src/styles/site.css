@@ -11,6 +11,8 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.1; margin: 0; lett
 
 /* 3D canvas: fixed behind everything, decorative */
 #scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity .4s; }
+/* Light vignette over the 3D layer only (a postprocessing vignette would darken just the pixels where an object is). */
+#scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20,33,61,.045) 100%); }
 @media (max-width: 767px) { #scene { opacity: .4; } }
 .scene-fallback { position: absolute; right: 4%; top: 18%; width: min(46vw, 520px); aspect-ratio: 1; pointer-events: none; z-index: 0; display: none; }
 html[data-tier="none"] .scene-fallback { display: block; }
