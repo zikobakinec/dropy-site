@@ -4,7 +4,10 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { blobTexture, geo, mat } from "./geometry";
 import { buildStudioEnvironment } from "./studio";
-import { blobOnBackdrop, heroOf, makeSlots, targetAt, type Slot } from "./layout";
+import { blobOnBackdrop, heroOf, makeSlots, type Slot } from "./layout";
+import { cameraZ, objectPose, ranks } from "./story";
+import { Phone } from "./Phone";
+import { damp, damp3, dampE } from "maath/easing";
 import { OBJECTS } from "./tier";
 import { COLORS } from "../ui/tokens";
 import digits from "./fonts/manrope-800-digits.typeface.json";
@@ -16,7 +19,7 @@ const GlassMaterial = lazy(() => import("./high").then((m) => ({ default: m.Glas
 const BackdropShadows = lazy(() => import("./high").then((m) => ({ default: m.BackdropShadows })));
 
 export type Quality = "high" | "low";
-export interface SceneProps { tier: Quality; progress: { current: number } }
+export interface SceneProps { tier: Quality; story: { s: number } }
 
 // Shadows fall on an invisible "page" behind the objects, offset down-right as
 // if lit from the top-left, so the objects read as floating above the site.
@@ -70,37 +73,54 @@ function Shape({ slot, glass }: { slot: Slot; glass: boolean }) {
   );
 }
 
-function Floater({ slot, i, count, progress, glass, blob }: { slot: Slot; i: number; count: number; progress: { current: number }; glass: boolean; blob: THREE.Texture | null }) {
+interface FloaterProps { slot: Slot; order: number; count: number; rank: number; ofKind: number; story: { s: number }; glass: boolean; blob: THREE.Texture | null }
+
+function Floater({ slot, order, count, rank, ofKind, story, glass, blob }: FloaterProps) {
   const ref = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Mesh>(null);
   const { pointer, viewport } = useThree();
+  // Each object floats on its own two frequencies, so the hero never looks like a loop.
+  const f1 = 0.55 + (slot.phase % 1) * 0.5, f2 = 0.31 + ((slot.phase * 3.7) % 1) * 0.4;
   useFrame((state, dt) => {
     const g = ref.current;
     if (!g) return;
     const narrow = viewport.aspect < 1;
-    const [x, y, z] = targetAt(slot, i, count, progress.current, narrow);
-    const k = 1 - Math.exp(-dt * 3);
+    const pose = objectPose(heroOf(slot, narrow), slot.kind, rank, ofKind, order, count, story.s, narrow);
     const t = state.clock.elapsedTime;
-    g.position.x += (x + pointer.x * 0.3 - g.position.x) * k;
-    g.position.y += (y + Math.sin(t * 0.8 + slot.phase) * 0.15 + pointer.y * 0.2 - g.position.y) * k;
-    g.position.z += (z - g.position.z) * k;
+    const free = pose.free;
+    // Pointer pull is stronger for nearer objects (parallax); everything springs back with maath damping.
+    const depth = 1 + pose.pos[2] * 0.12;
+    const target: [number, number, number] = [
+      pose.pos[0] + free * (Math.sin(t * f2 + slot.phase) * 0.18 + pointer.x * 0.45 * depth),
+      pose.pos[1] + free * (Math.sin(t * f1 + slot.phase) * 0.2 + pointer.y * 0.3 * depth),
+      pose.pos[2] + free * Math.sin(t * f2 * 0.7 + slot.phase) * 0.25,
+    ];
+    damp3(g.position, target, free > 0.5 ? 0.45 : 0.14, dt);
+    damp(g.scale, "x", slot.scale * pose.scale, 0.12, dt);
+    g.scale.y = g.scale.z = g.scale.x;
+    g.visible = g.scale.x > 0.01;
+    let rx: number, ry: number, rz: number;
     if (slot.kind === "tag") {
-      g.rotation.x = Math.sin(t * 0.6 + slot.phase) * 0.25 + pointer.y * 0.3;
-      g.rotation.y = Math.sin(t * 0.5 + slot.phase) * 0.45 + pointer.x * 0.4;
-      g.rotation.z = Math.sin(t * 0.4 + slot.phase) * 0.15;
+      rx = Math.sin(t * f1 + slot.phase) * 0.3 + pointer.y * 0.35;
+      ry = Math.sin(t * f2 + slot.phase) * 0.55 + pointer.x * 0.45;
+      rz = Math.sin(t * 0.4 + slot.phase) * 0.18;
     } else {
-      g.rotation.x = slot.spin[0] + t * 0.15 + pointer.y * 0.4;
-      g.rotation.y = slot.spin[1] + t * 0.2 + pointer.x * 0.5;
+      rx = slot.spin[0] + t * 0.15 * f1 + pointer.y * 0.4;
+      ry = slot.spin[1] + t * 0.2 * f2 + pointer.x * 0.5;
+      rz = 0;
     }
-    const s = shadow.current;
-    if (s) {
+    // In rows and in flight the objects calm down and turn their face to the camera.
+    dampE(g.rotation, [rx * free + 0.08 * (1 - free), ry * free - 0.35 * (1 - free), rz * free], free > 0.5 ? 0.08 : 0.2, dt);
+    const sh = shadow.current;
+    if (sh) {
       // Baked blob on the backdrop, right behind the object as the camera sees it,
       // nudged down-right; softer and fainter the further the object floats from it.
       const [bx, by, bscale] = blobOnBackdrop(g.position.x, g.position.y, g.position.z, state.camera.position.z, BACKDROP_Z);
       const gap = g.position.z - BACKDROP_Z;
-      s.position.set(bx + SHADOW_OFFSET[0] * gap * 0.2, by + SHADOW_OFFSET[1] * gap * 0.2, BACKDROP_Z);
-      s.scale.setScalar(slot.scale * bscale * (1.2 + gap * 0.08));
-      (s.material as THREE.MeshBasicMaterial).opacity = Math.max(0.06, 0.32 - gap * 0.04);
+      sh.position.set(bx + SHADOW_OFFSET[0] * gap * 0.2, by + SHADOW_OFFSET[1] * gap * 0.2, BACKDROP_Z);
+      sh.scale.setScalar(g.scale.x * bscale * (1.2 + gap * 0.08));
+      sh.visible = g.visible;
+      (sh.material as THREE.MeshBasicMaterial).opacity = Math.max(0.06, 0.32 - gap * 0.04);
     }
   });
   return (
@@ -115,6 +135,14 @@ function Floater({ slot, i, count, progress, glass, blob }: { slot: Slot; i: num
       )}
     </>
   );
+}
+
+/** Dolly-in while the phone turns to the camera at the end of the story. */
+function CameraRig({ story }: { story: { s: number } }) {
+  useFrame((state, dt) => {
+    damp(state.camera.position, "z", cameraZ(story.s, state.viewport.aspect < 1), 0.25, dt);
+  });
+  return null;
 }
 
 /** Warm studio light from glowing panels (no HDR file to download), prefiltered once. */
@@ -132,10 +160,12 @@ function Studio() {
   return null;
 }
 
-export function Scene({ tier, progress }: SceneProps) {
+export function Scene({ tier, story }: SceneProps) {
   const [quality, setQuality] = useState<Quality>(tier);
   const count = OBJECTS[quality];
   const slots = useMemo(() => makeSlots(OBJECTS[tier]), [tier]);
+  const live = useMemo(() => slots.slice(0, count), [slots, count]);
+  const kinds = useMemo(() => ranks(live), [live]);
   const glassIdx = useMemo(() => new Set(slots.flatMap((s, i) => (s.kind === "tag" ? [i] : [])).slice(0, 2)), [slots]);
   const blob = useMemo(() => (quality === "low" ? blobTexture() : null), [quality]);
   const [active, setActive] = useState(true);
@@ -154,7 +184,7 @@ export function Scene({ tier, progress }: SceneProps) {
       dpr={tier === "high" ? [1, 2] : [1, 1.25]}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0, 8], fov: 40 }}
-      gl={{ antialias: !high, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+      gl={{ antialias: !high, alpha: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.05 }}
       eventSource={document.body}
       eventPrefix="client"
     >
@@ -163,8 +193,10 @@ export function Scene({ tier, progress }: SceneProps) {
       <AdaptiveDpr pixelated={false} />
       <Suspense fallback={null}>
         <Studio />
-        {slots.slice(0, count).map((s, i) => (
-          <Floater key={i} slot={s} i={i} count={count} progress={progress} glass={high && glassIdx.has(i)} blob={blob} />
+        <CameraRig story={story} />
+        <Phone story={story} count={count} />
+        {live.map((s, i) => (
+          <Floater key={i} slot={s} order={i} count={count} rank={kinds.rank[i]!} ofKind={kinds.perKind[s.kind]} story={story} glass={high && glassIdx.has(i)} blob={blob} />
         ))}
       </Suspense>
       {high && (

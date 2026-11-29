@@ -22,8 +22,9 @@ export default function Effects() {
   return (
     <EffectComposer multisampling={0} frameBufferType={THREE.HalfFloatType} enableNormalPass>
       <SSAO samples={16} rings={4} radius={0.12} intensity={18} luminanceInfluence={0.6} worldDistanceThreshold={6} worldDistanceFalloff={1} worldProximityThreshold={0.6} worldProximityFalloff={0.3} color={new THREE.Color("#3a2a26")} />
-      <Bloom mipmapBlur luminanceThreshold={0.95} luminanceSmoothing={0.1} intensity={0.35} />
-      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      {/* Threshold above 1: only HDR highlights (label glow, screen flash) bloom, never the lit screen or paper. */}
+      <Bloom mipmapBlur luminanceThreshold={1.05} luminanceSmoothing={0.04} intensity={0.45} />
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
       <SMAA />
     </EffectComposer>
   );

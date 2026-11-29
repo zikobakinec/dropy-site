@@ -67,5 +67,5 @@ export const mat = {
   paper: new THREE.MeshPhysicalMaterial({ color: COLORS.paper, roughness: 0.95, sheen: 0.6, sheenRoughness: 0.8, sheenColor: new THREE.Color("#fff6e8") }),
   handle: new THREE.MeshPhysicalMaterial({ color: COLORS.accent, roughness: 0.5 }),
   // Labels glow just past the bloom threshold, so only they get a soft halo.
-  label: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff", emissiveIntensity: 0.85, roughness: 0.4 }),
+  label: new THREE.MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff", emissiveIntensity: 1.1, roughness: 0.4 }),
 };

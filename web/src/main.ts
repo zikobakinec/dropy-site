@@ -2,7 +2,8 @@ import "./styles/site.css";
 import { detectTier, readEnv, tierOverride } from "./scene/tier";
 import { initTilt } from "./tilt";
 
-const progress = { current: 0 };
+// Scroll story value 0..5, written by scroll.ts and read every frame by the 3D scene.
+const story = { s: 0 };
 const env = readEnv();
 const tier = tierOverride(location.search) ?? detectTier(env);
 document.documentElement.dataset.tier = tier;
@@ -20,14 +21,19 @@ if (!env.reducedMotion) {
       track.appendChild(clone);
     }
   }
-  import("./scroll").then((m) => {
+  import("./scroll").then(async (m) => {
+    // Split only once the web fonts are in, or the line breaks would be measured with the fallback font.
+    await document.fonts.ready.catch(() => undefined);
+    m.initSmoothScroll();
+    m.revealHeadline();
+    m.revealTitles();
     m.initReveals();
-    if (tier !== "none") m.trackProgress(progress);
+    if (tier !== "none") m.trackStory(story);
   });
 }
 
 if (tier !== "none") {
-  const start = () => import("./scene/mount").then((m) => m.mountScene(tier, progress));
+  const start = () => import("./scene/mount").then((m) => m.mountScene(tier, story));
   if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2000 });
   else setTimeout(start, 600);
 }
