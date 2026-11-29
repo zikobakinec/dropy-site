@@ -229,7 +229,19 @@ export function isHttpUrl(u) {
 
 // ---------- page chrome ----------
 
-function head({ title, description, path, extra = "", image = `${SITE}/assets/icon.png` }) {
+// 1200×630 share banner (SEO audit 2026-11-29): the 192 px app icon showed as a
+// tiny thumbnail when a page was shared on WhatsApp / Facebook / X.
+export const OG_IMAGE = `${SITE}/assets/og-image.png`;
+
+/** Google cuts a snippet at ~160 chars: longer ones end on a whole word + "…". */
+export function clampDescription(text, max = 160) {
+  const t = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  return `${t.slice(0, max - 1).replace(/[\s,.;:—-]+\S*$/, "")}…`;
+}
+
+function head({ title, description: rawDescription, path, extra = "", image = OG_IMAGE }) {
+  const description = clampDescription(rawDescription);
   return `<!DOCTYPE html>
 <html lang="az">
   <head>
@@ -243,6 +255,10 @@ function head({ title, description, path, extra = "", image = `${SITE}/assets/ic
     <meta property="og:url" content="${SITE}${path}" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="${esc(image)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${esc(title)}" />
+    <meta name="twitter:description" content="${esc(description)}" />
+    <meta name="twitter:image" content="${esc(image)}" />
     <meta name="google-play-app" content="app-id=az.endirim.aqreqatoru" />
     <link rel="icon" href="/assets/icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -504,6 +520,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map() } =
           : { path: `/endirimler/${c.slug}/`, name: c.name_az ?? c.slug, count: byCategory.get(c.slug).items.length };
       })) +
       appBanner() +
+      `      <h2>${esc(st.name)}-in ən böyük endirimləri</h2>\n` +
       grid(FULL_CATALOG ? items : items.slice(0, PAGE_TOP), { showStore: false }) +
       (FULL_CATALOG ? "" : inApp(items.length, Math.min(items.length, PAGE_TOP))) +
       foot(updated);
@@ -669,7 +686,7 @@ ${listed.length ? `    ${itemListLd(`${ev.name} endirimləri`, listed)}
 // description was generic. Now the discount and count come first and the
 // description names real deals with their discount.
 export function storeTitle(name, count, best, month) {
-  return `${name} endirimləri${best ? ` ${best}%-dək` : ""} — ${count} aksiya, kataloq (${month}) | Dropy.az`;
+  return `${name} endirimləri${best ? ` ${best}%-dək` : ""} — ${count} aksiya (${month}) | Dropy.az`;
 }
 
 export function storeDescription(name, items, month) {
@@ -697,7 +714,8 @@ function emptyStorePage(slug, name, updated) {
       title: `${name} endirimləri, aksiyaları və kataloqu | Dropy.az`,
       description: `${name}-in hazırda aktiv endirimi yoxdur. Yeni endirim çıxanda Dropy tətbiqi bildiriş göndərir.`,
       path,
-      extra: `    ${crumbs.ld}\n`,
+      // No deals = a thin page: kept for visitors, but out of the index and the sitemap (SEO audit 2026-11-29).
+      extra: `    <meta name="robots" content="noindex, follow" />\n    ${crumbs.ld}\n`,
     }) +
     crumbs.html +
     `      <h1>${esc(name)} endirimləri və kataloqu</h1>
@@ -956,7 +974,7 @@ export function dealsBlock(items) {
       const href = esc(campaignPath(c));
       return `
           <a class="deal-card" href="${href}">
-            <span class="deal-img"><img src="${esc(thumb(c.image_url))}" alt=""" loading="lazy" referrerpolicy="no-referrer" /><span class="deal-badge">${esc(badge(c))}</span></span>
+            <span class="deal-img"><img src="${esc(thumb(c.image_url))}" alt="${esc(c.title)}" loading="lazy" referrerpolicy="no-referrer" /><span class="deal-badge">${esc(badge(c))}</span></span>
             <span class="deal-store">${esc(c.stores?.name ?? "")}</span>
             <span class="deal-title">${esc(c.title)}</span>
           </a>`;
@@ -1089,6 +1107,28 @@ function itemCard(it, storeLogo) {
 `;
 }
 
+/** ItemList of the jurnal products shown on the page (they have no pages of their own, so no url). */
+export function jurnalItemListLd(name, items, path) {
+  const priced = items.filter((it) => manat(it.price));
+  return jsonLd({
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    url: `${SITE}${path}`,
+    numberOfItems: priced.length,
+    itemListElement: priced.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: it.title,
+        ...(isHttpUrl(it.image_url) ? { image: thumb(it.image_url, 1080, "jpg") } : {}),
+        offers: { "@type": "Offer", price: Number(it.price).toFixed(2), priceCurrency: "AZN" },
+      },
+    })),
+  });
+}
+
 /** The market's own catalog files (market_catalogs RPC, migration 0092): one button each. */
 export function catalogLinks(catalogs, name) {
   const list = (catalogs ?? []).filter((c) => isHttpUrl(c.source_url));
@@ -1140,10 +1180,10 @@ export function buildJurnal(markets, now = new Date()) {
     const others = live.filter((o) => o !== m);
     pages[path] =
       head({
-        title: `${name} endirim jurnalı — ${m.total} məhsul${ends ? `, ${ends}dək` : ""} (${month}) | Dropy.az`,
+        title: `${name} endirim jurnalı — ${m.total} məhsul${ends ? `, ${ends}dək` : ` (${month})`} | Dropy.az`,
         description: `${name} endirim jurnalı və kataloqu: ${m.total} endirimli məhsul${best ? `, ${best}%-dək` : ""}. ${examples.join(", ")}${examples.length ? " və digərləri. " : ""}Hər gün yenilənir.`,
         path,
-        extra: `    ${crumbs.ld}\n`,
+        extra: `    ${crumbs.ld}\n    ${jurnalItemListLd(`${name} endirim jurnalı`, shown, path)}\n`,
       }) +
       crumbs.html +
       `      <h1>${esc(name)} endirim jurnalı</h1>
@@ -1391,7 +1431,7 @@ async function main() {
   // daily and matter most, so Google sees them separately from short-lived deals.
   const day = updated.slice(0, 10);
   const sitemaps = {
-    "sitemap-stores.xml": ["/", "/destek/", "/endirimler/", ...EVENTS.map((ev) => `/endirimler/${ev.slug}/`), ...jurnalUrls, "/magazalar/", ...Object.keys(registry).map((s) => `/magaza/${urlSlug(s)}/`), ...storeCats.map((sc) => sc.path)],
+    "sitemap-stores.xml": ["/", "/destek/", "/endirimler/", ...EVENTS.map((ev) => `/endirimler/${ev.slug}/`), ...jurnalUrls, "/magazalar/", ...Object.keys(registry).filter((s) => active.has(s)).map((s) => `/magaza/${urlSlug(s)}/`), ...storeCats.map((sc) => sc.path)],
     "sitemap-categories.xml": categories.map((c) => `/endirimler/${c.slug}/`),
     "sitemap-deals.xml": campaigns.filter((c) => !isThinCampaign(c)).map((c) => campaignPath(c)),
   };

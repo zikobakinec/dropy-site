@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks } from "./generate.mjs";
+import { esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -54,7 +54,7 @@ test("middle way: hub, category and store pages each show their best few deals (
     "/magaza/bravo/", "/magaza/era/", "/magazalar/",
   ]);
   assert.match(pages["/magaza/era/"], /<h1>ERA endirimləri və kataloqu<\/h1>/);
-  assert.match(pages["/magaza/era/"], /<title>ERA endirimləri 40%-dək — 1 aksiya, kataloq \(Oktyabr 2026\) \| Dropy\.az<\/title>/);
+  assert.match(pages["/magaza/era/"], /<title>ERA endirimləri 40%-dək — 1 aksiya \(Oktyabr 2026\) \| Dropy\.az<\/title>/);
   // Every page's footer links the strongest pages (internal linking, 2026-11-10).
   assert.match(pages["/magaza/era/"], /class="popular"><a href="\/magaza\/bravo\/">BRAVO endirimləri<\/a>/);
   assert.match(pages["/magaza/era/"], /class="intro"/);
@@ -266,8 +266,8 @@ test("ItemList JSON-LD only links deals that have their own page", () => {
 });
 
 test("store title leads with the discount; description names real deals", () => {
-  assert.equal(storeTitle("ERA", 50, 43, "Noyabr 2026"), "ERA endirimləri 43%-dək — 50 aksiya, kataloq (Noyabr 2026) | Dropy.az");
-  assert.equal(storeTitle("ERA", 3, 0, "Noyabr 2026"), "ERA endirimləri — 3 aksiya, kataloq (Noyabr 2026) | Dropy.az");
+  assert.equal(storeTitle("ERA", 50, 43, "Noyabr 2026"), "ERA endirimləri 43%-dək — 50 aksiya (Noyabr 2026) | Dropy.az");
+  assert.equal(storeTitle("ERA", 3, 0, "Noyabr 2026"), "ERA endirimləri — 3 aksiya (Noyabr 2026) | Dropy.az");
   const items = [row("a1", "era", 43), row("a2", "era", 20), row("a3", "era", 10)];
   items[0].title = "Samsung Galaxy A55 smartfonu 8/256 GB qara rəngdə yeni model";
   const d = storeDescription("ERA", items, "Noyabr 2026");
@@ -318,7 +318,7 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.equal(live.length, 2);
   const araz = pages[jurnalPath("araz-market-seed")];
   assert.equal(jurnalPath("araz-market-seed"), "/endirim-jurnali/araz-market/");
-  assert.match(araz, /<title>Araz Market endirim jurnalı — 593 məhsul, 2 dekabrdək \(Noyabr 2026\) \| Dropy\.az<\/title>/);
+  assert.match(araz, /<title>Araz Market endirim jurnalı — 593 məhsul, 2 dekabrdək \| Dropy\.az<\/title>/);
   assert.match(araz, /<h1>Araz Market endirim jurnalı<\/h1>/);
   assert.match(araz, /<s>9,55 ₼<\/s> <b>3,49 ₼<\/b>/);
   assert.equal((araz.match(/<article class="card">/g) || []).length, JURNAL_TOP);
@@ -372,4 +372,37 @@ test("photos go through wsrv so iPhone HEIC uploads show in every browser (2026-
   assert.equal(thumb(once), once, "never double-proxied");
   const { pages } = buildSite([row(1, "era", 40)], new Date("2026-10-16T08:00:00Z"));
   assert.match(pages["/magaza/era/"], /<img src="https:\/\/wsrv\.nl\/\?url=https%3A%2F%2Fshop\.az%2F1\.jpg&amp;w=480/);
+});
+
+test("SEO audit 2026-11-29: landing deal photos carry the title as alt (was a broken alt=\"\"\")", () => {
+  const html = dealsBlock([{ id: "abc12345-x", title: "Robot \"X\"", image_url: "https://a.test/1.jpg", discount_type: "percent", discount_value: 40, stores: { slug: "era", name: "ERA" } }]);
+  assert.ok(!html.includes('alt="""'));
+  assert.match(html, /alt="Robot &quot;X&quot;"/);
+});
+
+test("SEO audit 2026-11-29: every page shares the 1200×630 banner and has Twitter tags", () => {
+  const { pages } = buildSite([row(1, "era", 40)], new Date("2026-10-16T08:00:00Z"));
+  const hub = pages["/endirimler/"];
+  assert.ok(hub.includes(`<meta property="og:image" content="${OG_IMAGE}" />`));
+  assert.ok(hub.includes('<meta name="twitter:card" content="summary_large_image" />'));
+  assert.ok(hub.includes(`<meta name="twitter:image" content="${OG_IMAGE}" />`));
+});
+
+test("SEO audit 2026-11-29: descriptions are cut on a whole word at 160 chars", () => {
+  assert.equal(clampDescription("qısa  mətn"), "qısa mətn");
+  const long = "Elektronika üzrə 936 aktiv endirim: Texno Home, Kontakt Home, Soliton, Music Gallery, İrşad Electronics, Baku Electronics və digərləri. Real qiymətlər, mağazanın öz saytından.";
+  const out = clampDescription(long);
+  assert.ok(out.length <= 160, `${out.length}`);
+  assert.ok(out.endsWith("…"));
+  assert.ok(long.startsWith(out.slice(0, -1)));
+});
+
+test("SEO audit 2026-11-29: jurnal ItemList lists only priced products, as Product offers", () => {
+  const ld = jurnalItemListLd("Araz endirim jurnalı", [
+    { title: "Süd", price: 1.2, image_url: "https://x.test/s.jpg" },
+    { title: "Qiymətsiz", price: null },
+  ], "/endirim-jurnali/araz-market/");
+  const data = JSON.parse(ld.replace(/^<script[^>]*>|<\/script>$/g, ""));
+  assert.equal(data.numberOfItems, 1);
+  assert.deepEqual(data.itemListElement[0].item.offers, { "@type": "Offer", price: "1.20", priceCurrency: "AZN" });
 });
