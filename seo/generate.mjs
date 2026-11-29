@@ -991,13 +991,25 @@ function initials(name) {
     .join("");
 }
 
+/** Google favicon URLs default to 128 px; ask for 256 (the largest it serves) so logos stay sharp on retina. */
+export function sharperLogo(url) {
+  return String(url).replace(/(google\.com\/s2\/favicons\?[^#]*?[?&]sz=)\d+/, (_, head) => `${head}256`);
+}
+
+/** Same coral / teal / navy pick as web/src/logos.ts, so a store keeps its colour. */
+export function monogramTone(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return ["coral", "teal", "navy"][h % 3];
+}
+
 export function storesBlock(stores) {
   return stores
     .map((s) => {
       const logo = s.items.find((c) => isHttpUrl(c.stores?.logo_url))?.stores.logo_url;
       const mark = logo
-        ? `<img src="${esc(thumb(logo, 160))}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
-        : `<span class="store-initials">${esc(initials(s.name))}</span>`;
+        ? `<img src="${esc(thumb(sharperLogo(logo), 160))}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer" />`
+        : `<span class="store-initials tone-${monogramTone(s.name)}">${esc(initials(s.name))}</span>`;
       return `
           <a class="store-chip" href="/magaza/${esc(urlSlug(s.slug))}/">${mark}<span>${esc(s.name)}</span></a>`;
     })

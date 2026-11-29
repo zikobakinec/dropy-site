@@ -5,6 +5,8 @@ import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
+export { initMagnetic, initCursor } from "./interactions";
+
 // Everything in this file runs only without prefers-reduced-motion (see main.ts).
 
 /**

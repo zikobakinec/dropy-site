@@ -185,6 +185,7 @@ export function Scene({ tier, story }: SceneProps) {
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0, 8], fov: 40 }}
       gl={{ antialias: !high, alpha: true, powerPreference: "high-performance", toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1.05 }}
+      onCreated={() => requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event("scene-ready"))))}
       eventSource={document.body}
       eventPrefix="client"
     >
