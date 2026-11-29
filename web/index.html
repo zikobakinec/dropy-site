@@ -20,6 +20,7 @@
     <meta name="twitter:title" content="Dropy.az — Azərbaycandakı bütün endirimlər bir tətbiqdə" />
     <meta name="twitter:description" content="Dropy.az Azərbaycandakı mağazaların öz saytlarındakı aktual endirim, kampaniya və aksiyaları pulsuz bir tətbiqdə toplayır: elektronika, geyim, market." />
     <meta name="twitter:image" content="https://dropy.az/assets/og-image.png" />
+    <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js-split")</script>
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -40,7 +41,8 @@
 
     <main id="main">
       <section class="hero" id="top">
-        <div class="scene-fallback" aria-hidden="true"><i>-30%</i><i>-50%</i><i>-20%</i><b>%</b></div>
+        <div class="scene-loader" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="scene-fallback" aria-hidden="true"><img src="/assets/scene-poster.webp" alt="" width="960" height="820" loading="lazy" decoding="async" /></div>
         <div class="wrap">
           <span class="eyebrow">Pulsuz endirim tətbiqi</span>
           <h1>Azərbaycandakı bütün <em>endirimlər</em> bir tətbiqdə</h1>

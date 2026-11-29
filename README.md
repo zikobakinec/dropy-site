@@ -13,6 +13,19 @@ Source is `web/` (Vite + React + TypeScript; the 3D hero is React Three Fiber + 
 
 `web/src/ui/` (tokens) is meant to be shared with the planned seller panel (`/panel`, phase 2).
 
+### 3D landing architecture (redesign 2026-11)
+
+The page stays static HTML; React mounts only the decorative `#scene` canvas.
+
+- **Tiers** (`scene/tier.ts`): `high` (16 objects, glass, contact shadows, postprocessing), `low` (9 objects, baked blob shadows, no effects), `none` (no WebGL or `prefers-reduced-motion`: the static still `assets/scene-poster.webp`). `PerformanceMonitor` drops `high` to `low` on slow devices. Force one with `?tier=high|low|none`; it also starts the 3D layer at once, for QA.
+- **Loading**: the 3D layer starts on the first interaction (pointer, touch, wheel, scroll or key). Until then the page carries no WebGL cost, which keeps Lighthouse TBT low because Lighthouse renders WebGL without a GPU. A three-dot loader appears only if the canvas takes more than 400 ms. Chunks (gzip): three + R3F ~243 KB, scene ~78 KB, high-tier extras (`scene/high.tsx`) ~6 KB, postprocessing (`scene/Effects.tsx`, high only) ~104 KB.
+- **Scene** (`scene/Scene.tsx`): a studio environment from emissive panels prefiltered once with PMREM (`scene/studio.ts`, no HDR files), clearcoat physical materials, 3D text from a bundled Manrope typeface subset to `%-0123456789` (`scene/fonts/`), and the phone (`scene/Phone.tsx`) with its app screen drawn on a canvas (`scene/screen.ts`). To use a real app screenshot, swap in a texture and keep the `repeat`/`offset` scroll.
+- **Scroll story** (`scene/story.ts`, unit-tested): `scroll.ts` turns five back-to-back ScrollTriggers into one value `s` = 0..5 (rise, sort, fly, show, exit). Every pose (phone, objects, camera, screen flash and scroll) is a pure function of `s`, so scrolling back replays the story exactly. Lenis smooths wheel scrolling on desktop, driven by `gsap.ticker`; touch devices keep native scroll.
+- **Text and polish**: SplitText headline and section-title reveals, run after fonts load. The h1 stays hidden but laid out until it is split (no CLS), with a 2.5 s CSS fallback. Also magnetic store buttons, a cursor ring, deal-card sheen and badge pop (`interactions.ts`, `tilt.ts`), and marquee logos under 64 px replaced by brand monograms (`logos.ts`).
+- **Colour**: `tokens.css` keeps the brand coral; `--primary-ink` (#c4451f) and `--primary-display` (#ec5b33) in `site.css` are the text-safe shades (WCAG AA).
+
+To re-render the tier-none still after changing the scene: open `/?tier=high`, scroll to "Kateqoriyanı seç", screenshot the transparent canvas alone, then crop it and save it as WebP (about 960 px wide).
+
 Hosted on GitHub Pages (custom domain in `CNAME`).
 
 ## Discount pages (SEO)

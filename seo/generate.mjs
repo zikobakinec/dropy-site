@@ -941,7 +941,7 @@ export function landingBlock(categories, stores, _total) {
       <section style="max-width:72rem;margin:0 auto;padding:2.5rem 1rem;font-family:'Manrope Variable',Manrope,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
         <h2 style="font-family:'Fraunces Variable',Fraunces,Georgia,serif;font-size:1.6rem;margin:0 0 .4rem;color:#14213d">Kateqoriyalar üzrə endirimlər</h2>
         <p style="margin:0 0 .8rem;color:#5c6479;line-height:1.6">Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerdə toplayır: elektronika, məişət texnikası, geyim, market, kosmetika, uşaq məhsulları və daha çox. Endirimlər hər gün mağazaların öz saytlarından yenilənir, hamısı ödənişsiz Dropy.az tətbiqində.</p>
-        <p style="margin:0 0 1rem;color:#5c6479"><a href="/endirimler/" style="color:#f2643d;font-weight:700">Hamısına bax →</a> · <a href="/magazalar/" style="color:#f2643d;font-weight:700">Mağazalar</a></p>
+        <p style="margin:0 0 1rem;color:#5c6479"><a href="/endirimler/" style="color:#c4451f;font-weight:700">Hamısına bax →</a> · <a href="/magazalar/" style="color:#c4451f;font-weight:700">Mağazalar</a></p>
         <div style="display:flex;flex-wrap:wrap;gap:.5rem">${links.replace(/<a /g, '<a style="padding:.45rem .8rem;border:1px solid #e8dfd1;border-radius:999px;background:#fff;color:#14213d;text-decoration:none;font-size:.85rem" ')}</div>
 ${popularLinks.length ? `        <h2 style="font-family:'Fraunces Variable',Fraunces,Georgia,serif;font-size:1.3rem;margin:1.6rem 0 .6rem;color:#14213d">Ən çox baxılan endirimlər</h2>
         <div style="display:flex;flex-wrap:wrap;gap:.5rem">${popularLinks.map((l) => `<a href="${l.path}" style="padding:.45rem .8rem;border:1px solid #f2643d;border-radius:999px;background:#fff;color:#14213d;text-decoration:none;font-size:.85rem">${esc(l.name)}</a>`).join("")}</div>` : ""}
@@ -991,13 +991,25 @@ function initials(name) {
     .join("");
 }
 
+/** Google favicon URLs default to 128 px; ask for 256 (the largest it serves) so logos stay sharp on retina. */
+export function sharperLogo(url) {
+  return String(url).replace(/(google\.com\/s2\/favicons\?[^#]*?[?&]sz=)\d+/, (_, head) => `${head}256`);
+}
+
+/** Same coral / teal / navy pick as web/src/logos.ts, so a store keeps its colour. */
+export function monogramTone(name) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return ["coral", "teal", "navy"][h % 3];
+}
+
 export function storesBlock(stores) {
   return stores
     .map((s) => {
       const logo = s.items.find((c) => isHttpUrl(c.stores?.logo_url))?.stores.logo_url;
       const mark = logo
-        ? `<img src="${esc(thumb(logo, 160))}" alt="" loading="lazy" referrerpolicy="no-referrer" />`
-        : `<span class="store-initials">${esc(initials(s.name))}</span>`;
+        ? `<img src="${esc(thumb(sharperLogo(logo), 160))}" alt="" width="36" height="36" loading="lazy" referrerpolicy="no-referrer" />`
+        : `<span class="store-initials tone-${monogramTone(s.name)}">${esc(initials(s.name))}</span>`;
       return `
           <a class="store-chip" href="/magaza/${esc(urlSlug(s.slug))}/">${mark}<span>${esc(s.name)}</span></a>`;
     })

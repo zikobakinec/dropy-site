@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE } from "./generate.mjs";
+import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -405,4 +405,16 @@ test("SEO audit 2026-11-29: jurnal ItemList lists only priced products, as Produ
   const data = JSON.parse(ld.replace(/^<script[^>]*>|<\/script>$/g, ""));
   assert.equal(data.numberOfItems, 1);
   assert.deepEqual(data.itemListElement[0].item.offers, { "@type": "Offer", price: "1.20", priceCurrency: "AZN" });
+});
+
+test("store logos: Google favicons are requested at 256 px, other URLs untouched (redesign 2026-11-29)", () => {
+  assert.equal(sharperLogo("https://www.google.com/s2/favicons?domain=adishop.az&sz=128"), "https://www.google.com/s2/favicons?domain=adishop.az&sz=256");
+  assert.equal(sharperLogo("https://x.supabase.co/store-logos/a/logo?t=1"), "https://x.supabase.co/store-logos/a/logo?t=1");
+});
+
+test("store monograms get a stable brand tone", () => {
+  assert.equal(monogramTone("Bravo"), monogramTone("Bravo"));
+  assert.ok(["coral", "teal", "navy"].includes(monogramTone("Araz Market")));
+  const html = storesBlock([{ slug: "x", name: "Xyz Store", items: [{ stores: {} }] }]);
+  assert.match(html, /class="store-initials tone-(coral|teal|navy)">XS</);
 });
