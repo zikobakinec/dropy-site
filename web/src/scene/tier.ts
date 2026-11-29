@@ -17,12 +17,10 @@ export function tierOverride(search: string): Tier | null {
 }
 
 export function readEnv(): TierEnv {
-  let webgl = false;
-  try {
-    webgl = !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    webgl = false;
-  }
+  // Feature check only: creating a throwaway WebGL context here cost ~1 s of
+  // main thread on GPU-less devices (Lighthouse). If a real context fails later,
+  // the canvas just stays empty over the static page.
+  const webgl = typeof window.WebGL2RenderingContext === "function";
   const nav = navigator as Navigator & { deviceMemory?: number };
   return {
     webgl,

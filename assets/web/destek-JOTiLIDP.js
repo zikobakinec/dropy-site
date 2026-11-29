@@ -1,0 +1,1 @@
+import{t as e}from"./preload-helper-CHKw44lP.js";matchMedia(`(prefers-reduced-motion: reduce)`).matches||e(()=>import(`./scroll-B28SXGkH.js`).then(async e=>{await document.fonts.ready.catch(()=>void 0),e.initSmoothScroll(),e.revealTitles(),e.initReveals()}),[]);

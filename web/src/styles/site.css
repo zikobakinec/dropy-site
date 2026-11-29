@@ -1,5 +1,10 @@
 @import "../ui/tokens.css";
 
+/* Text-safe shades of the brand coral (tokens.css stays the source of the brand colour):
+   --primary-ink passes WCAG AA (4.5:1) for white text on it and for coral text on cream;
+   --primary-display passes 3:1 for large headline text on cream. */
+:root { --primary-ink: #c4451f; --primary-display: #ec5b33; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
@@ -11,6 +16,8 @@ h1, h2, h3 { font-family: var(--font-heading); line-height: 1.1; margin: 0; lett
 
 /* 3D canvas: fixed behind everything, decorative */
 #scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; transition: opacity .4s; }
+#scene canvas { animation: scene-in .8s ease-out both; }
+@keyframes scene-in { from { opacity: 0; } }
 /* Light vignette over the 3D layer only (a postprocessing vignette would darken just the pixels where an object is). */
 #scene::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20,33,61,.045) 100%); }
 @media (max-width: 767px) { #scene { opacity: .4; } }
@@ -35,7 +42,7 @@ html[data-tier="none"] .scene-fallback { display: block; }
 .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
 .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 .btn-dark { background: var(--foreground); color: #fff; }
-.btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.btn-primary { background: var(--primary-ink); color: var(--primary-foreground); }
 .btn-ghost { border: 1.5px solid var(--foreground); }
 .btn svg { width: 1.4rem; height: 1.4rem; flex: none; }
 .btn small { display: block; font-size: .7rem; font-weight: 600; opacity: .8; line-height: 1; }
@@ -50,7 +57,7 @@ section { position: relative; padding: 5rem 0; }
 
 .hero { min-height: calc(100svh - 4rem); display: flex; align-items: center; padding: 3rem 0 5rem; }
 .hero h1 { font-size: clamp(2.6rem, 7vw, 5rem); max-width: 14ch; margin-bottom: 1.25rem; }
-.hero h1 em { font-style: normal; color: var(--primary); position: relative; display: inline-block; }
+.hero h1 em { font-style: normal; color: var(--primary-display); position: relative; display: inline-block; }
 /* Coral underline under "endirimlər": drawn after the headline reveal, static without motion. */
 .hero h1 em::after { content: ""; position: absolute; left: .02em; right: .02em; bottom: -.02em; height: .075em; border-radius: 1em; background: var(--primary); transform-origin: left center; }
 html.js-split .hero h1 em::after { transform: scaleX(0); transition: transform .9s cubic-bezier(.65, 0, .35, 1); }
@@ -63,14 +70,14 @@ html.js-split:not(.h1-ready) .hero h1 { visibility: hidden; animation: h1-show 0
 
 .steps { display: grid; gap: 0; }
 .step { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; max-width: 30rem; }
-.step .num { font: 800 1rem var(--font-sans); color: #fff; background: var(--primary); width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: 1rem; }
+.step .num { font: 800 1rem var(--font-sans); color: #fff; background: var(--primary-ink); width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: 1rem; }
 .step h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: .5rem; }
 .step p { color: var(--muted-foreground); font-size: 1.05rem; }
 
 .panel { background: color-mix(in srgb, #fff 82%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: calc(var(--radius) + 8px); padding: 2.5rem 1.5rem; }
 @media (min-width: 720px) { .panel { padding: 3rem; } }
 .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 2rem; }
-.more { font-weight: 700; color: var(--primary); text-decoration: none; }
+.more { font-weight: 700; color: var(--primary-ink); text-decoration: none; }
 
 .deals-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 @media (min-width: 900px) { .deals-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -78,7 +85,7 @@ html.js-split:not(.h1-ready) .hero h1 { visibility: hidden; animation: h1-show 0
 .deal-card:hover { box-shadow: var(--shadow); }
 .deal-img { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--muted); }
 .deal-img img { width: 100%; height: 100%; object-fit: cover; }
-.deal-badge { position: absolute; left: .5rem; top: .5rem; background: var(--primary); color: #fff; font-weight: 800; font-size: .85rem; padding: .2rem .55rem; border-radius: 999px; }
+.deal-badge { position: absolute; left: .5rem; top: .5rem; background: var(--primary-ink); color: #fff; font-weight: 800; font-size: .85rem; padding: .2rem .55rem; border-radius: 999px; }
 .deal-store { font-size: .78rem; font-weight: 700; color: var(--accent); padding: 0 .3rem; }
 .deal-title { font-weight: 600; font-size: .92rem; padding: 0 .3rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -90,7 +97,7 @@ html.js-split:not(.h1-ready) .hero h1 { visibility: hidden; animation: h1-show 0
 .store-chip { display: inline-flex; align-items: center; gap: .6rem; padding: .5rem 1rem .5rem .5rem; background: #fff; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; font-weight: 600; white-space: nowrap; }
 .store-chip img, .store-initials { width: 2.2rem; height: 2.2rem; border-radius: 50%; object-fit: contain; background: var(--muted); }
 .store-initials { display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: #fff; background: var(--accent); letter-spacing: .02em; }
-.store-initials.tone-coral { background: var(--primary); }
+.store-initials.tone-coral { background: var(--primary-ink); }
 .store-initials.tone-teal { background: var(--accent); }
 .store-initials.tone-navy { background: var(--foreground); }
 
