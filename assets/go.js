@@ -25,6 +25,32 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", links);
     else links();
 
+    // iPhone + invite (2026-11-30): the App Store can't carry the code, so
+    // don't jump straight to it. Show two steps instead: install, then come
+    // back and open the app from here (endirim://a/?r=CODE) — the app then
+    // reports who invited it (redeem_invite_code, Dropy.az migration 0128).
+    if (isIOS && r && kind === "invite") {
+      var showSteps = function () {
+        var box = document.getElementById("ios-invite");
+        var open = document.getElementById("open-app");
+        var plain = document.getElementById("plain");
+        if (open) open.href = "endirim://a/?r=" + r;
+        if (box) box.hidden = false;
+        if (plain) plain.hidden = true;
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showSteps);
+      else showSteps();
+      try {
+        fetch(API, {
+          method: "POST",
+          keepalive: true,
+          headers: { apikey: KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ p_code: r, p_platform: "ios" }),
+        });
+      } catch (e) {}
+      return;
+    }
+
     var target = isAndroid ? play : isIOS ? IOS : null;
     var done = false;
     function go() {
