@@ -287,6 +287,12 @@
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
   },
+  "/magaza/soliton/elektronika/": {
+    "store": "Soliton",
+    "storeSlug": "soliton-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
   "/magaza/tamstore/market/": {
     "store": "Tamstore",
     "storeSlug": "tamstore-seed",
