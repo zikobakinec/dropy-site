@@ -107,6 +107,12 @@
     "cat": "Gözəllik və baxım",
     "catSlug": "gozellik"
   },
+  "/magaza/emporium/usaq-mehsullari/": {
+    "store": "Emporium",
+    "storeSlug": "emporium-seed",
+    "cat": "Uşaq aləmi",
+    "catSlug": "usaq-mehsullari"
+  },
   "/magaza/era-electronics/elektronika/": {
     "store": "ERA Electronics",
     "storeSlug": "era-electronics-seed",
@@ -238,6 +244,18 @@
     "storeSlug": "omid-seed",
     "cat": "Təmir-tikinti",
     "catSlug": "temir-tikinti"
+  },
+  "/magaza/pharmastore/gozellik/": {
+    "store": "PharmaStore",
+    "storeSlug": "pharmastore-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
+  },
+  "/magaza/pharmastore/usaq-mehsullari/": {
+    "store": "PharmaStore",
+    "storeSlug": "pharmastore-seed",
+    "cat": "Uşaq aləmi",
+    "catSlug": "usaq-mehsullari"
   },
   "/magaza/rossmann/ev-ve-bag/": {
     "store": "Rossmann",
