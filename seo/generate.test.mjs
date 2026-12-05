@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE } from "./generate.mjs";
+import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -325,7 +325,7 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.match(araz, /Hazırda <b>593<\/b> məhsul\. Ən çox: Süd məhsulları və yumurta \(40\)/);
   assert.match(araz, /"@type":"WebPage","name":"Araz Market endirim jurnalı 2026"/);
   assert.match(araz, /<s>9,55 ₼<\/s> <b>3,49 ₼<\/b>/);
-  assert.equal(JURNAL_TOP, 60);
+  assert.equal(JURNAL_TOP, 1000);
   assert.equal((araz.match(/<article class="card">/g) || []).length, 30, "the fixture has 30 items, under JURNAL_TOP");
   assert.match(araz, /Qalan 563 məhsul Dropy\.az tətbiqində/);
   assert.match(araz, /href="\/a\/\?m=araz-market-seed" rel="nofollow">Bütün 593 məhsulu tətbiqdə aç</);
@@ -456,4 +456,30 @@ test("Yeni il page: names next year, picks New Year deals by text, linked site-w
   assert.match(p, /31 dekabr \(Dünya Azərbaycanlılarının Həmrəyliyi Günü\) və 1–2 yanvar/);
   assert.ok(!p.includes("Bakı"));
   assert.match(pages["/endirimler/"], /class="season-bar"><a href="\/endirimler\/yeni-il\/">Yeni il 2027 endirimləri — 2 aksiya →/);
+});
+
+test("every live deal gets its own page, list pages stay capped (2026-12-06)", () => {
+  const rows = Array.from({ length: 130 }, (_, i) => row(i + 1, i % 2 ? "era" : "bravo", (i % 60) + 1));
+  const { pages, campaigns } = buildSite(rows, new Date("2026-12-06T08:00:00Z"));
+  assert.equal(campaigns.length, 130, "no showcase cut");
+  for (const c of campaigns) assert.ok(pages[campaignPath(c)], "deal page exists");
+  const cat = pages["/endirimler/elektronika/"];
+  assert.equal((cat.match(/<article class="card">/g) || []).length, 96);
+  assert.match(cat, /Qalan 34 endirim Dropy\.az tətbiqində/);
+});
+
+test("deal page opens with a one-sentence answer AI search can quote (2026-12-06)", () => {
+  const c = { ...row(1, "era", 20), title: "Tefal çaydan", discount_label: "50 ₼ → 40 ₼", end_date: "2026-12-20T00:00:00Z", end_date_estimated: false };
+  const line = answerLine(c, pricePair(c.discount_label), badge(c), true);
+  assert.match(line, /Tefal çaydan hazırda .+ mağazasında 50 ₼ əvəzinə <b>40 ₼<\/b>-a satılır/);
+  assert.match(line, /20 dekabr 2026 tarixinədək/);
+});
+
+test("llms.txt names the site, links hubs, categories, jurnals and stores (2026-12-06)", () => {
+  const { categories, stores, campaigns, updated } = buildSite([row(1, "era", 20), row(2, "bravo", 30, "market")], new Date("2026-12-06T08:00:00Z"));
+  const txt = llmsTxt({ categories, stores, campaigns, jurnal: [{ store: { slug: "araz-market-seed", name: "Araz Market" }, total: 500 }], updated });
+  assert.ok(txt.startsWith("# Dropy.az\n\n> "));
+  assert.ok(txt.includes("[Bu günün endirimləri](https://dropy.az/endirimler/)"));
+  assert.ok(txt.includes("[Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 500 məhsul"));
+  assert.ok(!txt.includes("Bakı"));
 });
