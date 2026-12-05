@@ -38,7 +38,12 @@ const HUB_LIMIT = 60;
 // category pages ("rahat market endirim", "era electronics"), so those stay,
 // each with its best few deals and "the rest is in the app". Only deals shown
 // somewhere get a /kampaniya/ page. FULL_CATALOG = true publishes everything.
-const FULL_CATALOG = false;
+// 2026-12-06 (user: "endirim yazanda dropy.az 1-ci səhifədə çıxsın"): a product
+// searched by name found nothing on dropy.az — only ~8% of live deals had a
+// page. Now every live deal gets an indexable /kampaniya/ page; list pages
+// still show at most LIST_CAP cards each so they stay light.
+const FULL_CATALOG = true;
+const LIST_CAP = 96;
 const SHOWCASE_LIMIT = 20;
 const PAGE_TOP = 5;
 const ENDED_KEEP_DAYS = 30;
@@ -509,7 +514,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
   for (const cat of categories) {
     const path = `/endirimler/${cat.slug}/`;
     const all = spreadByStore(cat.items);
-    const items = FULL_CATALOG ? all : all.slice(0, PAGE_TOP);
+    const items = all.slice(0, FULL_CATALOG ? LIST_CAP : PAGE_TOP);
     const catStores = [...new Map(all.map((c) => [c.stores.slug, c.stores])).values()];
     const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirimlər", path: "/endirimler/" }, { name: cat.name, path }]);
     const storeNames = catStores.slice(0, 6).map((s) => s.name).join(", ");
@@ -565,8 +570,8 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
       })) +
       appBanner() +
       `      <h2>${esc(st.name)}-in ən böyük endirimləri</h2>\n` +
-      grid(FULL_CATALOG ? items : items.slice(0, PAGE_TOP), { showStore: false }) +
-      (FULL_CATALOG ? "" : inApp(items.length, Math.min(items.length, PAGE_TOP))) +
+      grid(items.slice(0, FULL_CATALOG ? LIST_CAP : PAGE_TOP), { showStore: false }) +
+      inApp(items.length, Math.min(items.length, FULL_CATALOG ? LIST_CAP : PAGE_TOP)) +
       foot(updated);
   }
 
@@ -614,7 +619,7 @@ export function storeCatPage({ store, cat, items, path }, month, updated, inApp)
   const catName = cat.name_az ?? cat.slug;
   const lower = catName.toLocaleLowerCase("az");
   const best = items.reduce((m, c) => Math.max(m, percentOf(c)), 0);
-  const listed = FULL_CATALOG ? items : items.slice(0, PAGE_TOP);
+  const listed = items.slice(0, FULL_CATALOG ? LIST_CAP : PAGE_TOP);
   const crumbs = breadcrumbs([
     { name: "Dropy.az", path: "/" },
     { name: "Mağazalar", path: "/magazalar/" },
@@ -653,7 +658,7 @@ export const EVENT_MIN_CARDS = 12;
 export function eventPage(ev, all, fallback, updated, now = new Date()) {
   const path = `/endirimler/${ev.slug}/`;
   const year = eventYear(ev, now);
-  const items = FULL_CATALOG ? all : all.slice(0, SHOWCASE_LIMIT);
+  const items = all.slice(0, FULL_CATALOG ? LIST_CAP : SHOWCASE_LIMIT);
   const eventStores = [...new Map(all.map((c) => [c.stores.slug, c.stores])).values()];
   const day = eventDay(ev, now);
   const dayText = azDate(day.toISOString()).replace(/ \d{4}$/, "");
@@ -712,7 +717,7 @@ ${listed.length ? `    ${itemListLd(`${ev.name} endirimləri`, listed)}
     appBanner() +
     (items.length
       ? `      <h2>${esc(ev.name)} ${year} endirimləri</h2>
-` + grid(items) + (FULL_CATALOG ? "" : all.length > items.length ? `      <p class="lead"><b>Qalan ${all.length - items.length} ${esc(ev.name)} endirimi Dropy.az tətbiqində.</b></p>
+` + grid(items) + (all.length > items.length ? `      <p class="lead"><b>Qalan ${all.length - items.length} ${esc(ev.name)} endirimi Dropy.az tətbiqində.</b></p>
 ` : "")
       : "") +
     (extra.length
@@ -792,6 +797,18 @@ export function isThinCampaign(c) {
   return cleanDescription(c.description, c.title).length < 80;
 }
 
+/**
+ * One plain sentence that answers the search on its own ("X harada endirimdədir,
+ * neçəyə?"): Google's AI Overview and chat assistants quote lines like this.
+ */
+export function answerLine(c, prices, b, realEnd) {
+  const store = esc(c.stores.name);
+  const what = esc(c.title);
+  const price = prices ? `${prices.oldPrice} ₼ əvəzinə <b>${prices.newPrice} ₼</b>-a satılır (${esc(b)} endirim)` : `${esc(b)} endirimlə satılır`;
+  const until = realEnd ? ` Endirim ${esc(azDate(c.end_date))} tarixinədək keçərlidir.` : "";
+  return `${what} hazırda ${store} mağazasında ${price}.${until} Məlumat ${store}-in öz saytından götürülüb və Dropy.az-da hər gün yenilənir.`;
+}
+
 export function campaignPage(c, similar, updated) {
   const path = campaignPath(c);
   const store = c.stores;
@@ -831,7 +848,9 @@ export function campaignPage(c, similar, updated) {
     : "";
   return (
     head({
-      title: `${c.title} — ${b} endirim | ${store.name} | Dropy.az`,
+      title: prices
+        ? `${c.title} — ${prices.newPrice} ₼ (${b}) | ${store.name} endirim | Dropy.az`
+        : `${c.title} — ${b} endirim | ${store.name} | Dropy.az`,
       description: `${store.name}: ${c.title}${prices ? ` — ${prices.oldPrice} ₼ əvəzinə ${prices.newPrice} ₼` : ` — ${b}`}.${realEnd ? ` Son tarix: ${azDate(c.end_date)}.` : ""} Endirimə mağazanın öz saytında bax.`,
       path,
       image: img,
@@ -847,6 +866,7 @@ ${productLd ? `    ${productLd}
           <a class="store" href="/magaza/${esc(urlSlug(store.slug))}/">${esc(store.name)}</a>
           <h1>${esc(c.title)}</h1>
           ${priceLine}
+          <p class="intro">${answerLine(c, prices, b, realEnd)}</p>
           <p class="meta">${realEnd ? `Son tarix: <b>${esc(azDate(c.end_date))}</b> · ` : ""}Kateqoriya: <a href="/endirimler/${esc(cat.slug)}/">${esc(cat.name_az ?? cat.slug)}</a></p>
           ${isHttpUrl(c.source_url) ? `<a class="btn" href="${esc(c.source_url)}" rel="nofollow noopener" target="_blank">${esc(store.name)} saytında bax →</a>` : ""}
           ${desc ? `<div class="desc">${esc(desc)}</div>` : ""}
@@ -1124,8 +1144,10 @@ function emptyStoreCatPage(path, e, updated) {
 export const JURNAL_HUB = "/endirim-jurnali/";
 // 24 → 60 (2026-12-05): the pages sit at 6–9 on Google; more real products as
 // text match more "<market> <məhsul> qiyməti" searches.
-export const JURNAL_TOP = 60;
-const JURNAL_FETCH = 100;
+// 60 → every product (2026-12-06): each name on the page is one more search it can match.
+export const JURNAL_TOP = 1000;
+const JURNAL_PAGE = 100; // market_browse returns at most 100 rows a call
+const JURNAL_LD_MAX = 100;
 
 /** The app's own share link for a store (dropy.az/a/?m=<slug>): opens it inside Dropy.az. */
 export function appStoreLink(storeSlug) {
@@ -1170,7 +1192,7 @@ function itemCard(it, storeLogo) {
 
 /** ItemList of the jurnal products shown on the page (they have no pages of their own, so no url). */
 export function jurnalItemListLd(name, items, path) {
-  const priced = items.filter((it) => manat(it.price));
+  const priced = items.filter((it) => manat(it.price)).slice(0, JURNAL_LD_MAX);
   return jsonLd({
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -1369,7 +1391,12 @@ export async function fetchMarkets(env = process.env) {
   const out = [];
   for (const st of stores) {
     const rows = overview.filter((r) => r.store_id === st.id);
-    const items = await call("rpc/market_browse", { method: "POST", body: JSON.stringify({ p_store_id: st.id, p_sort: "discount", p_page_size: JURNAL_FETCH }) });
+    const items = [];
+    for (let page = 0; page < 20; page++) {
+      const batch = await call("rpc/market_browse", { method: "POST", body: JSON.stringify({ p_store_id: st.id, p_sort: "discount", p_page: page, p_page_size: JURNAL_PAGE }) });
+      items.push(...batch);
+      if (batch.length < JURNAL_PAGE) break;
+    }
     out.push({
       store: { slug: st.slug, name: st.name, logo_url: st.logo_url },
       total: rows.reduce((n, r) => n + Number(r.items), 0),
@@ -1383,6 +1410,39 @@ export async function fetchMarkets(env = process.env) {
     });
   }
   return out;
+}
+
+// ---------- llms.txt (for AI assistants and AI search, llmstxt.org) ----------
+
+const NL = String.fromCharCode(10);
+
+export function llmsTxt({ categories, stores, campaigns, jurnal, updated }) {
+  const top = [...stores].sort((a, b) => b.items.length - a.items.length).slice(0, 30);
+  return `# Dropy.az
+
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda ${stores.length} mağazanın ${campaigns.length} aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: ${updated.slice(0, 10)}.
+
+Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
+
+## Əsas səhifələr
+- [Bu günün endirimləri](${SITE}/endirimler/): bütün aktiv endirimlər
+- [Market endirim jurnalları](${SITE}${JURNAL_HUB}): marketlərin kataloqundakı məhsullar köhnə və yeni qiymətlə
+- [Mağazalar](${SITE}/magazalar/): endirimi olan bütün mağazalar
+- [Dəstək](${SITE}/destek/)
+
+## Kateqoriyalar
+${categories.map((c) => `- [${c.name} endirimləri](${SITE}/endirimler/${c.slug}/): ${c.items.length} aktiv endirim`).join(NL)}
+
+## Endirim jurnalları
+${jurnal.map((m) => `- [${m.store.name} endirim jurnalı](${SITE}${jurnalPath(m.store.slug)}): ${m.total} məhsul`).join(NL)}
+
+## Mağazalar
+${top.map((s) => `- [${s.name} endirimləri](${SITE}/magaza/${urlSlug(s.slug)}/): ${s.items.length} aktiv endirim`).join(NL)}
+
+## Tətbiq
+- [Google Play](${PLAY_URL})
+- [App Store](${APP_STORE_URL})
+`;
 }
 
 // ---------- main ----------
@@ -1524,6 +1584,7 @@ async function main() {
   }
   writeFileSync(join(ROOT, "sitemap.xml"), sitemapIndexXml(Object.keys(sitemaps), day));
   const urls = Object.values(sitemaps).flat();
+  writeFileSync(join(ROOT, "llms.txt"), llmsTxt({ categories, stores, campaigns, jurnal: jurnal?.live ?? [], updated }));
   writeFileSync(join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /web/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
   const landing = {
