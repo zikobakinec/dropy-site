@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE } from "./generate.mjs";
+import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -49,7 +49,7 @@ test("landing block is inserted once before the footer and replaced on later run
 test("middle way: hub, category and store pages each show their best few deals (2026-10-29)", () => {
   const { pages } = buildSite([row(1, "era", 40), row(2, "bravo", 20, "market")], new Date("2026-10-16T08:00:00Z"));
   assert.deepEqual(Object.keys(pages).sort(), [
-    "/endirimler/", "/endirimler/11-11/", "/endirimler/black-friday/", "/endirimler/elektronika/", "/endirimler/market/",
+    "/endirimler/", "/endirimler/11-11/", "/endirimler/black-friday/", "/endirimler/elektronika/", "/endirimler/market/", "/endirimler/yeni-il/",
     "/kampaniya/mehsul-1-1/", "/kampaniya/mehsul-2-2/",
     "/magaza/bravo/", "/magaza/era/", "/magazalar/",
   ]);
@@ -297,7 +297,7 @@ test("Black Friday page answers when it is, names stores, and every page links t
     assert.match(pages[path], /class="season-bar"><a href="\/endirimler\/black-friday\/">Black Friday 2026 endirimləri — 1 aksiya →/, path);
   }
   const off = buildSite(rows, new Date("2026-12-10T08:00:00Z")).pages;
-  assert.ok(!off["/endirimler/"].includes("season-bar"));
+  assert.ok(!off["/endirimler/"].includes('href="/endirimler/black-friday/"'));
 });
 
 const mItem = (i, pct, price, old) => ({
@@ -318,11 +318,16 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.equal(live.length, 2);
   const araz = pages[jurnalPath("araz-market-seed")];
   assert.equal(jurnalPath("araz-market-seed"), "/endirim-jurnali/araz-market/");
-  assert.match(araz, /<title>Araz Market endirim jurnalı — 593 məhsul, 2 dekabrdək \| Dropy\.az<\/title>/);
-  assert.match(araz, /<h1>Araz Market endirim jurnalı<\/h1>/);
+  assert.match(araz, /<title>Araz Market endirim jurnalı 2026 — 593 məhsul, 2 dekabrdək \| Dropy\.az<\/title>/);
+  assert.match(araz, /<h1>Araz Market endirim jurnalı 2026<\/h1>/);
+  assert.match(araz, /Araz Market endirim jurnalı nə vaxta qədər keçərlidir\?<\/h3>/);
+  assert.match(araz, /<b>2 dekabr<\/b> tarixinədək keçərlidir/);
+  assert.match(araz, /Hazırda <b>593<\/b> məhsul\. Ən çox: Süd məhsulları və yumurta \(40\)/);
+  assert.match(araz, /"@type":"WebPage","name":"Araz Market endirim jurnalı 2026"/);
   assert.match(araz, /<s>9,55 ₼<\/s> <b>3,49 ₼<\/b>/);
-  assert.equal((araz.match(/<article class="card">/g) || []).length, JURNAL_TOP);
-  assert.match(araz, /Qalan 569 məhsul Dropy\.az tətbiqində/);
+  assert.equal(JURNAL_TOP, 60);
+  assert.equal((araz.match(/<article class="card">/g) || []).length, 30, "the fixture has 30 items, under JURNAL_TOP");
+  assert.match(araz, /Qalan 563 məhsul Dropy\.az tətbiqində/);
   assert.match(araz, /href="\/a\/\?m=araz-market-seed" rel="nofollow">Bütün 593 məhsulu tətbiqdə aç</);
   assert.match(araz, /href="\/endirim-jurnali\/bravo\/">Bravo <b>562<\/b>/);
   assert.match(araz, /Süd məhsulları və yumurta <b>40<\/b>/);
@@ -417,4 +422,38 @@ test("store monograms get a stable brand tone", () => {
   assert.ok(["coral", "teal", "navy"].includes(monogramTone("Araz Market")));
   const html = storesBlock([{ slug: "x", name: "Xyz Store", items: [{ stores: {} }] }]);
   assert.match(html, /class="store-initials tone-(coral|teal|navy)">XS</);
+});
+
+test("every page links each market's jurnal when markets exist (2026-12-05)", () => {
+  const { pages } = buildSite([row(1, "bravo", 20, "market")], new Date("2026-12-05T08:00:00Z"), {
+    jurnalStores: new Map([["araz-market-seed", 593]]),
+    jurnalNames: new Map([["araz-market-seed", "Araz Market"]]),
+  });
+  assert.match(pages["/endirimler/"], /href="\/endirim-jurnali\/araz-market\/">Araz Market endirim jurnalı<\/a>/);
+  assert.match(pages["/magaza/bravo/"], /href="\/endirim-jurnali\/araz-market\/">Araz Market endirim jurnalı<\/a>/);
+});
+
+test("Yeni il page: names next year, picks New Year deals by text, linked site-wide in December (2026-12-05)", () => {
+  const ny = EVENTS.find((e) => e.tag === "yeni-il");
+  assert.equal(ny.day(2026).toISOString().slice(0, 10), "2026-12-31");
+  assert.equal(eventInSeason(ny, new Date("2026-11-28T08:00:00Z")), false);
+  assert.equal(eventInSeason(ny, new Date("2026-12-05T08:00:00Z")), true);
+  assert.equal(eventInSeason(ny, new Date("2027-01-02T08:00:00Z")), true);
+  assert.equal(eventInSeason(ny, new Date("2027-01-04T08:00:00Z")), false);
+  assert.equal(eventYear(ny, new Date("2027-01-02T08:00:00Z")), 2027, "still last night's New Year");
+  const rows = [
+    row(1, "era", 40),
+    { ...row(2, "bravo", 30), title: "Yeni il hədiyyə dəstləri" },
+    { ...row(3, "kontakt", 25), description: "Новогодняя распродажа" },
+    { ...row(4, "irshad", 20), title: "Black Friday yeni il qədər", event_tag: "black-friday" },
+  ];
+  const { pages } = buildSite(rows, new Date("2026-12-05T08:00:00Z"));
+  const p = pages["/endirimler/yeni-il/"];
+  assert.match(p, /<title>Yeni il 2027 — endirimlər, kampaniyalar, tarix \| Dropy\.az<\/title>/);
+  assert.match(p, /<h1>Yeni il endirimləri 2027<\/h1>/);
+  assert.match(p, /2 mağazada <b>2<\/b> Yeni il endirimi/);
+  assert.match(p, /Yeni il endirimləri nə vaxt başlayır\?/);
+  assert.match(p, /31 dekabr \(Dünya Azərbaycanlılarının Həmrəyliyi Günü\) və 1–2 yanvar/);
+  assert.ok(!p.includes("Bakı"));
+  assert.match(pages["/endirimler/"], /class="season-bar"><a href="\/endirimler\/yeni-il\/">Yeni il 2027 endirimləri — 2 aksiya →/);
 });
