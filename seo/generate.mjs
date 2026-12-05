@@ -10,7 +10,7 @@
 //   /magazalar/                  every store with a page
 //   /magaza/<slug>/              one page per store
 //   /kampaniya/<ad>-<id>/        one page per campaign (kept 30 days after it ends)
-//   /endirimler/11-11/, /endirimler/black-friday/   shopping-event pages (EVENTS)
+//   /endirimler/11-11/, /endirimler/black-friday/, /endirimler/yeni-il/   shopping-event pages (EVENTS)
 //   /endirim-jurnali/, /endirim-jurnali/<market>/   market catalog pages (needs SUPABASE_URL + SUPABASE_ANON_KEY)
 //   /sitemap.xml, /robots.txt
 // and a marked block of internal links + structured data in /index.html.
@@ -76,19 +76,60 @@ export const EVENTS = [
     about:
       "Black Friday (Qara Cümə) noyabrın son cüməsidir və ilin ən böyük endirim mövsümünü açır. Mağazalar bu günlərdə elektronika, geyim, məişət texnikası və digər məhsullarda ilin ən böyük endirimlərini edir; bəzi aksiyalar bütün həftə davam edir.",
   },
+  {
+    // 2026-12-05: Google needs weeks to rank a new page, so it goes live a month
+    // ahead. The DB tags no New Year campaigns (no migration for it), so the
+    // page picks them by text (`match`). People search the coming year
+    // ("yeni il 2027"), hence yearOffset.
+    tag: "yeni-il",
+    slug: "yeni-il",
+    name: "Yeni il",
+    yearOffset: 1,
+    day: (y) => new Date(Date.UTC(y, 11, 31)),
+    from: 30,
+    to: 2,
+    match: /yeni\s*il|new\s*year|новогодн|нов(ый|ым)\s*год|y[ıi]lba[şs][ıi]|milad|christmas|рождеств/i,
+    when: (year) =>
+      `Yeni il gecəsi 31 dekabrdır. Azərbaycanda 31 dekabr (Dünya Azərbaycanlılarının Həmrəyliyi Günü) və 1–2 yanvar bayram günləridir. Mağazalar Yeni il endirimlərini adətən dekabrın ortasından başladır, bəziləri yanvarın ilk günlərinədək davam etdirir; bu səhifə hər gün yenilənir.`,
+    about:
+      "Yeni il ərəfəsi hədiyyə və bayram alış-verişinin ən qızğın vaxtıdır. Mağazalar dekabrda elektronika, geyim, kosmetika, oyuncaq, ev əşyaları və bayram süfrəsi üçün məhsullarda xüsusi endirimlər, hədiyyə dəstləri və aksiyalar keçirir.",
+  },
 ];
+
+/** The year an event page names: Yeni il in December 2026 is "Yeni il 2027". */
+export function eventYear(ev, now = new Date()) {
+  return eventDay(ev, now).getUTCFullYear() + (ev.yearOffset ?? 0);
+}
+
+/** The DB's event_tag, or for an event the DB does not tag, a text match. */
+export function inEvent(ev, c) {
+  if (c.event_tag === ev.tag) return true;
+  if (!ev.match || c.event_tag) return false;
+  return ev.match.test(`${c.title ?? ""} ${c.description ?? ""}`);
+}
+
+/**
+ * The event day this page is about (Baku calendar): this year's, or last
+ * year's while its season still runs (Yeni il on 2 January).
+ */
+export function eventDay(ev, now = new Date()) {
+  const baku = new Date(now.getTime() + 4 * 3600_000);
+  const y = baku.getUTCFullYear();
+  const prev = ev.day(y - 1);
+  return baku.getTime() < prev.getTime() + (ev.to + 1) * 24 * 3600_000 ? prev : ev.day(y);
+}
 
 /** "before" until the event day ends (Baku time), "after" from then on. */
 export function eventPhase(ev, now = new Date()) {
   const baku = new Date(now.getTime() + 4 * 3600_000);
-  const end = ev.day(baku.getUTCFullYear()).getTime() + 24 * 3600_000 + (ev.to - 1) * 24 * 3600_000;
+  const end = eventDay(ev, now).getTime() + 24 * 3600_000 + (ev.to - 1) * 24 * 3600_000;
   return baku.getTime() < end ? "before" : "after";
 }
 
 /** True while the hub should point at the event page. */
 export function eventInSeason(ev, now = new Date()) {
   const baku = new Date(now.getTime() + 4 * 3600_000);
-  const day = ev.day(baku.getUTCFullYear()).getTime();
+  const day = eventDay(ev, now).getTime();
   const t = baku.getTime();
   return t >= day - ev.from * 24 * 3600_000 && t < day + (ev.to + 1) * 24 * 3600_000;
 }
@@ -369,7 +410,7 @@ function write(path, html) {
 
 // ---------- pages ----------
 
-export function buildSite(rows, now = new Date(), { jurnalStores = new Map() } = {}) {
+export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), jurnalNames = new Map() } = {}) {
   const updated = now.toISOString();
   const campaigns = rows.filter((c) => c.stores?.slug && c.categories?.slug && c.title);
 
@@ -392,7 +433,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map() } =
   const shownById = new Map(hubDeals.map((c) => [c.id, c]));
   for (const st of stores) for (const c of best(st.items)) shownById.set(c.id, c);
   for (const cat of categories) for (const c of spreadByStore(cat.items).slice(0, PAGE_TOP)) shownById.set(c.id, c);
-  const eventItems = new Map(EVENTS.map((ev) => [ev.tag, spreadByStore(campaigns.filter((c) => c.event_tag === ev.tag))]));
+  const eventItems = new Map(EVENTS.map((ev) => [ev.tag, spreadByStore(campaigns.filter((c) => inEvent(ev, c)))]));
   for (const items of eventItems.values()) for (const c of items.slice(0, SHOWCASE_LIMIT)) shownById.set(c.id, c);
   const seasonal = EVENTS.filter((ev) => eventInSeason(ev, now));
   const month = monthYear(now);
@@ -417,11 +458,14 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map() } =
 
   seasonLinks = seasonal.map((ev) => {
     const n = eventItems.get(ev.tag).length;
-    return { path: `/endirimler/${ev.slug}/`, name: `${ev.name} ${now.getUTCFullYear()} endirimləri${n ? ` — ${n} aksiya` : ""}` };
+    return { path: `/endirimler/${ev.slug}/`, name: `${ev.name} ${eventYear(ev, now)} endirimləri${n ? ` — ${n} aksiya` : ""}` };
   });
   popularLinks = [
     ...seasonal.map((ev) => ({ path: `/endirimler/${ev.slug}/`, name: `${ev.name} endirimləri` })),
     ...(jurnalStores.size ? [{ path: JURNAL_HUB, name: "Market endirim jurnalları" }] : []),
+    // Every page links each market's jurnal (2026-12-05): they rank 6–9 and a
+    // site-wide internal link is the strongest on-site push we can give them.
+    ...[...jurnalStores.keys()].filter((slug) => jurnalNames.has(slug)).map((slug) => ({ path: jurnalPath(slug), name: `${jurnalNames.get(slug)} endirim jurnalı` })),
     ...[...stores].sort((a, b) => b.items.length - a.items.length).slice(0, 8).map((s) => ({ path: `/magaza/${urlSlug(s.slug)}/`, name: `${s.name} endirimləri` })),
     ...categories.slice(0, 5).map((c) => ({ path: `/endirimler/${c.slug}/`, name: `${c.name} endirimləri` })),
   ];
@@ -608,10 +652,10 @@ export const EVENT_MIN_CARDS = 12;
 
 export function eventPage(ev, all, fallback, updated, now = new Date()) {
   const path = `/endirimler/${ev.slug}/`;
-  const year = new Date(now.getTime() + 4 * 3600_000).getUTCFullYear();
+  const year = eventYear(ev, now);
   const items = FULL_CATALOG ? all : all.slice(0, SHOWCASE_LIMIT);
   const eventStores = [...new Map(all.map((c) => [c.stores.slug, c.stores])).values()];
-  const day = ev.day(year);
+  const day = eventDay(ev, now);
   const dayText = azDate(day.toISOString()).replace(/ \d{4}$/, "");
   const weekday = AZ_WEEKDAYS[day.getUTCDay()];
   const follow = ev.followUp ? new Date(day.getTime() + ev.followUp.days * 24 * 3600_000) : null;
@@ -626,8 +670,11 @@ export function eventPage(ev, all, fallback, updated, now = new Date()) {
 `
       : `      <p class="lead">${esc(ev.name)} (${esc(dayText)}) kampaniyaları mağazalar elan etdikcə bu səhifəyə əlavə olunur. Sevdiyin mağazaları Dropy.az tətbiqində izlə — yeni endirim çıxanda bildiriş alacaqsan.</p>
 `;
-  const when =
-    `      <h2>${esc(ev.name)} ${year} nə vaxtdır?</h2>
+  const when = ev.when
+    ? `      <h2>${esc(ev.name)} endirimləri nə vaxt başlayır?</h2>
+      <p class="intro">${esc(ev.when(year))}</p>
+`
+    : `      <h2>${esc(ev.name)} ${year} nə vaxtdır?</h2>
       <p class="intro">${esc(ev.name)}${esc(alt)} ${year} — <b>${esc(dayText)}, ${esc(weekday)}</b>.` +
     (follow ? ` Endirimlər çox vaxt bütün həftə davam edir və ${esc(azDate(follow.toISOString()).replace(/ \d{4}$/, ""))} — ${esc(ev.followUp.name)} günü bitir.` : "") +
     ` Bəzi mağazalar aksiyanı bir neçə gün əvvəl başladır, ona görə bu səhifə hər gün yenilənir.</p>
@@ -1075,7 +1122,9 @@ function emptyStoreCatPage(path, e, updated) {
 // page, a market page shows a taste (JURNAL_TOP products), the rest is in the app.
 
 export const JURNAL_HUB = "/endirim-jurnali/";
-export const JURNAL_TOP = 24;
+// 24 → 60 (2026-12-05): the pages sit at 6–9 on Google; more real products as
+// text match more "<market> <məhsul> qiyməti" searches.
+export const JURNAL_TOP = 60;
 const JURNAL_FETCH = 100;
 
 /** The app's own share link for a store (dropy.az/a/?m=<slug>): opens it inside Dropy.az. */
@@ -1174,6 +1223,7 @@ export function catalogLinks(catalogs, name) {
 export function buildJurnal(markets, now = new Date()) {
   const updated = now.toISOString();
   const month = monthYear(now);
+  const year = new Date(now.getTime() + 4 * 3600_000).getUTCFullYear();
   const live = markets.filter((m) => m.total > 0).sort((a, b) => b.total - a.total);
   const pages = {};
   const hubCrumb = { name: "Endirim jurnalları", path: JURNAL_HUB };
@@ -1192,13 +1242,14 @@ export function buildJurnal(markets, now = new Date()) {
     const others = live.filter((o) => o !== m);
     pages[path] =
       head({
-        title: `${name} endirim jurnalı — ${m.total} məhsul${ends ? `, ${ends}dək` : ` (${month})`} | Dropy.az`,
+        // Searches carry the year ("araz market endirim jurnali 2026", Search Console 2026-12-05).
+        title: `${name} endirim jurnalı ${year} — ${m.total} məhsul${ends ? `, ${ends}dək` : ` (${month})`} | Dropy.az`,
         description: `${name} endirim jurnalı və kataloqu: ${m.total} endirimli məhsul${best ? `, ${best}%-dək` : ""}. ${examples.join(", ")}${examples.length ? " və digərləri. " : ""}Hər gün yenilənir.`,
         path,
-        extra: `    ${crumbs.ld}\n    ${jurnalItemListLd(`${name} endirim jurnalı`, shown, path)}\n`,
+        extra: `    ${crumbs.ld}\n    ${jsonLd({ "@context": "https://schema.org", "@type": "WebPage", name: `${name} endirim jurnalı ${year}`, url: `${SITE}${path}`, dateModified: updated, inLanguage: "az" })}\n    ${jurnalItemListLd(`${name} endirim jurnalı`, shown, path)}\n`,
       }) +
       crumbs.html +
-      `      <h1>${esc(name)} endirim jurnalı</h1>
+      `      <h1>${esc(name)} endirim jurnalı ${year}</h1>
       <p class="lead"><b>${m.total}</b> endirimli məhsul${best ? `, ${best}%-dək` : ""}${ends ? ` · ${esc(ends)} tarixinədək` : ""}.</p>
       <p class="intro">${esc(name)}-in bu həftəki endirim jurnalındakı (kataloqundakı) məhsullar burada siyahı şəklində: jurnalı vərəqləmədən məhsulun köhnə və yeni qiymətinə bax. Məhsullar və qiymətlər Dropy.az tətbiqindəki ilə eynidir və gün ərzində bir neçə dəfə yenilənir; jurnal bitəndə yenisi əlavə olunur. Bütün ${m.total} məhsulu, axtarışı və alış-veriş siyahısını Dropy.az tətbiqinin Market bölməsində tapa bilərsən.</p>
 ` +
@@ -1213,6 +1264,7 @@ export function buildJurnal(markets, now = new Date()) {
       (m.total > shown.length
         ? `      <p class="lead"><a href="${appStoreLink(m.store.slug)}" rel="nofollow"><b>Qalan ${m.total - shown.length} məhsul Dropy.az tətbiqində →</b></a> Yeni jurnal çıxanda tətbiq bildiriş göndərir.</p>\n`
         : "") +
+      jurnalFaq(m, ends, updated) +
       (others.length
         ? `      <h2>Digər marketlərin endirim jurnalları</h2>\n      <div class="chips">${others.map((o) => `<a href="${jurnalPath(o.store.slug)}">${esc(o.store.name)} <b>${o.total}</b></a>`).join("")}</div>\n`
         : "") +
@@ -1254,6 +1306,21 @@ export function buildJurnal(markets, now = new Date()) {
       foot(updated);
   }
   return { pages, live };
+}
+
+/**
+ * Plain-text answers to what people ask about a market's catalog (no FAQPage
+ * schema: Google shows those only for gov/health sites). Only facts we have.
+ */
+export function jurnalFaq(m, ends, updatedIso) {
+  const n = esc(m.store.name);
+  const pdf = (m.catalogs ?? []).some((c) => isHttpUrl(c.source_url));
+  const qa = [
+    [`${n} endirim jurnalı nə vaxta qədər keçərlidir?`, ends ? `Hazırkı jurnal <b>${esc(ends)}</b> tarixinədək keçərlidir. Yeni jurnal çıxanda bu səhifə avtomatik yenilənir (son yenilənmə: ${esc(azDate(updatedIso))}).` : `Jurnal mağaza yenisini çıxarana qədər keçərlidir; bu səhifə gün ərzində bir neçə dəfə yenilənir (son yenilənmə: ${esc(azDate(updatedIso))}).`],
+    [`${n} jurnalında neçə endirimli məhsul var?`, `Hazırda <b>${m.total}</b> məhsul.${m.subcats.length ? ` Ən çox: ${m.subcats.slice(0, 3).map((c) => `${esc(c.name)} (${c.count})`).join(", ")}.` : ""}`],
+    [`${n} kataloqunu PDF kimi harada tapım?`, pdf ? `Yuxarıdakı «jurnalını vərəqlə» düyməsi jurnalı ${n}-in öz saytında açır. Bu səhifədə isə məhsullar vərəqləmədən, köhnə və yeni qiyməti ilə siyahıdadır.` : `Bu səhifədə jurnalın məhsulları vərəqləmədən, köhnə və yeni qiyməti ilə siyahıdadır; tam siyahı Dropy.az tətbiqindədir.`],
+  ];
+  return `      <section class="faq">\n        <h2>${n} endirim jurnalı haqqında</h2>\n${qa.map(([q, a]) => `        <h3>${q}</h3>\n        <p class="intro">${a}</p>\n`).join("")}      </section>\n`;
 }
 
 /** A market with no live catalog right now keeps its URL (noindex) instead of a 404. */
@@ -1334,10 +1401,15 @@ async function main() {
   } catch (e) {
     console.error(`market catalogs skipped: ${e.message}`);
   }
-  const jurnal = markets ? buildJurnal(markets) : null;
+  // Built once for the list of live markets, and again after buildSite() so the
+  // jurnal pages' footers carry the site-wide popular links too.
+  let jurnal = markets ? buildJurnal(markets) : null;
   const jurnalStores = new Map((jurnal?.live ?? []).map((m) => [m.store.slug, m.total]));
 
-  const { pages, categories, stores, storeCats, campaigns, updated } = buildSite(rows, new Date(), { jurnalStores });
+  const jurnalNames = new Map((jurnal?.live ?? []).map((m) => [m.store.slug, m.store.name]));
+  const { pages, categories, stores, storeCats, campaigns, updated } = buildSite(rows, new Date(), { jurnalStores, jurnalNames });
+
+  if (markets) jurnal = buildJurnal(markets);
 
   // Regenerated wholesale, so a category that disappears doesn't linger.
   rmSync(join(ROOT, "endirimler"), { recursive: true, force: true });
