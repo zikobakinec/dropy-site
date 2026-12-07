@@ -1,6 +1,6 @@
 # Dropy.az
 
-> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 105 mağazanın 6824 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-07.
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 104 mağazanın 6820 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-07.
 
 Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
@@ -11,7 +11,7 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Dəstək](https://dropy.az/destek/)
 
 ## Kateqoriyalar
-- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1746 aktiv endirim
+- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1742 aktiv endirim
 - [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 1110 aktiv endirim
 - [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1044 aktiv endirim
 - [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1011 aktiv endirim
@@ -29,10 +29,10 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Digər endirimləri](https://dropy.az/endirimler/diger/): 1 aktiv endirim
 
 ## Endirim jurnalları
+- [OBA Market endirim jurnalı](https://dropy.az/endirim-jurnali/oba/): 777 məhsul
 - [Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 629 məhsul
 - [Bravo endirim jurnalı](https://dropy.az/endirim-jurnali/bravo/): 562 məhsul
 - [Tamstore endirim jurnalı](https://dropy.az/endirim-jurnali/tamstore/): 518 məhsul
-- [OBA Market endirim jurnalı](https://dropy.az/endirim-jurnali/oba/): 414 məhsul
 - [Neptun endirim jurnalı](https://dropy.az/endirim-jurnali/neptun/): 365 məhsul
 - [Rahat Market endirim jurnalı](https://dropy.az/endirim-jurnali/rahat-market/): 311 məhsul
 
