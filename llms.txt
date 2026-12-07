@@ -1,6 +1,6 @@
 # Dropy.az
 
-> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 104 mağazanın 6820 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-07.
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 105 mağazanın 7082 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-07.
 
 Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
@@ -11,19 +11,19 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Dəstək](https://dropy.az/destek/)
 
 ## Kateqoriyalar
-- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1742 aktiv endirim
-- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 1110 aktiv endirim
-- [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1044 aktiv endirim
-- [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1011 aktiv endirim
-- [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 680 aktiv endirim
-- [Uşaq aləmi endirimləri](https://dropy.az/endirimler/usaq-mehsullari/): 490 aktiv endirim
-- [İdman və istirahət endirimləri](https://dropy.az/endirimler/idman/): 323 aktiv endirim
-- [Təmir-tikinti endirimləri](https://dropy.az/endirimler/temir-tikinti/): 121 aktiv endirim
+- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1821 aktiv endirim
+- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 1154 aktiv endirim
+- [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1052 aktiv endirim
+- [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1018 aktiv endirim
+- [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 799 aktiv endirim
+- [Uşaq aləmi endirimləri](https://dropy.az/endirimler/usaq-mehsullari/): 487 aktiv endirim
+- [İdman və istirahət endirimləri](https://dropy.az/endirimler/idman/): 324 aktiv endirim
+- [Təmir-tikinti endirimləri](https://dropy.az/endirimler/temir-tikinti/): 122 aktiv endirim
 - [Restoran və kafe endirimləri](https://dropy.az/endirimler/restoran/): 72 aktiv endirim
-- [Əyləncə və hobbi endirimləri](https://dropy.az/endirimler/eylence/): 65 aktiv endirim
-- [Avtomobil endirimləri](https://dropy.az/endirimler/avtomobil/): 64 aktiv endirim
-- [Ev heyvanları endirimləri](https://dropy.az/endirimler/heyvanlar/): 54 aktiv endirim
-- [Sağlamlıq endirimləri](https://dropy.az/endirimler/sehiyye/): 22 aktiv endirim
+- [Avtomobil endirimləri](https://dropy.az/endirimler/avtomobil/): 66 aktiv endirim
+- [Əyləncə və hobbi endirimləri](https://dropy.az/endirimler/eylence/): 64 aktiv endirim
+- [Ev heyvanları endirimləri](https://dropy.az/endirimler/heyvanlar/): 57 aktiv endirim
+- [Sağlamlıq endirimləri](https://dropy.az/endirimler/sehiyye/): 24 aktiv endirim
 - [Market endirimləri](https://dropy.az/endirimler/market/): 14 aktiv endirim
 - [Səyahət endirimləri](https://dropy.az/endirimler/seyahet-turizm/): 7 aktiv endirim
 - [Digər endirimləri](https://dropy.az/endirimler/diger/): 1 aktiv endirim
@@ -38,35 +38,35 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 
 ## Mağazalar
 - [Emporium endirimləri](https://dropy.az/magaza/emporium/): 1196 aktiv endirim
-- [Baku Electronics endirimləri](https://dropy.az/magaza/baku-electronics/): 617 aktiv endirim
+- [Baku Electronics endirimləri](https://dropy.az/magaza/baku-electronics/): 636 aktiv endirim
 - [PharmaStore endirimləri](https://dropy.az/magaza/pharmastore/): 391 aktiv endirim
 - [Madeyra endirimləri](https://dropy.az/magaza/madeyra/): 324 aktiv endirim
-- [Texno Home endirimləri](https://dropy.az/magaza/texnohome/): 298 aktiv endirim
+- [Texno Home endirimləri](https://dropy.az/magaza/texnohome/): 302 aktiv endirim
 - [Evfemiya endirimləri](https://dropy.az/magaza/evfemiya/): 270 aktiv endirim
-- [Decathlon endirimləri](https://dropy.az/magaza/decathlon/): 263 aktiv endirim
+- [Decathlon endirimləri](https://dropy.az/magaza/decathlon/): 262 aktiv endirim
 - [Lufian endirimləri](https://dropy.az/magaza/lufian/): 241 aktiv endirim
-- [Soliton endirimləri](https://dropy.az/magaza/soliton/): 209 aktiv endirim
-- [Tex.az endirimləri](https://dropy.az/magaza/tex-az/): 204 aktiv endirim
+- [Tex.az endirimləri](https://dropy.az/magaza/tex-az/): 205 aktiv endirim
+- [Soliton endirimləri](https://dropy.az/magaza/soliton/): 201 aktiv endirim
 - [Omid endirimləri](https://dropy.az/magaza/omid/): 187 aktiv endirim
-- [The Entertainer endirimləri](https://dropy.az/magaza/thetoyshop/): 183 aktiv endirim
-- [İrşad Electronics endirimləri](https://dropy.az/magaza/irshad/): 174 aktiv endirim
+- [The Entertainer endirimləri](https://dropy.az/magaza/thetoyshop/): 181 aktiv endirim
+- [İrşad Electronics endirimləri](https://dropy.az/magaza/irshad/): 177 aktiv endirim
 - [Embawood endirimləri](https://dropy.az/magaza/embawood/): 158 aktiv endirim
-- [Olivia endirimləri](https://dropy.az/magaza/olivia/): 152 aktiv endirim
-- [Alinino endirimləri](https://dropy.az/magaza/alinino/): 127 aktiv endirim
-- [Eurolux endirimləri](https://dropy.az/magaza/eurolux/): 112 aktiv endirim
+- [Olivia endirimləri](https://dropy.az/magaza/olivia/): 155 aktiv endirim
+- [Eurolux endirimləri](https://dropy.az/magaza/eurolux/): 138 aktiv endirim
+- [Alinino endirimləri](https://dropy.az/magaza/alinino/): 125 aktiv endirim
 - [La Parfumerie endirimləri](https://dropy.az/magaza/la-parfumerie/): 83 aktiv endirim
+- [Stylewe endirimləri](https://dropy.az/magaza/stylewe/): 77 aktiv endirim
+- [Yves Rocher endirimləri](https://dropy.az/magaza/yves-rocher/): 73 aktiv endirim
 - [Magic Home endirimləri](https://dropy.az/magaza/magichome/): 71 aktiv endirim
-- [VMF endirimləri](https://dropy.az/magaza/vmf/): 70 aktiv endirim
-- [SeeHome endirimləri](https://dropy.az/magaza/seehome/): 62 aktiv endirim
+- [SeeHome endirimləri](https://dropy.az/magaza/seehome/): 66 aktiv endirim
 - [Supertoys endirimləri](https://dropy.az/magaza/supertoys/): 60 aktiv endirim
-- [Arizon endirimləri](https://dropy.az/magaza/arizon/): 53 aktiv endirim
+- [Arizon endirimləri](https://dropy.az/magaza/arizon/): 55 aktiv endirim
 - [Bestel endirimləri](https://dropy.az/magaza/bestel/): 53 aktiv endirim
+- [Noracora endirimləri](https://dropy.az/magaza/noracora/): 51 aktiv endirim
 - [ERA Electronics endirimləri](https://dropy.az/magaza/era-electronics/): 49 aktiv endirim
 - [Farell Brooklyn endirimləri](https://dropy.az/magaza/farell-brooklyn/): 47 aktiv endirim
-- [Tudors endirimləri](https://dropy.az/magaza/tudors/): 43 aktiv endirim
-- [JYSK endirimləri](https://dropy.az/magaza/jysk/): 41 aktiv endirim
-- [Perla Mebel endirimləri](https://dropy.az/magaza/perla/): 40 aktiv endirim
-- [De'Longhi endirimləri](https://dropy.az/magaza/delonghi/): 39 aktiv endirim
+- [Tudors endirimləri](https://dropy.az/magaza/tudors/): 44 aktiv endirim
+- [Perla Mebel endirimləri](https://dropy.az/magaza/perla/): 43 aktiv endirim
 
 ## Tətbiq
 - [Google Play](https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru)
