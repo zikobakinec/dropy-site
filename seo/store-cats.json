@@ -65,11 +65,23 @@
     "cat": "Elektronika",
     "catSlug": "elektronika"
   },
+  "/magaza/baku-electronics/gozellik/": {
+    "store": "Baku Electronics",
+    "storeSlug": "baku-electronics-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
+  },
   "/magaza/baku-electronics/meiset-texnikasi/": {
     "store": "Baku Electronics",
     "storeSlug": "baku-electronics-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/baku-electronics/sehiyye/": {
+    "store": "Baku Electronics",
+    "storeSlug": "baku-electronics-seed",
+    "cat": "Sağlamlıq",
+    "catSlug": "sehiyye"
   },
   "/magaza/baku-electronics/temir-tikinti/": {
     "store": "Baku Electronics",
