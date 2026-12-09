@@ -101,6 +101,12 @@
     "cat": "Elektronika",
     "catSlug": "elektronika"
   },
+  "/magaza/elit-optimal/ev-ve-bag/": {
+    "store": "Elit Optimal",
+    "storeSlug": "elit-optimal-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
   "/magaza/elit-optimal/meiset-texnikasi/": {
     "store": "Elit Optimal",
     "storeSlug": "elit-optimal-seed",
