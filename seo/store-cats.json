@@ -245,6 +245,12 @@
     "cat": "Geyim və ayaqqabı",
     "catSlug": "geyim"
   },
+  "/magaza/omid/avtomobil/": {
+    "store": "Omid",
+    "storeSlug": "omid-seed",
+    "cat": "Avtomobil",
+    "catSlug": "avtomobil"
+  },
   "/magaza/omid/ev-ve-bag/": {
     "store": "Omid",
     "storeSlug": "omid-seed",
@@ -317,11 +323,47 @@
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
   },
+  "/magaza/smarton/elektronika/": {
+    "store": "Smarton",
+    "storeSlug": "smarton-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
+  "/magaza/smarton/ev-ve-bag/": {
+    "store": "Smarton",
+    "storeSlug": "smarton-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
+  "/magaza/smarton/geyim/": {
+    "store": "Smarton",
+    "storeSlug": "smarton-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
+  },
+  "/magaza/smarton/gozellik/": {
+    "store": "Smarton",
+    "storeSlug": "smarton-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
+  },
   "/magaza/smarton/meiset-texnikasi/": {
     "store": "Smarton",
     "storeSlug": "smarton-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/smarton/temir-tikinti/": {
+    "store": "Smarton",
+    "storeSlug": "smarton-seed",
+    "cat": "Təmir-tikinti",
+    "catSlug": "temir-tikinti"
+  },
+  "/magaza/smarton/usaq-mehsullari/": {
+    "store": "Smarton",
+    "storeSlug": "smarton-seed",
+    "cat": "Uşaq aləmi",
+    "catSlug": "usaq-mehsullari"
   },
   "/magaza/soliton/elektronika/": {
     "store": "Soliton",
