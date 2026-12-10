@@ -1,6 +1,6 @@
 # Dropy.az
 
-> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 107 mağazanın 7201 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-09.
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 107 mağazanın 7201 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-10.
 
 Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
@@ -11,9 +11,9 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Dəstək](https://dropy.az/destek/)
 
 ## Kateqoriyalar
-- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 1658 aktiv endirim
-- [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1270 aktiv endirim
-- [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1183 aktiv endirim
+- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 1674 aktiv endirim
+- [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1249 aktiv endirim
+- [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1188 aktiv endirim
 - [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 949 aktiv endirim
 - [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 907 aktiv endirim
 - [Uşaq aləmi endirimləri](https://dropy.az/endirimler/usaq-mehsullari/): 456 aktiv endirim
@@ -29,7 +29,7 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Digər endirimləri](https://dropy.az/endirimler/diger/): 1 aktiv endirim
 
 ## Endirim jurnalları
-- [Tamstore endirim jurnalı](https://dropy.az/endirim-jurnali/tamstore/): 756 məhsul
+- [Tamstore endirim jurnalı](https://dropy.az/endirim-jurnali/tamstore/): 774 məhsul
 - [OBA Market endirim jurnalı](https://dropy.az/endirim-jurnali/oba/): 678 məhsul
 - [Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 640 məhsul
 - [Bravo endirim jurnalı](https://dropy.az/endirim-jurnali/bravo/): 556 məhsul
