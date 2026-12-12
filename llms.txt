@@ -1,6 +1,6 @@
 # Dropy.az
 
-> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 107 mağazanın 8594 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-12.
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 107 mağazanın 8592 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-12.
 
 Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
@@ -12,9 +12,9 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 
 ## Kateqoriyalar
 - [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 2314 aktiv endirim
-- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1644 aktiv endirim
+- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1645 aktiv endirim
 - [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1358 aktiv endirim
-- [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1181 aktiv endirim
+- [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1182 aktiv endirim
 - [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 940 aktiv endirim
 - [Uşaq aləmi endirimləri](https://dropy.az/endirimler/usaq-mehsullari/): 367 aktiv endirim
 - [İdman və istirahət endirimləri](https://dropy.az/endirimler/idman/): 315 aktiv endirim
@@ -24,7 +24,7 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Restoran və kafe endirimləri](https://dropy.az/endirimler/restoran/): 71 aktiv endirim
 - [Ev heyvanları endirimləri](https://dropy.az/endirimler/heyvanlar/): 53 aktiv endirim
 - [Sağlamlıq endirimləri](https://dropy.az/endirimler/sehiyye/): 33 aktiv endirim
-- [Market endirimləri](https://dropy.az/endirimler/market/): 20 aktiv endirim
+- [Market endirimləri](https://dropy.az/endirimler/market/): 16 aktiv endirim
 - [Səyahət endirimləri](https://dropy.az/endirimler/seyahet-turizm/): 6 aktiv endirim
 - [Digər endirimləri](https://dropy.az/endirimler/diger/): 1 aktiv endirim
 
