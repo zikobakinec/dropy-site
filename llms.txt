@@ -1,6 +1,6 @@
 # Dropy.az
 
-> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 101 mağazanın 9109 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-14.
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 102 mağazanın 9108 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-14.
 
 Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
@@ -11,8 +11,8 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Dəstək](https://dropy.az/destek/)
 
 ## Kateqoriyalar
-- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 2335 aktiv endirim
-- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 2200 aktiv endirim
+- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 2336 aktiv endirim
+- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 2197 aktiv endirim
 - [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 1294 aktiv endirim
 - [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1165 aktiv endirim
 - [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 923 aktiv endirim
@@ -24,7 +24,7 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Restoran və kafe endirimləri](https://dropy.az/endirimler/restoran/): 70 aktiv endirim
 - [Ev heyvanları endirimləri](https://dropy.az/endirimler/heyvanlar/): 51 aktiv endirim
 - [Sağlamlıq endirimləri](https://dropy.az/endirimler/sehiyye/): 35 aktiv endirim
-- [Market endirimləri](https://dropy.az/endirimler/market/): 13 aktiv endirim
+- [Market endirimləri](https://dropy.az/endirimler/market/): 14 aktiv endirim
 - [Səyahət endirimləri](https://dropy.az/endirimler/seyahet-turizm/): 2 aktiv endirim
 - [Digər endirimləri](https://dropy.az/endirimler/diger/): 1 aktiv endirim
 
@@ -32,9 +32,9 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Tamstore endirim jurnalı](https://dropy.az/endirim-jurnali/tamstore/): 774 məhsul
 - [OBA Market endirim jurnalı](https://dropy.az/endirim-jurnali/oba/): 678 məhsul
 - [Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 640 məhsul
+- [Rahat Market endirim jurnalı](https://dropy.az/endirim-jurnali/rahat-market/): 627 məhsul
 - [Bravo endirim jurnalı](https://dropy.az/endirim-jurnali/bravo/): 614 məhsul
 - [Neptun endirim jurnalı](https://dropy.az/endirim-jurnali/neptun/): 365 məhsul
-- [Rahat Market endirim jurnalı](https://dropy.az/endirim-jurnali/rahat-market/): 313 məhsul
 
 ## Mağazalar
 - [Emporium endirimləri](https://dropy.az/magaza/emporium/): 1758 aktiv endirim
@@ -51,7 +51,7 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Tex.az endirimləri](https://dropy.az/magaza/tex-az/): 205 aktiv endirim
 - [The Entertainer endirimləri](https://dropy.az/magaza/thetoyshop/): 201 aktiv endirim
 - [Soliton endirimləri](https://dropy.az/magaza/soliton/): 200 aktiv endirim
-- [İrşad Electronics endirimləri](https://dropy.az/magaza/irshad/): 179 aktiv endirim
+- [İrşad Electronics endirimləri](https://dropy.az/magaza/irshad/): 176 aktiv endirim
 - [Embawood endirimləri](https://dropy.az/magaza/embawood/): 158 aktiv endirim
 - [Olivia endirimləri](https://dropy.az/magaza/olivia/): 146 aktiv endirim
 - [Eurolux endirimləri](https://dropy.az/magaza/eurolux/): 130 aktiv endirim
