@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Ailə siyahısı — Dropy.az</title>
+    <meta property="og:title" content="Ailə siyahısı — Dropy.az" />
+    <meta property="og:description" content="Siyahını açın, aldığınızı qeyd edin. Hər məhsulun bu günkü ən ucuz endirimi yanında." />
+    <meta property="og:image" content="https://dropy.az/assets/icon.png" />
+    <link rel="icon" href="/assets/icon.png" />
+    <link rel="stylesheet" href="/assets/seo.css" />
+    <style>
+      /* The family shopping list in a browser (Duet #6, 2026-12-15): links
+         shared from the app are dropy.az/s/?l=TOKEN. With Dropy.az 1.0.13+
+         installed the link opens the app; without it, this page shows the
+         same list: tick off and add lines, no account. */
+      main.wrap { max-width: 34rem; padding-bottom: 40px; }
+      .head { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; }
+      .head img { border-radius: 10px; }
+      .head span { font: 800 1.05rem Fraunces, Georgia, serif; }
+      h1 { margin-top: 14px; }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+      .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+      .row:last-child { border-bottom: 0; }
+      .tick { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border); background: var(--card); display: grid; place-items: center; cursor: pointer; padding: 0; }
+      .tick.on { background: var(--accent); border-color: var(--accent); }
+      .tick svg { display: none; }
+      .tick.on svg { display: block; }
+      .body { flex: 1; min-width: 0; }
+      .name { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .done .name { color: var(--muted-fg); text-decoration: line-through; }
+      .sub { font-size: 12.5px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .price { text-align: right; font-weight: 900; font-size: 15px; white-space: nowrap; }
+      .price s { display: block; font-weight: 400; font-size: 12px; color: var(--muted-fg); }
+      .price.label { color: var(--primary); font-size: 12px; font-weight: 800; max-width: 92px; white-space: normal; }
+      .done .price { color: var(--muted-fg); }
+      .add { display: flex; gap: 8px; margin: 14px 0 6px; }
+      .add input { flex: 1; min-width: 0; height: 48px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); padding: 0 14px; font: inherit; color: var(--fg); }
+      .add button { height: 48px; border: 0; border-radius: 16px; background: var(--primary); color: #fff; font: 800 15px Manrope, sans-serif; padding: 0 16px; cursor: pointer; }
+      .note { color: var(--muted-fg); font-size: 13px; margin: 8px 2px; }
+      .msg { padding: 14px; border-radius: 16px; background: var(--muted); font-size: 14px; margin: 14px 0; }
+      .cta { margin-top: 22px; padding: 18px; background: var(--fg); color: #fff; border-radius: 20px; }
+      .cta h2 { margin: 0 0 6px; color: #fff; font-size: 1.2rem; }
+      .cta p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.78); font-size: 14px; }
+      .cta .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+      .cta .btn { background: #fff; color: var(--fg) !important; }
+      .cta small { display: block; margin-top: 12px; color: rgba(255, 255, 255, 0.65); font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="head"><img src="/assets/icon.png" width="34" height="34" alt="" /><span>Dropy.az</span></div>
+      <h1 id="title">Ailə siyahısı</h1>
+      <p class="lead" id="lead">Siyahı açılır…</p>
+
+      <div id="list" class="card" hidden></div>
+
+      <form class="add" id="add" hidden>
+        <input id="text" maxlength="80" placeholder="Məhsul əlavə et" autocomplete="off" aria-label="Məhsul əlavə et" />
+        <button type="submit">Əlavə et</button>
+      </form>
+      <p class="note" id="note" hidden></p>
+
+      <section class="cta">
+        <h2>Hər məhsulun ən ucuz qiymətini görün</h2>
+        <p>Dropy.az tətbiqində bütün marketlərin endirimləri bir yerdədir. Pulsuzdur.</p>
+        <div class="btns">
+          <a class="btn" href="https://apps.apple.com/az/app/id6819821532">App Store</a>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru&amp;referrer=utm_source%3Dshare%26utm_medium%3Dapp%26utm_campaign%3Dfamily_list">Google Play</a>
+        </div>
+        <small>Tətbiqi yükləyəndən sonra bu link siyahını birbaşa tətbiqdə açacaq.</small>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        // Same public key the app ships with: it can only call the list
+        // functions by the link's token (migration 0168), never read tables.
+        var API = "https://lzsanyxptvziidujidgi.supabase.co/rest/v1/rpc/";
+        var KEY = "sb_publishable_XeQS3qdmUqrkuvFtN9CRyQ_oaA2jM2l";
+        var POLL_MS = 15000;
+
+        var token = new URLSearchParams(location.search).get("l") || "";
+        var $ = function (id) { return document.getElementById(id); };
+        var list = null;
+        var offers = {};
+        var busy = false;
+        var asked = {};
+
+        function uuid() {
+          if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+          return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+            var r = (Math.random() * 16) | 0;
+            return (c === "x" ? r : (r & 3) | 8).toString(16);
+          });
+        }
+        var device = null;
+        try {
+          device = localStorage.getItem("dropy.webInstallId");
+          if (!device) localStorage.setItem("dropy.webInstallId", (device = uuid()));
+        } catch (e) {
+          device = uuid();
+        }
+
+        function rpc(fn, args) {
+          return fetch(API + fn, {
+            method: "POST",
+            headers: { apikey: KEY, "Content-Type": "application/json" },
+            body: JSON.stringify(args),
+          }).then(function (r) {
+            if (!r.ok) throw new Error("http " + r.status);
+            return r.json();
+          });
+        }
+
+        // --- the line's deal: cheapest in the pack size most offers come in (list-offers.ts)
+        var SIZE = /(\d+(?:[.,]\d+)?)\s*(ml|l|lt|litr|kq|kg|qr|gr|q|g|ədədli|ədəd|əd|ed)(?![a-zəöüğışç])/i;
+        function size(title) {
+          var m = SIZE.exec(String(title).toLowerCase());
+          if (!m) return null;
+          var v = Number(m[1].replace(",", "."));
+          var u = m[2];
+          if (!(v > 0)) return null;
+          if (u === "ml") return { f: "l", a: v / 1000 };
+          if (u === "l" || u === "lt" || u === "litr") return { f: "l", a: v };
+          if (u === "kq" || u === "kg") return { f: "kg", a: v };
+          if (u === "q" || u === "qr" || u === "g" || u === "gr") return { f: "kg", a: v / 1000 };
+          return { f: "pcs", a: v };
+        }
+        function same(a, b) { return a.f === b.f && Math.abs(a.a - b.a) <= 0.15 * Math.max(a.a, b.a); }
+        function best(list) {
+          if (!list || !list.length) return null;
+          var sized = list.map(function (o) { return size(o.title); }).filter(Boolean);
+          var usual = null;
+          if (sized.length) {
+            var fam = {};
+            sized.forEach(function (s) { fam[s.f] = (fam[s.f] || 0) + 1; });
+            var f = Object.keys(fam).sort(function (a, b) { return fam[b] - fam[a]; })[0];
+            var inF = sized.filter(function (s) { return s.f === f; });
+            var top = null;
+            inF.forEach(function (s) {
+              var n = inF.filter(function (o) { return same(o, s); }).length;
+              if (!top || n > top.n || (n === top.n && s.a < top.s.a)) top = { s: s, n: n };
+            });
+            usual = top.s;
+          }
+          var priced = list.filter(function (o) { return o.price != null; });
+          var cheapest = function (arr) {
+            return arr.slice().sort(function (a, b) { return Number(a.price) - Number(b.price); })[0] || null;
+          };
+          var pool = usual ? priced.filter(function (o) { var s = size(o.title); return s && same(s, usual); }) : [];
+          return cheapest(pool) || cheapest(priced) || list[0];
+        }
+        function money(n) { return Number(n).toFixed(2).replace(".", ","); }
+        function esc(s) {
+          return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function ordered() {
+          return (list ? list.lines : []).slice().sort(function (a, b) {
+            return (a.done - b.done) || (Number(a.pos) - Number(b.pos)) || (a.id < b.id ? -1 : 1);
+          });
+        }
+
+        function render() {
+          if (!list) return;
+          $("title").textContent = list.title || "Ailə siyahısı";
+          $("lead").textContent = "Sizinlə paylaşılıb. Aldığınızı qeyd edin, hamıda yenilənəcək.";
+          var rows = ordered().map(function (l) {
+            var pin = l.pinned && new Date(l.pinned.endsAt).getTime() > Date.now() ? l.pinned : null;
+            var o = pin ? null : best(offers[l.text.trim().toLowerCase()]);
+            var shown = pin ? { title: pin.title, storeName: "", price: pin.price, oldPrice: pin.oldPrice } : o;
+            var sub;
+            if (l.done) sub = (l.doneBy ? l.doneBy + " aldı" : "Alınıb") + (shown ? " · " + shown.title : "");
+            else if (shown) sub = shown.title + (shown.storeName ? " · " + shown.storeName : "");
+            else if (offers[l.text.trim().toLowerCase()]) sub = "Hazırda endirim yoxdur";
+            else sub = "";
+            var price = "";
+            if (shown && shown.price != null) {
+              price = '<div class="price">' + money(shown.price) + " ₼" +
+                (!l.done && shown.oldPrice != null && Number(shown.oldPrice) > Number(shown.price) ? "<s>" + money(shown.oldPrice) + "</s>" : "") + "</div>";
+            } else if (shown && shown.label) {
+              price = '<div class="price label">' + esc(shown.label) + "</div>";
+            }
+            return '<div class="row' + (l.done ? " done" : "") + '">' +
+              '<button class="tick' + (l.done ? " on" : "") + '" data-id="' + esc(l.id) + '" role="checkbox" aria-checked="' + !!l.done + '" aria-label="' + esc(l.text) + '">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>' +
+              '<div class="body"><div class="name">' + esc(l.text) + '</div><div class="sub">' + esc(sub) + "</div></div>" + price + "</div>";
+          });
+          $("list").innerHTML = rows.length ? rows.join("") : '<div class="row"><div class="body"><div class="sub">Siyahı boşdur. Aşağıda məhsul əlavə edin.</div></div></div>';
+          $("list").hidden = false;
+          $("add").hidden = false;
+        }
+
+        function loadOffers() {
+          var texts = [];
+          (list ? list.lines : []).forEach(function (l) {
+            var k = l.text.trim().toLowerCase();
+            if (!l.pinned && texts.indexOf(k) < 0) texts.push(k);
+          });
+          var missing = texts.filter(function (k) { return !(k in offers) && !asked[k]; }).slice(0, 60);
+          if (!missing.length) return;
+          missing.forEach(function (k) { asked[k] = true; });
+          rpc("market_list_offers", { p_lines: missing })
+            .then(function (arrays) {
+              missing.forEach(function (k, i) { offers[k] = (arrays && arrays[i]) || []; });
+              render();
+            })
+            .catch(function () { missing.forEach(function (k) { delete asked[k]; }); });
+        }
+
+        function adopt(data) {
+          if (!data) {
+            list = null;
+            $("list").hidden = true;
+            $("add").hidden = true;
+            $("lead").textContent = "";
+            showMsg("Bu link artıq işləmir. Siyahını paylaşandan yeni link istəyin.");
+            return;
+          }
+          list = data;
+          render();
+          loadOffers();
+        }
+
+        function showMsg(text) {
+          var n = $("note");
+          n.textContent = text;
+          n.hidden = !text;
+          n.className = text ? "msg" : "note";
+        }
+
+        function put(changes) {
+          busy = true;
+          return rpc("family_list_put", { p_token: token, p_install_id: device, p_lines: changes, p_title: null })
+            .then(function (data) { busy = false; showMsg(""); adopt(data); })
+            .catch(function () { busy = false; showMsg("Dəyişiklik göndərilmədi. İnternet bağlantısını yoxlayın."); });
+        }
+
+        function refresh() {
+          if (busy || document.hidden) return;
+          rpc("family_list_get", { p_token: token, p_install_id: device }).then(adopt).catch(function () {});
+        }
+
+        $("list").addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest(".tick");
+          if (!b || !list) return;
+          var line = list.lines.filter(function (l) { return l.id === b.getAttribute("data-id"); })[0];
+          if (!line) return;
+          var next = Object.assign({}, line, { done: !line.done, doneBy: null });
+          list.lines = list.lines.map(function (l) { return l.id === line.id ? next : l; });
+          render();
+          put([next]);
+        });
+
+        $("add").addEventListener("submit", function (e) {
+          e.preventDefault();
+          var text = $("text").value.replace(/\s+/g, " ").trim().slice(0, 80);
+          if (!text || !list) return;
+          $("text").value = "";
+          var pos = Date.now();
+          list.lines.forEach(function (l) { pos = Math.max(pos, Number(l.pos) + 1); });
+          var line = { id: uuid(), text: text, campaignId: null, pinned: null, done: false, doneBy: null, pos: pos };
+          list.lines.push(line);
+          render();
+          put([line]).then(loadOffers);
+        });
+
+        if (!/^[A-Za-z0-9_-]{8,40}$/.test(token)) {
+          $("lead").textContent = "";
+          showMsg("Link natamamdır. Siyahını paylaşandan linki yenidən göndərməsini istəyin.");
+          return;
+        }
+        rpc("family_list_get", { p_token: token, p_install_id: device })
+          .then(adopt)
+          .catch(function () {
+            $("lead").textContent = "";
+            showMsg("Siyahı açılmadı. İnternet bağlantısını yoxlayıb səhifəni yeniləyin.");
+          });
+        setInterval(refresh, POLL_MS);
+        document.addEventListener("visibilitychange", refresh);
+      })();
+    </script>
+  </body>
+</html>
