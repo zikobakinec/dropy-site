@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="az">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Aylıq hesabat — Dropy.az</title>
+    <link rel="icon" href="/assets/icon.png" />
+    <link rel="stylesheet" href="/assets/seo.css" />
+    <style>
+      /* Monthly store report (Duet #13, 2026-12-16). Each approved store has a
+         private link dropy.az/hesabat/?t=TOKEN, sent by hand from the admin
+         page. The token only opens that store's own numbers (migration 0172). */
+      main.wrap { max-width: 40rem; padding-bottom: 40px; }
+      .head { display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; }
+      .head img { border-radius: 10px; }
+      .head span { font: 800 1.05rem Fraunces, Georgia, serif; }
+      .shop { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+      .shop img { width: 52px; height: 52px; border-radius: 14px; object-fit: contain; background: #fff; border: 1px solid var(--border); }
+      .shop h1 { margin: 0; }
+      .months { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+      .months button { border: 1px solid var(--border); background: var(--card); color: var(--fg); border-radius: 999px; padding: 7px 14px; font: 700 14px Manrope, sans-serif; cursor: pointer; }
+      .months button.on { background: var(--fg); border-color: var(--fg); color: #fff; }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+      .stat { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; }
+      .stat.wide { grid-column: 1 / -1; }
+      .stat b { display: block; font: 800 1.8rem/1.1 Fraunces, Georgia, serif; }
+      .stat span { display: block; font-size: 13.5px; color: var(--muted-fg); margin-top: 4px; }
+      .stat em { display: inline-block; font-style: normal; font-weight: 800; font-size: 12.5px; margin-top: 8px; padding: 2px 8px; border-radius: 999px; background: var(--muted); }
+      .stat em.up { background: #dcedea; color: #146b68; }
+      .list { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+      .row { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; align-items: baseline; }
+      .row:last-child { border-bottom: 0; }
+      .row .n { font: 800 1.1rem Fraunces, Georgia, serif; color: var(--primary); flex: none; }
+      .row .t { font-weight: 700; }
+      .row .s { font-size: 13px; color: var(--muted-fg); }
+      .msg { padding: 14px; border-radius: 16px; background: var(--muted); font-size: 14px; margin: 14px 0; }
+      .help { font-size: 13px; color: var(--muted-fg); margin: 18px 2px 0; }
+      .help p { margin: 4px 0; }
+      .cta { margin-top: 22px; padding: 18px; background: var(--fg); color: #fff; border-radius: 20px; }
+      .cta h2 { margin: 0 0 6px; color: #fff; font-size: 1.2rem; }
+      .cta p { margin: 0 0 14px; color: rgba(255, 255, 255, 0.78); font-size: 14px; }
+      .cta .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+      .cta .btn { background: #fff; color: var(--fg) !important; }
+      .cta small { display: block; margin-top: 12px; color: rgba(255, 255, 255, 0.65); font-size: 12px; }
+      .cta small a { color: #fff; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="head"><img src="/assets/icon.png" width="34" height="34" alt="" /><span>Dropy.az</span></div>
+
+      <div class="shop" id="store" hidden>
+        <img id="logo" alt="" hidden />
+        <div>
+          <h1 id="name"></h1>
+          <p class="lead" style="margin: 0">Dropy.az-da aylıq hesabatınız</p>
+        </div>
+      </div>
+      <p class="lead" id="lead">Hesabat açılır…</p>
+
+      <div class="months" id="months" hidden></div>
+      <div class="msg" id="partial" hidden>Bu ay hələ bitməyib: rəqəmlər bu günə qədərdir.</div>
+      <div class="stats" id="grid" hidden></div>
+
+      <section id="topWrap" hidden>
+        <h2>Ən çox açılan endirimləriniz</h2>
+        <div class="list" id="top"></div>
+      </section>
+
+      <div class="help" id="help" hidden>
+        <p><b>Lentdə göründü</b>: endiriminiz istifadəçinin ekranında ən azı 1 saniyə göründü.</p>
+        <p><b>Açıldı</b>: istifadəçi endiriminizə toxunub ətraflı baxdı.</p>
+        <p><b>Saytınıza keçid</b>: Dropy.az-dan saytınıza və ya səhifənizə keçid.</p>
+        <p><b>Yeni izləyici</b>: mağazanızı izləməyə başlayanlar. Yeni endiriminiz çıxanda onlara bildiriş gedir.</p>
+      </div>
+
+      <section class="cta" id="cta" hidden>
+        <h2 id="ctaTitle">Endirimlərinizi özünüz əlavə edin</h2>
+        <p id="ctaText">Dropy.az tətbiqində «Mağazam» bölməsindən mağazanızı idarə edin və statistikanı hər gün görün. Pulsuzdur.</p>
+        <div class="btns">
+          <a class="btn" href="https://apps.apple.com/az/app/id6819821532">App Store</a>
+          <a class="btn" href="https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru&amp;referrer=utm_source%3Dstore_report%26utm_medium%3Dlink">Google Play</a>
+        </div>
+        <small>Sualınız varsa: <a href="mailto:support@dropy.az">support@dropy.az</a></small>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        // Same public key the app ships with: it can only call store_report by
+        // the link's token (migration 0172), never read tables.
+        var API = "https://lzsanyxptvziidujidgi.supabase.co/rest/v1/rpc/";
+        var KEY = "sb_publishable_XeQS3qdmUqrkuvFtN9CRyQ_oaA2jM2l";
+        var MONTHS = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "İyun", "İyul", "Avqust", "Sentyabr", "Oktyabr", "Noyabr", "Dekabr"];
+
+        var params = new URLSearchParams(location.search);
+        var token = params.get("t") || "";
+        var $ = function (id) { return document.getElementById(id); };
+
+        function monthName(ym) {
+          var p = String(ym).split("-");
+          return MONTHS[Number(p[1]) - 1] + " " + p[0];
+        }
+        function num(n) {
+          return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function fail(text) {
+          $("lead").textContent = text;
+          ["store", "months", "partial", "grid", "topWrap", "help", "cta"].forEach(function (id) { $(id).hidden = true; });
+        }
+        // Change against the month before, only when both months have a number.
+        function change(now, before) {
+          if (before == null || now == null || before <= 0) return "";
+          var pct = Math.round(((now - before) / before) * 100);
+          if (pct === 0) return '<em>Keçən ayla eyni</em>';
+          return pct > 0
+            ? '<em class="up">Keçən aydan ' + pct + "% çox</em>"
+            : "<em>Keçən aydan " + -pct + "% az</em>";
+        }
+
+        function load(month) {
+          $("lead").textContent = "Hesabat açılır…";
+          $("lead").hidden = false;
+          fetch(API + "store_report", {
+            method: "POST",
+            headers: { apikey: KEY, "Content-Type": "application/json" },
+            body: JSON.stringify({ p_token: token, p_month: month || null }),
+          })
+            .then(function (r) {
+              if (!r.ok) throw new Error("http " + r.status);
+              return r.json();
+            })
+            .then(function (rep) {
+              if (!rep) return fail("Bu link yanlışdır və ya artıq işləmir. Yeni link üçün support@dropy.az ünvanına yazın.");
+              show(rep);
+            })
+            .catch(function () {
+              fail("Hesabatı açmaq alınmadı. Bir az sonra yenidən yoxlayın.");
+            });
+        }
+
+        function show(rep) {
+          var t = rep.totals;
+          // A month still running is not compared with a full one.
+          var p = (!rep.partial && rep.previous) || {};
+          document.title = rep.store.name + " — " + monthName(rep.month) + " hesabatı — Dropy.az";
+          $("name").textContent = rep.store.name;
+          if (rep.store.logoUrl && /^https:\/\//.test(rep.store.logoUrl)) {
+            $("logo").src = rep.store.logoUrl;
+            $("logo").hidden = false;
+          }
+          $("store").hidden = false;
+          $("lead").hidden = true;
+
+          $("months").innerHTML = (rep.months || [])
+            .map(function (m) {
+              return '<button type="button" data-m="' + esc(m) + '"' + (m === rep.month ? ' class="on"' : "") + ">" + esc(monthName(m)) + "</button>";
+            })
+            .join("");
+          $("months").hidden = !(rep.months && rep.months.length > 1);
+          $("partial").hidden = !rep.partial;
+
+          var cards = [];
+          if (t.impressions != null) {
+            cards.push('<div class="stat wide"><b>' + num(t.impressions) + "</b><span>dəfə endirimləriniz lentdə göründü</span>" + change(t.impressions, p.impressions) + "</div>");
+          }
+          cards.push('<div class="stat"><b>' + num(t.opens) + "</b><span>dəfə endirimləriniz açıldı</span>" + change(t.opens, p.opens) + "</div>");
+          cards.push('<div class="stat"><b>' + num(t.outbound) + "</b><span>dəfə saytınıza keçdilər</span>" + change(t.outbound, p.outbound) + "</div>");
+          cards.push('<div class="stat"><b>' + num(t.pageViews) + "</b><span>dəfə mağaza səhifənizə baxıldı</span>" + change(t.pageViews, p.pageViews) + "</div>");
+          cards.push('<div class="stat"><b>' + num(t.follows) + "</b><span>yeni izləyici</span>" + change(t.follows, p.follows) + "</div>");
+          $("grid").innerHTML = cards.join("");
+          $("grid").hidden = false;
+
+          var top = rep.top || [];
+          $("top").innerHTML = top
+            .map(function (d, i) {
+              return '<div class="row"><span class="n">' + (i + 1) + '</span><div><div class="t">' + esc(d.title) + '</div><div class="s">' + num(d.opens) + " açılış · " + num(d.outbound) + " keçid</div></div></div>";
+            })
+            .join("");
+          $("topWrap").hidden = top.length === 0;
+          $("help").hidden = false;
+
+          if (rep.store.hasOwner) {
+            $("ctaTitle").textContent = "Statistika hər gün tətbiqdədir";
+            $("ctaText").textContent = "Dropy.az tətbiqində «Mağazam» bölməsində hər günün rəqəmlərini görür, endirimlərinizi özünüz əlavə edirsiniz.";
+          }
+          $("cta").hidden = false;
+        }
+
+        $("months").addEventListener("click", function (e) {
+          var m = e.target && e.target.getAttribute && e.target.getAttribute("data-m");
+          if (m) load(m);
+        });
+
+        if (!/^[0-9a-f]{32}$/.test(token)) {
+          fail("Bu link yanlışdır və ya artıq işləmir. Yeni link üçün support@dropy.az ünvanına yazın.");
+        } else {
+          load(params.get("m"));
+        }
+      })();
+    </script>
+  </body>
+</html>
