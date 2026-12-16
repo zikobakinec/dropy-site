@@ -253,7 +253,9 @@
           var next = Object.assign({}, line, { done: !line.done, doneBy: null });
           list.lines = list.lines.map(function (l) { return l.id === line.id ? next : l; });
           render();
-          put([next]);
+          // the line's version: if someone changed it meanwhile, the server
+          // keeps their change and sends the list back (migration 0173)
+          put([Object.assign({}, next, { baseRev: line.rev == null ? null : line.rev })]);
         });
 
         $("add").addEventListener("submit", function (e) {
@@ -266,7 +268,7 @@
           var line = { id: uuid(), text: text, campaignId: null, pinned: null, done: false, doneBy: null, pos: pos };
           list.lines.push(line);
           render();
-          put([line]).then(loadOffers);
+          put([Object.assign({}, line, { baseRev: null })]).then(loadOffers);
         });
 
         if (!/^[A-Za-z0-9_-]{8,40}$/.test(token)) {
