@@ -281,6 +281,12 @@
     "cat": "Gözəllik və baxım",
     "catSlug": "gozellik"
   },
+  "/magaza/pharmastore/sehiyye/": {
+    "store": "PharmaStore",
+    "storeSlug": "pharmastore-seed",
+    "cat": "Sağlamlıq",
+    "catSlug": "sehiyye"
+  },
   "/magaza/pharmastore/usaq-mehsullari/": {
     "store": "PharmaStore",
     "storeSlug": "pharmastore-seed",
