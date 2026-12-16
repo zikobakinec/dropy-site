@@ -2,10 +2,24 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["764WMB9V7W.az.endirim.aqreqatoru"],
+        "appIDs": [
+          "764WMB9V7W.az.endirim.aqreqatoru"
+        ],
         "components": [
-          { "/": "/a", "comment": "shared deal, store and invite links" },
-          { "/": "/a/*" }
+          {
+            "/": "/a",
+            "comment": "shared deal, store and invite links"
+          },
+          {
+            "/": "/a/*"
+          },
+          {
+            "/": "/s",
+            "comment": "family shopping list links (1.0.13)"
+          },
+          {
+            "/": "/s/*"
+          }
         ]
       }
     ]
