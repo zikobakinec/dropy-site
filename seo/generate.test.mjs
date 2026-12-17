@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine } from "./generate.mjs";
+import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine, topCatalogItems, landingBlock, urlsetXml, dealLastmod } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -318,8 +318,8 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.equal(live.length, 2);
   const araz = pages[jurnalPath("araz-market-seed")];
   assert.equal(jurnalPath("araz-market-seed"), "/endirim-jurnali/araz-market/");
-  assert.match(araz, /<title>Araz Market endirim jurnalı 2026 — 593 məhsul, 2 dekabrdək \| Dropy\.az<\/title>/);
-  assert.match(araz, /<h1>Araz Market endirim jurnalı 2026<\/h1>/);
+  assert.match(araz, /<title>Araz Market kataloqu və endirim jurnalı 2026 — 593 məhsul, 2 dekabrdək \| Dropy\.az<\/title>/);
+  assert.match(araz, /<h1>Araz Market kataloqu və endirim jurnalı 2026<\/h1>/);
   assert.match(araz, /Araz Market endirim jurnalı nə vaxta qədər keçərlidir\?<\/h3>/);
   assert.match(araz, /<b>2 dekabr<\/b> tarixinədək keçərlidir/);
   assert.match(araz, /Hazırda <b>593<\/b> məhsul\. Ən çox: Süd məhsulları və yumurta \(40\)/);
@@ -335,7 +335,8 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.ok(!araz.includes("Bakı"));
   assert.ok(!pages[jurnalPath("empty-seed")], "no page for a market without a live catalog");
   const hub = pages[JURNAL_HUB];
-  assert.match(hub, /<h1>Market endirim jurnalları<\/h1>/);
+  assert.match(hub, /<h1>Market kataloqları və endirim jurnalları \(Noyabr 2026\)<\/h1>/);
+  assert.match(hub, /<title>Market kataloqları və endirim jurnalları \(Noyabr 2026\) — Araz Market, Bravo/);
   assert.match(hub, /cəmi <b>1155<\/b> endirimli məhsul/);
   assert.match(hub, /href="\/endirim-jurnali\/araz-market\/">Araz Market endirim jurnalı<\/a>/);
 });
@@ -343,7 +344,7 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
 test("store page links its jurnal and the footer links the hub when markets exist", () => {
   const { pages } = buildSite([row(1, "bravo", 20, "market")], new Date("2026-11-28T08:00:00Z"), { jurnalStores: new Map([["bravo-seed", 562]]) });
   assert.match(pages["/magaza/bravo/"], /href="\/endirim-jurnali\/bravo\/">BRAVO endirim jurnalı — 562 məhsul →/);
-  assert.match(pages["/endirimler/"], /href="\/endirim-jurnali\/">Market endirim jurnalları<\/a>/);
+  assert.match(pages["/endirimler/"], /href="\/endirim-jurnali\/">Market kataloqları və endirim jurnalları<\/a>/);
   assert.ok(!buildSite([row(1, "bravo", 20)], new Date("2026-11-28T08:00:00Z")).pages["/endirimler/"].includes("/endirim-jurnali/"));
 });
 
@@ -482,4 +483,35 @@ test("llms.txt names the site, links hubs, categories, jurnals and stores (2026-
   assert.ok(txt.includes("[Bu günün endirimləri](https://dropy.az/endirimler/)"));
   assert.ok(txt.includes("[Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 500 məhsul"));
   assert.ok(!txt.includes("Bakı"));
+});
+
+test("SEO plan 2026-12-16: /endirimler/market/ shows the catalogs' biggest discounts, linked to each catalog", () => {
+  const live = buildJurnal([market("araz-market-seed", "Araz Market", 593), market("bravo-seed", "Bravo", 562)], new Date("2026-11-28T08:00:00Z")).live;
+  const top = topCatalogItems(live);
+  assert.equal(top.length, 50);
+  assert.equal(new Set(top.map((it) => it._store.slug)).size, 2, "both markets are in the top 50");
+  assert.ok(top[0].discount_value >= top[top.length - 1].discount_value, "biggest discount first");
+  const jurnalStores = new Map(live.map((m) => [m.store.slug, m.total]));
+  const jurnalNames = new Map(live.map((m) => [m.store.slug, m.store.name]));
+  const { pages } = buildSite([row(1, "bravo", 20, "market"), row(2, "kontakt", 30)], new Date("2026-11-28T08:00:00Z"), { jurnalStores, jurnalNames, jurnalTop: top });
+  const mp = pages["/endirimler/market/"];
+  assert.match(mp, /<h2>Market kataloqlarından ən böyük endirimlər<\/h2>/);
+  assert.equal((mp.match(/<a href="\/endirim-jurnali\/(araz-market|bravo)\/">Məhsul \d+<\/a>/g) || []).length, 50);
+  assert.match(mp, /href="\/endirim-jurnali\/araz-market\/">Araz Market kataloqu <b>593<\/b>/);
+  assert.ok(!pages["/endirimler/elektronika/"].includes("Market kataloqlarından"), "only on the Market page");
+});
+
+test("SEO plan 2026-12-16: home has a «Market kataloqları» block; deal sitemap carries each deal's own date", () => {
+  const live = buildJurnal([market("bravo-seed", "Bravo", 562)], new Date("2026-11-28T08:00:00Z")).live;
+  const html = landingBlock([], [], 0, live);
+  assert.match(html, />Market kataloqları<\/h2>/);
+  assert.match(html, /href="\/endirim-jurnali\/bravo\/"[^>]*>Bravo kataloqu<\/a>/);
+  assert.ok(!landingBlock([], [], 0).includes(">Market kataloqları</h2>"));
+  assert.equal(dealLastmod({ start_date: "2026-12-10T00:00:00Z" }, "2026-12-17"), "2026-12-10");
+  assert.equal(dealLastmod({ start_date: "2026-12-20", created_at: "2026-12-01T05:00:00Z" }, "2026-12-17"), "2026-12-17", "a future start is capped at today");
+  assert.equal(dealLastmod({ created_at: "2026-12-01T05:00:00Z" }, "2026-12-17"), "2026-12-01");
+  assert.equal(dealLastmod({}, "2026-12-17"), "2026-12-17");
+  const xml = urlsetXml(["/endirimler/", { path: "/kampaniya/x-1/", lastmod: "2026-12-01" }], "2026-12-17");
+  assert.match(xml, /<loc>https:\/\/dropy\.az\/endirimler\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
+  assert.match(xml, /<loc>https:\/\/dropy\.az\/kampaniya\/x-1\/<\/loc><lastmod>2026-12-01<\/lastmod>/);
 });
