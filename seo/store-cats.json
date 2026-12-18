@@ -227,6 +227,12 @@
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
   },
+  "/magaza/irshad/gozellik/": {
+    "store": "İrşad Electronics",
+    "storeSlug": "irshad-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
+  },
   "/magaza/irshad/idman/": {
     "store": "İrşad Electronics",
     "storeSlug": "irshad-seed",
@@ -238,6 +244,12 @@
     "storeSlug": "irshad-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/irshad/temir-tikinti/": {
+    "store": "İrşad Electronics",
+    "storeSlug": "irshad-seed",
+    "cat": "Təmir-tikinti",
+    "catSlug": "temir-tikinti"
   },
   "/magaza/kontakt-home/elektronika/": {
     "store": "Kontakt Home",
@@ -310,6 +322,12 @@
     "storeSlug": "omid-seed",
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
+  },
+  "/magaza/omid/idman/": {
+    "store": "Omid",
+    "storeSlug": "omid-seed",
+    "cat": "İdman və istirahət",
+    "catSlug": "idman"
   },
   "/magaza/omid/meiset-texnikasi/": {
     "store": "Omid",
