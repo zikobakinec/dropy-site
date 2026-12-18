@@ -23,6 +23,12 @@
     "cat": "Uşaq aləmi",
     "catSlug": "usaq-mehsullari"
   },
+  "/magaza/almal/elektronika/": {
+    "store": "Almal.az",
+    "storeSlug": "almal-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
   "/magaza/almali/elektronika/": {
     "store": "Almali.az",
     "storeSlug": "almali-seed",
@@ -95,11 +101,47 @@
     "cat": "Təmir-tikinti",
     "catSlug": "temir-tikinti"
   },
+  "/magaza/barkod/elektronika/": {
+    "store": "Barkod Electronics",
+    "storeSlug": "barkod-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
+  "/magaza/barkod/ev-ve-bag/": {
+    "store": "Barkod Electronics",
+    "storeSlug": "barkod-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
+  "/magaza/barkod/meiset-texnikasi/": {
+    "store": "Barkod Electronics",
+    "storeSlug": "barkod-seed",
+    "cat": "Məişət texnikası",
+    "catSlug": "meiset-texnikasi"
+  },
   "/magaza/bir-market/elektronika/": {
     "store": "Bir Market",
     "storeSlug": "bir-market-seed",
     "cat": "Elektronika",
     "catSlug": "elektronika"
+  },
+  "/magaza/digitalhome/elektronika/": {
+    "store": "DigitalHome",
+    "storeSlug": "digitalhome-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
+  "/magaza/digitalhome/ev-ve-bag/": {
+    "store": "DigitalHome",
+    "storeSlug": "digitalhome-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
+  "/magaza/digitalhome/meiset-texnikasi/": {
+    "store": "DigitalHome",
+    "storeSlug": "digitalhome-seed",
+    "cat": "Məişət texnikası",
+    "catSlug": "meiset-texnikasi"
   },
   "/magaza/elit-optimal/elektronika/": {
     "store": "Elit Optimal",
@@ -221,6 +263,12 @@
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
   },
+  "/magaza/minorstore/meiset-texnikasi/": {
+    "store": "Minor Store",
+    "storeSlug": "minorstore-seed",
+    "cat": "Məişət texnikası",
+    "catSlug": "meiset-texnikasi"
+  },
   "/magaza/music-gallery/elektronika/": {
     "store": "Music Gallery",
     "storeSlug": "music-gallery-seed",
@@ -332,6 +380,18 @@
   "/magaza/serwant/meiset-texnikasi/": {
     "store": "Serwant (Emsan)",
     "storeSlug": "serwant-seed",
+    "cat": "Məişət texnikası",
+    "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/smartelectronics/elektronika/": {
+    "store": "Smart Electronics",
+    "storeSlug": "smartelectronics-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
+  "/magaza/smartelectronics/meiset-texnikasi/": {
+    "store": "Smart Electronics",
+    "storeSlug": "smartelectronics-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
   },
