@@ -11,8 +11,8 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Dəstək](https://dropy.az/destek/)
 
 ## Kateqoriyalar
-- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 3546 aktiv endirim
-- [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 2700 aktiv endirim
+- [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 3552 aktiv endirim
+- [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 2694 aktiv endirim
 - [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1746 aktiv endirim
 - [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1630 aktiv endirim
 - [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 1085 aktiv endirim
