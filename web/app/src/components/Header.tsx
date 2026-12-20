@@ -16,7 +16,7 @@ function CategoriesMenu() {
   const list = (categories ?? []).filter((c) => !counts || (counts.get(c.slug) ?? 0) > 0);
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className="nav-item">
+      <DropdownMenu.Trigger className="nav-item" aria-label="Kateqoriyalar">
         <LayoutGrid aria-hidden="true" />
         <span className="label">Kateqoriyalar</span>
         <ChevronDown aria-hidden="true" style={{ width: "0.9rem", height: "0.9rem" }} />
@@ -55,11 +55,11 @@ export function Header({ account, savedCount }: { account?: ReactNode; savedCoun
         <SearchBox id="header-search" />
         <nav className="main-nav" aria-label="Əsas menyu">
           <CategoriesMenu />
-          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.stores}>
+          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.stores} aria-label="Mağazalar">
             <Store aria-hidden="true" />
             <span className="label">Mağazalar</span>
           </NavLink>
-          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.saved}>
+          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.saved} aria-label={savedCount ? `Yaddaş, ${savedCount} endirim` : "Yaddaş"}>
             <Bookmark aria-hidden="true" />
             <span className="label">Yaddaş</span>
             {savedCount ? <span className="nav-count num">{savedCount}</span> : null}

@@ -2,7 +2,8 @@ import { createBrowserRouter } from "react-router";
 import { Layout } from "./components/Layout";
 import { Home } from "./pages/Home";
 import { NotFound, RouteError } from "./pages/NotFound";
-import { Pending } from "./pages/Pending";
+import { SavedPage } from "./pages/Saved";
+import { ProfilePage } from "./pages/Profile";
 import { CategoryPage } from "./pages/Category";
 import { SearchPage } from "./pages/Search";
 import { DealPage } from "./pages/Deal";
@@ -23,8 +24,8 @@ export const routes = [
       { path: "kampaniya/:id", element: <DealPage /> },
       { path: "magaza/:slug", element: <StorePage /> },
       { path: "magazalar", element: <StoresPage /> },
-      { path: "yaddas", element: <Pending title="Yaddaş" /> },
-      { path: "profil", element: <Pending title="Profil" /> },
+      { path: "yaddas", element: <SavedPage /> },
+      { path: "profil", element: <ProfilePage /> },
       { path: "*", element: <NotFound /> },
     ],
   },

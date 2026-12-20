@@ -5,6 +5,7 @@ import { discountText, endingSoon, timeLeft, type Campaign } from "../lib/campai
 import { thumbUrl } from "../lib/image-url";
 import { paths } from "../lib/links";
 import { StoreLogo } from "./StoreLogo";
+import { CardSave } from "./SaveButtons";
 
 function DealImage({ deal, size, eager }: { deal: Campaign; size: "card" | "wide"; eager?: boolean }) {
   const [src, setSrc] = useState(() => thumbUrl(deal.imageUrl, size));
@@ -46,7 +47,7 @@ export const DealCard = memo(function DealCard({ deal, variant = "card", eager, 
         <DealImage deal={deal} size={variant === "feature" ? "wide" : "card"} eager={eager} />
         <DiscountTag deal={deal} />
       </div>
-      {action}
+      {action ?? <CardSave deal={deal} />}
       <div className="deal-body">
         {deal.store && (
           <div className="deal-store">

@@ -414,3 +414,46 @@ p { margin: 0; }
 .store-card small { color: var(--muted-foreground); font-size: .82rem; }
 .dir-tools { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
 .dir-tools .search-field { flex: 1; min-width: 14rem; max-width: 26rem; }
+
+/* ── account ─────────────────────────────────────────── */
+.modal { position: fixed; z-index: 71; left: 50%; top: 50%; translate: -50% -50%; width: min(27rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow-y: auto; background: var(--background); border-radius: calc(var(--r-lg) + 4px); padding: 2rem 1.75rem 1.6rem; box-shadow: 0 30px 80px -30px rgba(20, 33, 61, .55); display: grid; gap: 1rem; animation: modal-in .2s cubic-bezier(.2,.8,.2,1); }
+@keyframes modal-in { from { opacity: 0; scale: .97; } }
+.modal-close { position: absolute; right: 1rem; top: 1rem; }
+.modal-title { font: 600 1.6rem/1.15 var(--font-heading); padding-right: 2.5rem; }
+.modal-lead { color: var(--ink-soft); font-size: .95rem; }
+.modal-lead ul { margin: .6rem 0 0; padding-left: 1.2rem; }
+.google-btn svg { width: 1.25rem; height: 1.25rem; }
+.or { display: flex; align-items: center; gap: .75rem; color: var(--muted-foreground); font-size: .85rem; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.auth-form { display: grid; gap: .55rem; }
+.auth-form label { font-weight: 700; font-size: .88rem; }
+.field { height: 3.1rem; padding: 0 1rem; border-radius: var(--r-md); border: 1.5px solid var(--border); background: #fff; outline: none; font-size: 1rem; }
+.field:focus { border-color: var(--accent); box-shadow: var(--ring); }
+.field.code { font: 800 1.5rem var(--font-sans); letter-spacing: .4em; text-align: center; }
+.auth-form .btn { margin-top: .35rem; }
+.btn:disabled { opacity: .55; cursor: default; }
+.form-error { color: var(--primary-ink); font-weight: 650; font-size: .9rem; }
+.text-btn.back { display: inline-flex; align-items: center; gap: .35rem; justify-self: start; color: var(--ink-soft); }
+.text-btn.back svg { width: 1rem; height: 1rem; }
+.text-btn:disabled { color: var(--muted-foreground); text-decoration: none; cursor: default; }
+.avatar { width: 1.75rem; height: 1.75rem; border-radius: 50%; display: inline-grid; place-items: center; background: var(--accent); color: #fff; font-weight: 800; font-size: .85rem; }
+.menu-narrow { width: 16rem; grid-template-columns: 1fr; }
+.menu-narrow .menu-item svg { width: 1.1rem; height: 1.1rem; }
+.menu-head { padding: .5rem .6rem .7rem; border-bottom: 1px solid var(--border); margin-bottom: .3rem; display: grid; }
+.menu-head small { color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; }
+.saved-tabs { display: flex; gap: .4rem; margin: 1.25rem 0 1.5rem; }
+.notice { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem 1.2rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--border); margin-bottom: 1.5rem; }
+.notice p { flex: 1; min-width: 16rem; font-size: .95rem; color: var(--ink-soft); }
+.notice.warn { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.expired .deal-card { opacity: .62; }
+.profile { max-width: 40rem; display: grid; gap: 1.25rem; }
+.profile-card { display: flex; align-items: center; gap: 1rem; padding: 1.4rem; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--border); }
+.profile-card .avatar { width: 3.6rem; height: 3.6rem; font-size: 1.5rem; }
+.profile-card b { font: 600 1.35rem var(--font-heading); display: block; }
+.profile-card small { color: var(--muted-foreground); }
+.profile-links { display: grid; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--border); overflow: hidden; }
+.profile-links > * { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.2rem; border: 0; border-bottom: 1px solid var(--border); background: none; text-align: left; font-weight: 650; }
+.profile-links > *:last-child { border-bottom: 0; }
+.profile-links > *:hover { background: var(--background); }
+.profile-links svg { width: 1.15rem; height: 1.15rem; color: var(--ink-soft); }
+.profile-links .danger { color: var(--primary-ink); }

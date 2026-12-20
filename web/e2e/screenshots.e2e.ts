@@ -10,7 +10,15 @@ const pages: [string, string][] = (process.env.SHOTS_PAGES ?? "home=./")
 for (const [name, path] of pages) {
   test(`screenshot ${name}`, async ({ page }, info) => {
     test.skip(!dir, "SHOTS_DIR not set");
-    await page.goto(path);
+    if (name.startsWith("yaddas")) {
+      // A few saved deals and stores (fixture ids), as if saved earlier in this browser.
+      await page.addInitScript(() => {
+        const ids = [2, 5, 9, 14, 21, 33].map((n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`);
+        localStorage.setItem("dropy-web-saved", JSON.stringify({ favorites: ids, follows: ["gilas-kosmetika", "nar-texno"] }));
+      });
+    }
+    await page.goto(path.replace("#giris", ""));
+    if (path.endsWith("#giris")) await page.getByRole("button", { name: "Daxil ol" }).click();
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${dir}/${name}-${info.project.name}.jpg`, fullPage: true, type: "jpeg", quality: 72 });
