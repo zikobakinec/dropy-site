@@ -28,6 +28,19 @@ To re-render the tier-none still after changing the scene: open `/?tier=high`, s
 
 Hosted on GitHub Pages (custom domain in `CNAME`).
 
+## Discount site (dropy.az/app/)
+
+The full desktop-first discount site, a second entry of the same `web/` Vite project, with its own build (`vite.app.config.ts`): source in `web/app/` (`index.html`, `src/`, `public/`), shared tokens, fonts and 3D code imported from `web/src/`. It reads the same data as the app: the edge feed (`api.dropy.az/feed`), Supabase REST for categories, stores and one deal, and the `search_campaigns_corrected` RPC. List, sort and search helpers in `app/src/lib/` are copies of the app's (`dropy-aqreqator/apps/mobile/src/lib`), with the app's tests.
+
+    cd web && npm install
+    cp .env.example .env.local      # VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (public anon key; never commit)
+    npm run dev:app                 # http://localhost:5174/app/ (feed through the dev proxy)
+    VITE_DATA=fixtures npm run dev:app   # offline, with test data
+    npm test                        # unit tests (landing + site)
+    npm run e2e                     # Playwright, against a fixtures build (needs a Chromium: PW_CHROMIUM=/path or `npx playwright install chromium`)
+    npm run build:app               # writes <repo>/app/ only
+
+
 ## Discount pages (SEO)
 
 `seo/generate.mjs` builds Google-indexable pages from the live feed (`api.dropy.az/feed`, the same rows the app shows):
