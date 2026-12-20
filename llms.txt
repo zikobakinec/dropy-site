@@ -1,6 +1,6 @@
 # Dropy.az
 
-> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 106 mağazanın 12404 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-19.
+> Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerə toplayan pulsuz mobil tətbiq və saytdır. Hazırda 106 mağazanın 12399 aktiv endirimi var; məlumat mağazaların öz saytlarından gündə bir neçə dəfə yenilənir. Son yenilənmə: 2026-12-20.
 
 Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
@@ -14,7 +14,7 @@ Dropy.az (Dropy) — "Azərbaycanda endirim harada var?" sualının cavabı: ele
 - [Məişət texnikası endirimləri](https://dropy.az/endirimler/meiset-texnikasi/): 3552 aktiv endirim
 - [Elektronika endirimləri](https://dropy.az/endirimler/elektronika/): 2694 aktiv endirim
 - [Ev və bağ endirimləri](https://dropy.az/endirimler/ev-ve-bag/): 1746 aktiv endirim
-- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1630 aktiv endirim
+- [Gözəllik və baxım endirimləri](https://dropy.az/endirimler/gozellik/): 1625 aktiv endirim
 - [Geyim və ayaqqabı endirimləri](https://dropy.az/endirimler/geyim/): 1085 aktiv endirim
 - [İdman və istirahət endirimləri](https://dropy.az/endirimler/idman/): 623 aktiv endirim
 - [Uşaq aləmi endirimləri](https://dropy.az/endirimler/usaq-mehsullari/): 406 aktiv endirim
