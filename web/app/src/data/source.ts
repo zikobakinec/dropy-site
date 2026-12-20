@@ -30,6 +30,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const isUuid = (s: string) => UUID.test(s);
 
+/** A select for Supabase REST: PostgREST rejects whitespace in it (HTTP 400), so drop it all. */
+export const restSelect = (select: string) => select.replace(/\s+/g, "");
+
 /** The edge feed as one JSON array; a download cut off mid-way is retried once. */
 export async function fetchEdgeFeed(now: Date = new Date(), fetchImpl: typeof fetch = fetch): Promise<CampaignRow[]> {
   const url = `${FEED_URL}?select=${encodeURIComponent(feedSelect())}&cover=1`;
@@ -64,7 +67,7 @@ async function campaignsByIds(ids: string[], approvedOnly = true): Promise<Campa
   for (let i = 0; i < ids.length; i += ID_CHUNK) chunks.push(ids.slice(i, i + ID_CHUNK));
   const pages = await Promise.all(
     chunks.map((chunk) =>
-      restGet<CampaignRow[]>("campaigns", { select: feedSelect().replace(/\s+/g, " "), id: `in.(${chunk.join(",")})`, ...(approvedOnly ? { status: "eq.approved" } : {}) }),
+      restGet<CampaignRow[]>("campaigns", { select: restSelect(feedSelect()), id: `in.(${chunk.join(",")})`, ...(approvedOnly ? { status: "eq.approved" } : {}) }),
     ),
   );
   return pages.flat();
@@ -109,7 +112,7 @@ const live: DataSource = {
   },
   async deal(id) {
     if (!isUuid(id)) return null;
-    const rows = await restGet<CampaignRow[]>("campaigns", { select: detailSelect().replace(/\s+/g, " "), id: `eq.${id}`, limit: "1" });
+    const rows = await restGet<CampaignRow[]>("campaigns", { select: restSelect(detailSelect()), id: `eq.${id}`, limit: "1" });
     return rows[0] ? mapCampaignRow(rows[0]) : null;
   },
   search: liveSearch,
@@ -118,7 +121,7 @@ const live: DataSource = {
     const nowIso = new Date().toISOString();
     for (let offset = 0; ; offset += PAGE) {
       const page = await restGet<CampaignRow[]>("campaigns", {
-        select: feedSelect().replace(/\s+/g, " "),
+        select: restSelect(feedSelect()),
         status: "eq.approved",
         store_id: `eq.${storeId}`,
         end_date: `gte.${nowIso}`,

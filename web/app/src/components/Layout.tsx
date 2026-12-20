@@ -16,7 +16,9 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <ScrollRestoration />
+      {/* Every page a tab opens first has the key "default": without getKey a
+          deep link opened later in the tab took the last page's scroll. */}
+      <ScrollRestoration getKey={(l) => (l.key === "default" ? l.pathname + l.search : l.key)} />
     </>
   );
 }
