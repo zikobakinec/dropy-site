@@ -1,7 +1,7 @@
 // Where the data comes from: the live API (edge feed + Supabase REST), or the
 // fixtures when VITE_DATA=fixtures. Every screen goes through this one object.
 import { detailSelect, feedSelect, mapCampaignRow, type Campaign, type CampaignRow } from "../lib/campaign";
-import { FEED_URL, USE_FIXTURES } from "./config";
+import { FEED_URL } from "./config";
 import { ApiError, restGet, rpc } from "./rest";
 import { mapCategory, mapStore, mapSubcategory, sortCategories, type Category, type CategoryRow, type Store, type StoreRow, type Subcategory, type SubcategoryRow } from "./types";
 
@@ -144,7 +144,8 @@ function fixtures(): Promise<DataSource> {
 }
 
 /** The active source. In a production build USE_FIXTURES is the constant false, so the fixtures are never bundled in. */
-export const source: DataSource = USE_FIXTURES
+// The test written out (not USE_FIXTURES) so the bundler drops the fixtures chunk from production builds.
+export const source: DataSource = import.meta.env.VITE_DATA === "fixtures"
   ? {
       feed: () => fixtures().then((s) => s.feed()),
       categories: () => fixtures().then((s) => s.categories()),
