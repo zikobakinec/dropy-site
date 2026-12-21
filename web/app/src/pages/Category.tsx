@@ -2,7 +2,9 @@ import { Link, useParams } from "react-router";
 import { Browse } from "../components/Browse";
 import { Crumbs } from "../components/Crumbs";
 import { EmptyState } from "../components/States";
-import { useCategories, useFeed } from "../data/queries";
+import { useCategories, useCategoryCounts, useFeed } from "../data/queries";
+import { DealRow } from "../components/DealRow";
+import { MarketBrowse } from "../components/MarketBrowse";
 import { categoryArt } from "../lib/categories";
 import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
@@ -17,7 +19,10 @@ export function CategoryPage() {
   const { t, num } = useT();
   usePageTitle(category ? t("page.dealsOf", { name: category.name }) : null);
   if (!isPending && categories && !category) return <NotFound />;
-  const count = feed.data?.filter((c) => c.category === slug).length;
+  const counts = useCategoryCounts();
+  const count = counts ? (counts.get(slug) ?? 0) : undefined;
+  const isMarket = slug === "market";
+  const catalogs = isMarket ? feed.data?.filter((c) => c.category === slug) : undefined;
   const art = category ? categoryArt(category.icon) : undefined;
   return (
     <div className="shell">
@@ -31,7 +36,15 @@ export function CategoryPage() {
           </div>
         </div>
       </header>
-      <Browse
+      {isMarket && (
+        <>
+          <div style={{ marginInline: "calc(var(--gutter) * -1)" }}>
+            <DealRow id="market-catalogs" title={t("market.catalogs")} deals={catalogs} />
+          </div>
+          <MarketBrowse />
+        </>
+      )}
+      {!isMarket && <Browse
         items={feed.data}
         isError={feed.isError}
         onRetry={() => feed.refetch()}
@@ -47,7 +60,7 @@ export function CategoryPage() {
             }
           />
         }
-      />
+      />}
     </div>
   );
 }

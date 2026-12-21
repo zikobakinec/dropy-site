@@ -1,9 +1,8 @@
 import { DropdownMenu } from "radix-ui";
 import { Bookmark, ChevronDown, LayoutGrid, Store, UserRound } from "lucide-react";
 import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router";
-import { useCategories, useFeed } from "../data/queries";
+import { useCategories, useCategoryCounts } from "../data/queries";
 import { categoryArt } from "../lib/categories";
-import { countByCategory } from "../lib/home";
 import { LANGS, LANG_KEY, switchLang, usePaths, useT, type Lang } from "../i18n";
 import { SearchBox } from "./SearchBox";
 import type { ReactNode } from "react";
@@ -45,8 +44,7 @@ function CategoriesMenu() {
   const paths = usePaths();
   const { t } = useT();
   const { data: categories } = useCategories();
-  const { data: feed } = useFeed();
-  const counts = feed ? countByCategory(feed) : null;
+  const counts = useCategoryCounts();
   const list = (categories ?? []).filter((c) => !counts || (counts.get(c.slug) ?? 0) > 0);
   return (
     <DropdownMenu.Root modal={false}>

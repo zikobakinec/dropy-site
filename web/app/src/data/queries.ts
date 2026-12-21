@@ -1,6 +1,6 @@
 // TanStack Query hooks over data/source.ts. One shared feed query, like the
 // app: every screen reads ["campaigns"] and slices it.
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { Campaign } from "../lib/campaign";
 import { normalizeAzText, synonymsFor } from "../lib/search-match";
@@ -9,6 +9,8 @@ import { useLang } from "../i18n";
 import { localizeCategoryName, localizeSubcategoryName } from "../i18n/category-names";
 import type { Lang } from "../i18n/lang";
 import type { Category, Subcategory } from "./types";
+import { MARKET_PAGE_SIZE, marketBrowse, marketOverview, type MarketSort } from "./market";
+import { countByCategory } from "../lib/home";
 
 // Names come from the database in Azerbaijani; Russian and English from the
 // app's table (i18n/category-names.ts). One cached query, named per page language.
@@ -95,4 +97,33 @@ export function useSearch(q: string) {
     enabled: term.length > 0,
     placeholderData: keepPreviousData,
   });
+}
+
+const MARKET_STALE_MS = 10 * 60_000;
+
+export function useMarketOverview() {
+  return useQuery({ queryKey: ["market-overview"], queryFn: marketOverview, staleTime: MARKET_STALE_MS });
+}
+
+export function useMarketBrowse(storeId: string | null, subcategoryId: string | null, sort: MarketSort, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: ["market-browse", storeId, subcategoryId, sort],
+    enabled,
+    staleTime: MARKET_STALE_MS,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => marketBrowse({ storeId, subcategoryId, sort, page: pageParam }),
+    getNextPageParam: (last, pages) => (last.length < MARKET_PAGE_SIZE ? undefined : pages.length),
+  });
+}
+
+/** Active deals per category: the feed, plus the market catalog products (never in the feed) under "market". */
+export function useCategoryCounts(): Map<string, number> | null {
+  const { data: feed } = useFeed();
+  const { data: market } = useMarketOverview();
+  return useMemo(() => {
+    if (!feed) return null;
+    const counts = countByCategory(feed);
+    if (market?.total) counts.set("market", (counts.get("market") ?? 0) + market.total);
+    return counts;
+  }, [feed, market]);
 }

@@ -6,9 +6,9 @@ import { DealRow } from "../components/DealRow";
 import { SearchBox } from "../components/SearchBox";
 import { ErrorState } from "../components/States";
 import { StoreBand } from "../components/StoreBand";
-import { useCategories, useFeed } from "../data/queries";
+import { useCategories, useCategoryCounts, useFeed, useMarketOverview } from "../data/queries";
 import { shortCategoryName } from "../lib/categories";
-import { biggestDiscounts, busiestStores, countByCategory, endingSoonRow, featuredRow, newestRow } from "../lib/home";
+import { biggestDiscounts, busiestStores, endingSoonRow, featuredRow, newestRow } from "../lib/home";
 import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 import { HeroArt } from "../components/HeroArt";
@@ -21,11 +21,12 @@ export function Home() {
   const feed = useFeed();
   const { data: categories } = useCategories();
   const deals = feed.data;
+  const counts = useCategoryCounts();
+  const market = useMarketOverview();
   const rows = useMemo(() => {
     if (!deals) return null;
     const now = Date.now();
     return {
-      counts: countByCategory(deals),
       biggest: biggestDiscounts(deals),
       ending: endingSoonRow(deals, now),
       newest: newestRow(deals),
@@ -35,13 +36,14 @@ export function Home() {
     };
   }, [deals]);
   const topCategories = useMemo(
-    () => (categories && rows ? [...categories].filter((c) => c.slug !== "diger").sort((a, b) => (rows.counts.get(b.slug) ?? 0) - (rows.counts.get(a.slug) ?? 0)).slice(0, 5) : []),
-    [categories, rows],
+    () => (categories && counts ? [...categories].filter((c) => c.slug !== "diger").sort((a, b) => (counts.get(b.slug) ?? 0) - (counts.get(a.slug) ?? 0)).slice(0, 5) : []),
+    [categories, counts],
   );
 
   const heroRef = useRef<HTMLElement>(null);
   const played = useRef(false);
-  const total = deals?.length ?? 0;
+  // Feed deals plus the market catalog products; wait for the market count so the number counts up once.
+  const total = deals && !market.isPending ? deals.length + (market.data?.total ?? 0) : 0;
   useEffect(() => {
     // Once per visit, when the figures are in.
     if (played.current || !heroRef.current || total === 0) return;
@@ -69,7 +71,7 @@ export function Home() {
             )}
             {rows && (
               <p className="hero-stats">
-                {t("home.statsBefore")} <b className="num" data-count>{num(deals!.length)}</b> {t("home.statsMiddle")} <b className="num">{rows.storeCount}</b> {t("home.statsAfter")}
+                {t("home.statsBefore")} <b className="num" data-count>{num(total || deals!.length)}</b> {t("home.statsMiddle")} <b className="num">{rows.storeCount}</b> {t("home.statsAfter")}
               </p>
             )}
           </div>
@@ -88,7 +90,7 @@ export function Home() {
               <div className="section-head">
                 <h2 id="home-cats">{t("nav.categories")}</h2>
               </div>
-              <CategoryTiles categories={categories} counts={rows?.counts ?? null} />
+              <CategoryTiles categories={categories} counts={counts} />
             </div>
           </section>
           <DealRow id="row-biggest" title={t("home.biggest")} hint={t("home.biggestHint")} deals={rows?.biggest} more={{ to: `${paths.search()}?sort=discount` }} />

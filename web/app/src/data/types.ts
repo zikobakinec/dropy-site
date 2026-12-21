@@ -56,6 +56,14 @@ export function mapStore(row: StoreRow): Store {
 }
 
 /** "Digər" is a catch-all: last, wherever it falls alphabetically (as in the app). */
+// Owner 2026-12-21: the main verticals first, in this order; the rest by name, "Digər" last.
+export const CATEGORY_PRIORITY = ["market", "elektronika", "geyim", "ev-ve-bag", "gozellik", "meiset-texnikasi", "restoran"];
+
 export function sortCategories(list: Category[]): Category[] {
-  return [...list].sort((a, b) => (a.slug === "diger" ? 1 : b.slug === "diger" ? -1 : a.name.localeCompare(b.name, "az")));
+  const rank = (slug: string) => {
+    if (slug === "diger") return Number.MAX_SAFE_INTEGER;
+    const i = CATEGORY_PRIORITY.indexOf(slug);
+    return i === -1 ? CATEGORY_PRIORITY.length : i;
+  };
+  return [...list].sort((a, b) => rank(a.slug) - rank(b.slug) || a.name.localeCompare(b.name, "az"));
 }
