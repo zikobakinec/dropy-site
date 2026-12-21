@@ -36,6 +36,9 @@ export function Footer() {
               <li><Link to={paths.stores}>Mağazalar</Link></li>
               <li><a href="/endirimler/">Bütün endirimlər siyahısı</a></li>
               <li><a href="/yukle/">Tətbiqi yükləyin</a></li>
+              <li><a href="https://www.instagram.com/dropy.az/" target="_blank" rel="noopener">Instagram</a></li>
+              <li><a href="https://www.tiktok.com/@dropy.az" target="_blank" rel="noopener">TikTok</a></li>
+              <li><a href="https://www.youtube.com/@dropyaz" target="_blank" rel="noopener">YouTube</a></li>
             </ul>
           </nav>
           <nav aria-labelledby="f-help">
