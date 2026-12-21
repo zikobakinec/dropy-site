@@ -3,7 +3,7 @@
 // (?code=), or the moment the sign-in window opens. Anonymous visitors never download it.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readServer, setFavorite, setFollow, uploadLocal, type Saved } from "../lib/sync";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, USE_FIXTURES } from "./config";
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 
 export type User = { id: string; email: string; name?: string };
 
@@ -120,9 +120,9 @@ const live: AccountBackend = {
 
 let fixtureBackend: Promise<AccountBackend> | null = null;
 export function accountBackend(): Promise<AccountBackend> {
-  if (!USE_FIXTURES) return Promise.resolve(live);
+  if (import.meta.env.VITE_DATA !== "fixtures") return Promise.resolve(live);
   fixtureBackend ??= import("./account-fixture").then((m) => m.fixtureAccount);
   return fixtureBackend;
 }
 
-export const hasStoredSession = () => (USE_FIXTURES ? !!localStorage.getItem("dropy-fixture-user") : live.hasStoredSession());
+export const hasStoredSession = () => (import.meta.env.VITE_DATA === "fixtures" ? !!localStorage.getItem("dropy-fixture-user") : live.hasStoredSession());

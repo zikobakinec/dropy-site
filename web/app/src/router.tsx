@@ -31,4 +31,5 @@ export const routes = [
   },
 ];
 
-export const router = createBrowserRouter(routes, { basename: "/app" });
+/** Created after restoreDeepLink() has put a 404-redirected address back (main.tsx). */
+export const createRouter = () => createBrowserRouter(routes, { basename: "/app" });

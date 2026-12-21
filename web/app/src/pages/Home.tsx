@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { AppPromo } from "../components/AppPromo";
 import { CategoryTiles } from "../components/CategoryTiles";
@@ -12,6 +12,7 @@ import { biggestDiscounts, busiestStores, countByCategory, endingSoonRow, featur
 import { paths } from "../lib/links";
 import { usePageTitle } from "../lib/use-page-title";
 import { HeroArt } from "../components/HeroArt";
+import { playHeroIntro } from "../lib/hero-intro";
 
 export function Home() {
   usePageTitle(null);
@@ -36,9 +37,19 @@ export function Home() {
     [categories, rows],
   );
 
+  const heroRef = useRef<HTMLElement>(null);
+  const played = useRef(false);
+  const total = deals?.length ?? 0;
+  useEffect(() => {
+    // Once per visit, when the figures are in.
+    if (played.current || !heroRef.current || total === 0) return;
+    played.current = true;
+    return playHeroIntro(heroRef.current, total);
+  }, [total]);
+
   return (
     <>
-      <section className="hero" aria-labelledby="hero-title">
+      <section className="hero" aria-labelledby="hero-title" ref={heroRef}>
         <div className="shell">
           <div>
             <h1 id="hero-title">Azərbaycandakı endirimləri bir yerdə axtarın</h1>
@@ -56,7 +67,7 @@ export function Home() {
             )}
             {rows && (
               <p className="hero-stats">
-                Bu gün <b className="num">{deals!.length.toLocaleString("az")}</b> aktiv endirim, <b className="num">{rows.storeCount}</b> mağazadan.
+                Bu gün <b className="num" data-count>{deals!.length.toLocaleString("az")}</b> aktiv endirim, <b className="num">{rows.storeCount}</b> mağazadan.
               </p>
             )}
           </div>

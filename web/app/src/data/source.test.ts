@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { fetchEdgeFeed } from "./source";
+import { detailSelect, feedSelect } from "../lib/campaign";
+import { fetchEdgeFeed, restSelect } from "./source";
 
 const ok = (body: string) => new Response(body, { status: 200 });
 
@@ -26,5 +27,14 @@ describe("fetchEdgeFeed", () => {
 
   it("fails on a server error", async () => {
     await expect(fetchEdgeFeed(new Date(), async () => new Response("x", { status: 502 }))).rejects.toThrow("HTTP 502");
+  });
+});
+
+describe("restSelect", () => {
+  it("leaves no whitespace for PostgREST (a space after a column gave HTTP 400 on every deal page)", () => {
+    for (const sel of [feedSelect(), detailSelect()]) {
+      expect(restSelect(sel)).not.toMatch(/\s/);
+      expect(restSelect(sel)).toContain("stores(slug,name,short_name,is_partner,logo_url)");
+    }
   });
 });

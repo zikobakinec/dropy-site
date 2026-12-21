@@ -1,0 +1,48 @@
+name: Build dropy.az/app
+
+# Builds the discount site (web/app) into <repo>/app/, which GitHub Pages serves
+# at https://dropy.az/app/. Manual only: running it publishes the site.
+# Uses the same two secrets as seo.yml (the public Supabase URL and anon key).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Check secrets
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: test -n "$URL" && test -n "$KEY" || { echo "SUPABASE_URL / SUPABASE_ANON_KEY secrets are missing"; exit 1; }
+      - run: npm ci
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build:app
+        working-directory: web
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Commit app/ if it changed
+        run: |
+          git config user.name "dropy-bot"
+          git config user.email "support@dropy.az"
+          git add app
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Build dropy.az/app ($(date -u +%Y-%m-%d))"
+          git pull --rebase
+          git push

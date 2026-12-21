@@ -40,6 +40,10 @@ The full desktop-first discount site, a second entry of the same `web/` Vite pro
     npm run e2e                     # Playwright, against a fixtures build (needs a Chromium: PW_CHROMIUM=/path or `npx playwright install chromium`)
     npm run build:app               # writes <repo>/app/ only
 
+Publishing: `.github/workflows/app.yml` (Actions → "Build dropy.az/app" → Run workflow) builds with the `SUPABASE_URL` / `SUPABASE_ANON_KEY` secrets and commits `app/`. Deep links (`/app/kampaniya/<id>`, `/app/magaza/<slug>`, `/app/kateqoriya/<slug>`, `/app/axtaris?q=`) reach the app through the `/app/` block in `404.html`, which hands the path to `/app/?p=`. Google sign-in returns to `https://dropy.az/app/`, so that address must be in Supabase Auth → URL Configuration → Redirect URLs.
+
+3D: the hero shows `app/public/hero-poster.webp` (a still of `app/src/hero/HeroScene.tsx`) and starts the live scene on the first interaction, never for reduced motion or without WebGL; a failed WebGL context falls back to the still. To re-render the still: open `/app/?tier=high&still=1`, screenshot the transparent `#hero-scene` element at 2x, save as WebP about 1000 px wide.
+
 
 ## Discount pages (SEO)
 

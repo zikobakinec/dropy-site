@@ -9,6 +9,16 @@
     <link rel="stylesheet" href="/assets/seo.css" />
     <script src="/assets/go.js"></script>
     <script>
+      // dropy.az/app/ is one page (web/app): a deep link such as
+      // /app/kampaniya/<id> has no file, so it lands here. Hand the path to the
+      // app, which restores the address before its router starts.
+      (function () {
+        var p = location.pathname;
+        if (p.indexOf("/app/") !== 0 || p === "/app/") return;
+        location.replace("/app/?p=" + encodeURIComponent(p.slice(4) + location.search) + location.hash);
+      })();
+    </script>
+    <script>
       // An old campaign URL (its title, and so its slug, changed later) still
       // ends in the deal's 8-character id: look up today's address and go there.
       // A shared deal link (/a/k/<id>/) whose deal ended or isn't on the site
