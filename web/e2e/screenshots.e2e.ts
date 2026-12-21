@@ -1,0 +1,18 @@
+import { test } from "@playwright/test";
+
+// PR screenshots: SHOTS_DIR=../docs/webapp/<stage> npx playwright test screenshots
+// Writes <name>-<desktop|phone>.jpg for each page below. Skipped otherwise.
+const dir = process.env.SHOTS_DIR;
+const pages: [string, string][] = (process.env.SHOTS_PAGES ?? "home=./")
+  .split(",")
+  .map((p) => p.split("=") as [string, string]);
+
+for (const [name, path] of pages) {
+  test(`screenshot ${name}`, async ({ page }, info) => {
+    test.skip(!dir, "SHOTS_DIR not set");
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `${dir}/${name}-${info.project.name}.jpg`, fullPage: true, type: "jpeg", quality: 72 });
+  });
+}

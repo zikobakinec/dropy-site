@@ -1,0 +1,82 @@
+import { DropdownMenu } from "radix-ui";
+import { Bookmark, ChevronDown, LayoutGrid, Store, UserRound } from "lucide-react";
+import { Link, NavLink, useMatch, useNavigate } from "react-router";
+import { useCategories, useFeed } from "../data/queries";
+import { categoryArt } from "../lib/categories";
+import { countByCategory } from "../lib/home";
+import { paths } from "../lib/links";
+import { SearchBox } from "./SearchBox";
+import type { ReactNode } from "react";
+
+function CategoriesMenu() {
+  const navigate = useNavigate();
+  const { data: categories } = useCategories();
+  const { data: feed } = useFeed();
+  const counts = feed ? countByCategory(feed) : null;
+  const list = (categories ?? []).filter((c) => !counts || (counts.get(c.slug) ?? 0) > 0);
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger className="nav-item">
+        <LayoutGrid aria-hidden="true" />
+        <span className="label">Kateqoriyalar</span>
+        <ChevronDown aria-hidden="true" style={{ width: "0.9rem", height: "0.9rem" }} />
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="menu" align="end" sideOffset={10} collisionPadding={12}>
+          {list.map((c) => {
+            const art = categoryArt(c.icon);
+            return (
+              <DropdownMenu.Item key={c.slug} className="menu-item" onSelect={() => navigate(paths.category(c.slug))}>
+                {art ? <img src={art} alt="" width={36} height={36} loading="lazy" /> : <span className="ph" />}
+                <span>
+                  {c.name}
+                  {counts && <small className="num">{counts.get(c.slug) ?? 0} endirim</small>}
+                </span>
+              </DropdownMenu.Item>
+            );
+          })}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
+  );
+}
+
+/** Fixed top bar: logo, search, categories, stores, saved, account. `account` comes from the auth layer. */
+export function Header({ account, savedCount }: { account?: ReactNode; savedCount?: number }) {
+  // The home page has its own big search box; on phones a second one in the bar would repeat it.
+  const onHome = useMatch("/") != null;
+  return (
+    <header className="site-header">
+      <div className="shell">
+        <Link className="brand" to={paths.home} aria-label="Dropy.az, ana səhifə">
+          <img src="/assets/icon.png" alt="" width={34} height={34} />
+          Dropy.az
+        </Link>
+        <SearchBox id="header-search" />
+        <nav className="main-nav" aria-label="Əsas menyu">
+          <CategoriesMenu />
+          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.stores}>
+            <Store aria-hidden="true" />
+            <span className="label">Mağazalar</span>
+          </NavLink>
+          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.saved}>
+            <Bookmark aria-hidden="true" />
+            <span className="label">Yaddaş</span>
+            {savedCount ? <span className="nav-count num">{savedCount}</span> : null}
+          </NavLink>
+          {account ?? (
+            <NavLink className="nav-item" to={paths.profile}>
+              <UserRound aria-hidden="true" />
+              <span className="label">Daxil ol</span>
+            </NavLink>
+          )}
+        </nav>
+      </div>
+      {!onHome && (
+        <div className="header-mobile-search">
+          <SearchBox id="header-search-mobile" />
+        </div>
+      )}
+    </header>
+  );
+}
