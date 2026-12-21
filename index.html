@@ -3,6 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Owner 2026-12-21: dropy.az opens the deal site (dropy.az/app). The landing stays at /?haqqimizda (footer "Haqqımızda"). -->
+    <script>if(!/[?&]haqqimizda/.test(location.search))location.replace("/app/"+location.search+location.hash)</script>
     <title>Dropy.az — Azərbaycandakı bütün endirimlər bir tətbiqdə</title>
     <meta name="description" content="Dropy.az Azərbaycandakı mağazaların öz saytlarındakı aktual endirim, kampaniya və aksiyaları pulsuz bir tətbiqdə toplayır: elektronika, geyim, market." />
     <link rel="canonical" href="https://dropy.az/" />
