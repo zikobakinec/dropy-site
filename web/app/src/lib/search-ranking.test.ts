@@ -18,6 +18,13 @@ describe("relevanceScore", () => {
     expect(relevanceScore(c("a", 30, 0, false), NOW)).toBe(50);
     expect(relevanceScore(c("a", 95, 30), NOW)).toBe(90); // capped discount
   });
+  it("puts a real saving above a cheap item with an inflated cut", () => {
+    const pouch = { ...c("irshad", 80, 0), priceValue: 1.99 };
+    const tv = { ...c("kontakt", 40, 0), priceValue: 900 };
+    const headphones = { ...c("ispace", 30, 0), priceValue: 140 };
+    expect(relevanceScore(tv, NOW)).toBeGreaterThan(relevanceScore(pouch, NOW));
+    expect(relevanceScore(headphones, NOW)).toBeGreaterThan(relevanceScore(pouch, NOW));
+  });
 });
 
 describe("rankForBrowse", () => {
