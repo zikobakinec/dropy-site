@@ -5,6 +5,12 @@
     "cat": "Elektronika",
     "catSlug": "elektronika"
   },
+  "/magaza/alinino/ev-ve-bag/": {
+    "store": "Alinino",
+    "storeSlug": "alinino-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
   "/magaza/alinino/eylence/": {
     "store": "Alinino",
     "storeSlug": "alinino-seed",
@@ -125,6 +131,12 @@
     "cat": "Elektronika",
     "catSlug": "elektronika"
   },
+  "/magaza/decathlon/idman/": {
+    "store": "Decathlon",
+    "storeSlug": "decathlon-seed",
+    "cat": "İdman və istirahət",
+    "catSlug": "idman"
+  },
   "/magaza/digitalhome/elektronika/": {
     "store": "DigitalHome",
     "storeSlug": "digitalhome-seed",
@@ -185,6 +197,12 @@
     "cat": "Elektronika",
     "catSlug": "elektronika"
   },
+  "/magaza/era-electronics/ev-ve-bag/": {
+    "store": "ERA Electronics",
+    "storeSlug": "era-electronics-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
   "/magaza/era-electronics/meiset-texnikasi/": {
     "store": "ERA Electronics",
     "storeSlug": "era-electronics-seed",
@@ -214,6 +232,12 @@
     "storeSlug": "evfemiya-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/fitx/idman/": {
+    "store": "Fitx.az",
+    "storeSlug": "fitx-seed",
+    "cat": "İdman və istirahət",
+    "catSlug": "idman"
   },
   "/magaza/irshad/elektronika/": {
     "store": "İrşad Electronics",
@@ -251,6 +275,18 @@
     "cat": "Təmir-tikinti",
     "catSlug": "temir-tikinti"
   },
+  "/magaza/jysk/ev-ve-bag/": {
+    "store": "JYSK",
+    "storeSlug": "jysk-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
+  "/magaza/jysk/geyim/": {
+    "store": "JYSK",
+    "storeSlug": "jysk-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
+  },
   "/magaza/kontakt-home/elektronika/": {
     "store": "Kontakt Home",
     "storeSlug": "kontakt-home-seed",
@@ -263,11 +299,35 @@
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
   },
+  "/magaza/kontakt-home/geyim/": {
+    "store": "Kontakt Home",
+    "storeSlug": "kontakt-home-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
+  },
   "/magaza/kontakt-home/meiset-texnikasi/": {
     "store": "Kontakt Home",
     "storeSlug": "kontakt-home-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/koton/geyim/": {
+    "store": "Koton",
+    "storeSlug": "koton-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
+  },
+  "/magaza/koton/usaq-mehsullari/": {
+    "store": "Koton",
+    "storeSlug": "koton-seed",
+    "cat": "Uşaq aləmi",
+    "catSlug": "usaq-mehsullari"
+  },
+  "/magaza/liza/gozellik/": {
+    "store": "Liza",
+    "storeSlug": "liza-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
   },
   "/magaza/magichome/ev-ve-bag/": {
     "store": "Magic Home",
@@ -311,6 +371,24 @@
     "cat": "Geyim və ayaqqabı",
     "catSlug": "geyim"
   },
+  "/magaza/notecomp/elektronika/": {
+    "store": "Notecomp",
+    "storeSlug": "notecomp-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
+  },
+  "/magaza/notecomp/ev-ve-bag/": {
+    "store": "Notecomp",
+    "storeSlug": "notecomp-seed",
+    "cat": "Ev və bağ",
+    "catSlug": "ev-ve-bag"
+  },
+  "/magaza/olivia/gozellik/": {
+    "store": "Olivia",
+    "storeSlug": "olivia-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
+  },
   "/magaza/omid/avtomobil/": {
     "store": "Omid",
     "storeSlug": "omid-seed",
@@ -322,6 +400,12 @@
     "storeSlug": "omid-seed",
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
+  },
+  "/magaza/omid/geyim/": {
+    "store": "Omid",
+    "storeSlug": "omid-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
   },
   "/magaza/omid/idman/": {
     "store": "Omid",
@@ -400,6 +484,12 @@
     "storeSlug": "serwant-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/smard/elektronika/": {
+    "store": "Smard",
+    "storeSlug": "smard-seed",
+    "cat": "Elektronika",
+    "catSlug": "elektronika"
   },
   "/magaza/smartelectronics/elektronika/": {
     "store": "Smart Electronics",
@@ -490,5 +580,23 @@
     "storeSlug": "texnohome-seed",
     "cat": "Məişət texnikası",
     "catSlug": "meiset-texnikasi"
+  },
+  "/magaza/the-body-shop/gozellik/": {
+    "store": "The Body Shop",
+    "storeSlug": "the-body-shop-seed",
+    "cat": "Gözəllik və baxım",
+    "catSlug": "gozellik"
+  },
+  "/magaza/thetoyshop/usaq-mehsullari/": {
+    "store": "The Entertainer",
+    "storeSlug": "thetoyshop-seed",
+    "cat": "Uşaq aləmi",
+    "catSlug": "usaq-mehsullari"
+  },
+  "/magaza/tudors/geyim/": {
+    "store": "Tudors",
+    "storeSlug": "tudors-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
   }
 }
