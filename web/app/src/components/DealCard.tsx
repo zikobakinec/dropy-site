@@ -3,7 +3,7 @@ import { memo, useState } from "react";
 import { Link } from "react-router";
 import { discountText, endingSoon, timeLeft, type Campaign } from "../lib/campaign";
 import { thumbUrl } from "../lib/image-url";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { StoreLogo } from "./StoreLogo";
 import { CardSave } from "./SaveButtons";
 
@@ -38,7 +38,9 @@ export function DiscountTag({ deal }: { deal: Campaign }) {
 type Props = { deal: Campaign; variant?: "card" | "feature"; eager?: boolean; action?: React.ReactNode };
 
 export const DealCard = memo(function DealCard({ deal, variant = "card", eager, action }: Props) {
-  const left = timeLeft(deal);
+  const paths = usePaths();
+  const { lang } = useT();
+  const left = timeLeft(deal, Date.now(), lang);
   const urgent = endingSoon(deal) && Date.parse(deal.endsAt) - Date.now() < 48 * 3_600_000;
   return (
     <article className={variant === "feature" ? "feature-card" : "deal-card"}>

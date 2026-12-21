@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { quickArt } from "../lib/categories";
+import { useT } from "../i18n";
 
 export function SkeletonCard() {
   return (
@@ -16,8 +17,9 @@ export function SkeletonCard() {
 }
 
 export function SkeletonGrid({ count = 8 }: { count?: number }) {
+  const { t } = useT();
   return (
-    <div className="deal-grid" role="status" aria-label="Endirimlər yüklənir">
+    <div className="deal-grid" role="status" aria-label={t("state.loadingDeals")}>
       {Array.from({ length: count }, (_, i) => (
         <SkeletonCard key={i} />
       ))}
@@ -25,14 +27,15 @@ export function SkeletonGrid({ count = 8 }: { count?: number }) {
   );
 }
 
-export function ErrorState({ title = "Endirimləri yükləmək alınmadı", onRetry, compact }: { title?: string; onRetry?: () => void; compact?: boolean }) {
+export function ErrorState({ title, onRetry, compact }: { title?: string; onRetry?: () => void; compact?: boolean }) {
+  const { t } = useT();
   return (
     <div className={compact ? "state compact" : "state"} role="alert">
-      <h3>{title}</h3>
-      <p>İnternet bağlantısını yoxlayın və yenidən cəhd edin. Problem davam edərsə, bir neçə dəqiqə sonra qayıdın.</p>
+      <h3>{title ?? t("state.errorTitle")}</h3>
+      <p>{t("state.errorText")}</p>
       {onRetry && (
         <button type="button" className="btn btn-dark" onClick={onRetry}>
-          Yenidən cəhd edin
+          {t("state.retry")}
         </button>
       )}
     </div>

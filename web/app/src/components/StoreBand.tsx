@@ -1,19 +1,21 @@
 import { Link } from "react-router";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { StoreLogo } from "./StoreLogo";
 
 type Item = { slug: string; name: string; logoUrl?: string; count: number };
 
 export function StoreBand({ stores }: { stores: Item[] | undefined }) {
+  const paths = usePaths();
+  const { t } = useT();
   return (
     <section className="section" aria-labelledby="home-stores">
       <div className="shell">
         <div className="section-head">
           <div>
-            <h2 id="home-stores">Ən çox endirimi olan mağazalar</h2>
+            <h2 id="home-stores">{t("band.title")}</h2>
           </div>
           <Link className="link" to={paths.stores}>
-            Bütün mağazalar
+            {t("band.all")}
           </Link>
         </div>
         <ul className="store-band" style={{ listStyle: "none", margin: 0 }}>

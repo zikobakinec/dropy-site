@@ -2,10 +2,12 @@ import { Tag } from "lucide-react";
 import { Link } from "react-router";
 import type { Category } from "../data/types";
 import { PASTEL, categoryArt, shortCategoryName } from "../lib/categories";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 
 /** Category tiles with the app's pre-rendered 3D icons (plain images: no WebGL on this part of the page). */
 export function CategoryTiles({ categories, counts }: { categories: Category[] | undefined; counts: Map<string, number> | null }) {
+  const paths = usePaths();
+  const { t } = useT();
   if (!categories)
     return (
       <div className="cat-grid" aria-hidden="true">
@@ -31,7 +33,7 @@ export function CategoryTiles({ categories, counts }: { categories: Category[] |
                 </span>
               )}
               <b>{shortCategoryName(c.name)}</b>
-              {n != null && <small className="num">{n} endirim</small>}
+              {n != null && <small className="num">{t("count.deals", { n })}</small>}
             </Link>
           </li>
         );

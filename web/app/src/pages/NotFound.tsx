@@ -1,19 +1,21 @@
 import { Link, isRouteErrorResponse, useRouteError } from "react-router";
 import { EmptyState } from "../components/States";
-import { paths } from "../lib/links";
+import { switchLang, usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 
 export function NotFound() {
-  usePageTitle("Səhifə tapılmadı");
+  const paths = usePaths();
+  const { t } = useT();
+  usePageTitle(t("nf.title"));
   return (
     <div className="shell">
       <EmptyState
         art="stores"
-        title="Bu səhifə tapılmadı"
-        text="Endirim bitmiş və ya ünvan dəyişmiş ola bilər."
+        title={t("nf.heading")}
+        text={t("nf.text")}
         action={
           <Link className="btn btn-dark" to={paths.home}>
-            Ana səhifəyə qayıdın
+            {t("nf.back")}
           </Link>
         }
       />
@@ -24,14 +26,15 @@ export function NotFound() {
 /** Router-level crash screen: keeps the user on the site with a way back. */
 export function RouteError() {
   const error = useRouteError();
+  const { t, lang } = useT();
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />;
   return (
     <div className="shell">
       <div className="state" role="alert">
-        <h2>Səhifəni açmaq alınmadı</h2>
-        <p>Səhifəni yeniləyin. Problem təkrarlanarsa, support@dropy.az ünvanına yazın.</p>
-        <a className="btn btn-dark" href="/app/">
-          Ana səhifəyə qayıdın
+        <h2>{t("err.title")}</h2>
+        <p>{t("err.text")}</p>
+        <a className="btn btn-dark" href={`/app${switchLang("/", lang)}`}>
+          {t("nf.back")}
         </a>
       </div>
     </div>

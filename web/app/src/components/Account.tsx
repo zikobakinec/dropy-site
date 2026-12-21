@@ -105,7 +105,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         .catch(() => {
           // Put it back as it was: the list must show what the account really has.
           setSaved((s) => ({ ...s, [kind]: toggled(s[kind], value, !on) }));
-          setSyncError("Dəyişikliyi yadda saxlamaq alınmadı. İnternet bağlantısını yoxlayıb yenidən cəhd edin.");
+          setSyncError("sync"); // the Saved page shows the text in the page language
         });
     },
     [user],

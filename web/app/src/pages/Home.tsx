@@ -9,13 +9,15 @@ import { StoreBand } from "../components/StoreBand";
 import { useCategories, useFeed } from "../data/queries";
 import { shortCategoryName } from "../lib/categories";
 import { biggestDiscounts, busiestStores, countByCategory, endingSoonRow, featuredRow, newestRow } from "../lib/home";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 import { HeroArt } from "../components/HeroArt";
 import { playHeroIntro } from "../lib/hero-intro";
 
 export function Home() {
   usePageTitle(null);
+  const paths = usePaths();
+  const { t, num } = useT();
   const feed = useFeed();
   const { data: categories } = useCategories();
   const deals = feed.data;
@@ -52,12 +54,12 @@ export function Home() {
       <section className="hero" aria-labelledby="hero-title" ref={heroRef}>
         <div className="shell">
           <div>
-            <h1 id="hero-title">Azərbaycandakı endirimləri bir yerdə axtarın</h1>
-            <p className="hero-lead">Mağazaların öz saytlarındakı və sosial şəbəkələrindəki kampaniyaları hər gün toplayırıq. Məhsulu tapın, qiyməti müqayisə edin, mağazanın öz səhifəsinə keçin.</p>
+            <h1 id="hero-title">{t("home.title")}</h1>
+            <p className="hero-lead">{t("home.lead")}</p>
             <SearchBox id="hero-search" size="hero" />
             {topCategories.length > 0 && (
               <div className="hero-chips">
-                <span>Çox axtarılan:</span>
+                <span>{t("home.popular")}</span>
                 {topCategories.map((c) => (
                   <Link key={c.slug} className="chip" to={paths.category(c.slug)}>
                     {shortCategoryName(c.name)}
@@ -67,7 +69,7 @@ export function Home() {
             )}
             {rows && (
               <p className="hero-stats">
-                Bu gün <b className="num" data-count>{deals!.length.toLocaleString("az")}</b> aktiv endirim, <b className="num">{rows.storeCount}</b> mağazadan.
+                {t("home.statsBefore")} <b className="num" data-count>{num(deals!.length)}</b> {t("home.statsMiddle")} <b className="num">{rows.storeCount}</b> {t("home.statsAfter")}
               </p>
             )}
           </div>
@@ -84,16 +86,16 @@ export function Home() {
           <section className="section" aria-labelledby="home-cats">
             <div className="shell">
               <div className="section-head">
-                <h2 id="home-cats">Kateqoriyalar</h2>
+                <h2 id="home-cats">{t("nav.categories")}</h2>
               </div>
               <CategoryTiles categories={categories} counts={rows?.counts ?? null} />
             </div>
           </section>
-          <DealRow id="row-biggest" title="Ən böyük endirimlər" hint="Faizə görə, hər mağazadan növbə ilə" deals={rows?.biggest} more={{ to: `${paths.search()}?sort=discount` }} />
-          <DealRow id="row-ending" title="Bitmək üzrə" hint="Növbəti 7 gündə bitən endirimlər" deals={rows?.ending} more={{ to: `${paths.search()}?sort=ending` }} />
+          <DealRow id="row-biggest" title={t("home.biggest")} hint={t("home.biggestHint")} deals={rows?.biggest} more={{ to: `${paths.search()}?sort=discount` }} />
+          <DealRow id="row-ending" title={t("home.ending")} hint={t("home.endingHint")} deals={rows?.ending} more={{ to: `${paths.search()}?sort=ending` }} />
           <StoreBand stores={rows?.stores} />
-          <DealRow id="row-new" title="Yeni gələnlər" hint="Dropy.az-a son əlavə olunanlar" deals={rows?.newest} more={{ to: `${paths.search()}?sort=new` }} />
-          <DealRow id="row-featured" title="Önə çıxan kampaniyalar" deals={rows?.featured} featured />
+          <DealRow id="row-new" title={t("home.new")} hint={t("home.newHint")} deals={rows?.newest} more={{ to: `${paths.search()}?sort=new` }} />
+          <DealRow id="row-featured" title={t("home.featured")} deals={rows?.featured} featured />
           <AppPromo />
         </>
       )}

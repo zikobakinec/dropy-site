@@ -5,7 +5,6 @@ import { RouterProvider } from "react-router/dom";
 import { restoreDeepLink } from "./lib/deep-link";
 import { createRouter } from "./router";
 import { AccountProvider } from "./components/Account";
-import { AuthModal } from "./components/AuthModal";
 import "./styles/app.css";
 
 // Before the router reads the address.
@@ -21,7 +20,6 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
         <RouterProvider router={router} />
-        <AuthModal />
       </AccountProvider>
     </QueryClientProvider>
   </StrictMode>,

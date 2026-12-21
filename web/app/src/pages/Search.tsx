@@ -7,7 +7,7 @@ import { StoreLogo } from "../components/StoreLogo";
 import { useFeed, useSearch } from "../data/queries";
 import { mergeStoreDeals } from "../lib/search-ranking";
 import { matchStoresByName } from "../lib/search-match";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 import { useDebounced } from "../lib/use-debounced";
 import { SORTS, parseFilters } from "../lib/browse";
@@ -18,7 +18,9 @@ export function SearchPage() {
   const term = useDebounced(q, 200);
   const feed = useFeed();
   const search = useSearch(term);
-  usePageTitle(q ? `«${q}» axtarışı` : "Bütün endirimlər");
+  const paths = usePaths();
+  const { t } = useT();
+  usePageTitle(q ? t("search.title", { q }) : t("search.all"));
 
   // Stores whose name is being typed (the app's matchStoresByName): their deals join the results after the title matches.
   const stores = useMemo(() => {
@@ -37,25 +39,25 @@ export function SearchPage() {
   }, [q, feed.data, search.data, stores]);
 
   const sort = parseFilters(params).sort;
-  const sortLabel = SORTS.find((s) => s.key === sort)?.label;
+  const sortLabel = SORTS.some((s) => s.key === sort) ? t(`sort.${sort}`) : undefined;
   const corrected = q && search.data?.items.length === 0 ? search.data.corrected : null;
 
   return (
     <div className="shell">
       <header className="page-head">
-        <Crumbs items={[{ to: paths.home, label: "Ana səhifə" }, { label: q ? "Axtarış" : "Bütün endirimlər" }]} />
+        <Crumbs items={[{ to: paths.home, label: t("nav.home") }, { label: q ? t("search.crumb") : t("search.all") }]} />
         <div className="page-title">
           <div>
-            <h1>{q ? `«${q}»` : sort !== "relevant" && sortLabel ? sortLabel : "Bütün endirimlər"}</h1>
+            <h1>{q ? `«${q}»` : sort !== "relevant" && sortLabel ? sortLabel : t("search.all")}</h1>
             {corrected && (
               <p className="page-sub">
-                Bunu nəzərdə tuturdunuz: <Link className="link" to={paths.search(corrected)}>{corrected}</Link>?
+                {t("search.didYouMean")} <Link className="link" to={paths.search(corrected)}>{corrected}</Link>?
               </p>
             )}
           </div>
         </div>
         {stores.length > 0 && (
-          <div className="sub-chips" aria-label="Uyğun mağazalar">
+          <div className="sub-chips" aria-label={t("search.matchingStores")}>
             {stores.map((s) => (
               <Link key={s.slug} className="store-pill" to={paths.store(s.slug)}>
                 <StoreLogo name={s.name} url={s.logoUrl} size={30} />
@@ -73,11 +75,11 @@ export function SearchPage() {
         empty={
           <EmptyState
             art="new"
-            title={q ? `«${q}» üzrə endirim tapılmadı` : "Hazırda endirim yoxdur"}
-            text={q ? "Sözü qısaldın, başqa yazılışı yoxlayın və ya kateqoriyalara baxın." : undefined}
+            title={q ? t("search.noneQ", { q }) : t("search.none")}
+            text={q ? t("search.noneText") : undefined}
             action={
               <Link className="btn btn-dark" to={paths.home}>
-                Kateqoriyalara baxın
+                {t("search.browseCats")}
               </Link>
             }
           />

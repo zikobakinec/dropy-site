@@ -12,7 +12,7 @@ import { FollowButton, SaveButton } from "../components/SaveButtons";
 import { useCategories, useDeal, useFeed, useSubcategories } from "../data/queries";
 import { discountPercent, endingSoon, formatDate, isExpired, timeLeft, type Campaign } from "../lib/campaign";
 import { thumbUrl } from "../lib/image-url";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { pickAcrossStores } from "../lib/store-diversity";
 import { usePageTitle } from "../lib/use-page-title";
 import { withUtm } from "../lib/utm";
@@ -29,6 +29,7 @@ function Gallery({ deal }: { deal: Campaign }) {
   const [ref, api] = useEmblaCarousel({ loop: false });
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState<string | null>(null);
+  const { t } = useT();
   const onSelect = useCallback(() => api && setIndex(api.selectedScrollSnap()), [api]);
   useEffect(() => {
     if (!api) return;
@@ -42,7 +43,7 @@ function Gallery({ deal }: { deal: Campaign }) {
         <DiscountTag deal={deal} />
         {photos.length === 0 ? (
           <div className="noimg" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "var(--muted)" }}>
-            <span className="muted">Şəkil yoxdur</span>
+            <span className="muted">{t("deal.noPhoto")}</span>
           </div>
         ) : (
           <div className="embla-vp" ref={ref}>
@@ -51,7 +52,7 @@ function Gallery({ deal }: { deal: Campaign }) {
                 <div className="embla-slide" key={p}>
                   <img
                     src={thumbUrl(p, "full")}
-                    alt={i === 0 ? deal.title : `${deal.title}, şəkil ${i + 1}`}
+                    alt={i === 0 ? deal.title : t("deal.photoOf", { title: deal.title, n: i + 1 })}
                     width={1200}
                     height={1200}
                     loading={i === 0 ? "eager" : "lazy"}
@@ -68,19 +69,19 @@ function Gallery({ deal }: { deal: Campaign }) {
         )}
         {photos.length > 1 && (
           <>
-            <button type="button" className="icon-btn gallery-nav prev" onClick={() => api?.scrollPrev()} disabled={index === 0} aria-label="Əvvəlki şəkil">
+            <button type="button" className="icon-btn gallery-nav prev" onClick={() => api?.scrollPrev()} disabled={index === 0} aria-label={t("deal.prevPhoto")}>
               <ChevronLeft aria-hidden="true" />
             </button>
-            <button type="button" className="icon-btn gallery-nav next" onClick={() => api?.scrollNext()} disabled={index === photos.length - 1} aria-label="Növbəti şəkil">
+            <button type="button" className="icon-btn gallery-nav next" onClick={() => api?.scrollNext()} disabled={index === photos.length - 1} aria-label={t("deal.nextPhoto")}>
               <ChevronRight aria-hidden="true" />
             </button>
           </>
         )}
       </div>
       {photos.length > 1 && (
-        <div className="thumbs" role="tablist" aria-label="Şəkillər">
+        <div className="thumbs" role="tablist" aria-label={t("deal.photos")}>
           {photos.map((p, i) => (
-            <button key={p} type="button" role="tab" aria-selected={i === index} aria-current={i === index} aria-label={`Şəkil ${i + 1}`} onClick={() => api?.scrollTo(i)}>
+            <button key={p} type="button" role="tab" aria-selected={i === index} aria-current={i === index} aria-label={t("deal.photoN", { n: i + 1 })} onClick={() => api?.scrollTo(i)}>
               <img src={thumbUrl(p, "logo")} alt="" loading="lazy" width={72} height={72} />
             </button>
           ))}
@@ -92,7 +93,7 @@ function Gallery({ deal }: { deal: Campaign }) {
           <Dialog.Content className="zoom" aria-describedby={undefined}>
             <Dialog.Title className="sr-only">{deal.title}</Dialog.Title>
             {zoom && <img src={thumbUrl(zoom, "full")} alt={deal.title} />}
-            <Dialog.Close className="icon-btn" aria-label="Bağla">
+            <Dialog.Close className="icon-btn" aria-label={t("close")}>
               <X aria-hidden="true" />
             </Dialog.Close>
           </Dialog.Content>
@@ -104,6 +105,7 @@ function Gallery({ deal }: { deal: Campaign }) {
 
 function ShareButton({ deal }: { deal: Campaign }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useT();
   const share = async () => {
     const url = location.href;
     if (navigator.share) {
@@ -125,7 +127,7 @@ function ShareButton({ deal }: { deal: Campaign }) {
   return (
     <button type="button" className="btn btn-ghost" onClick={share}>
       <Share2 aria-hidden="true" />
-      {copied ? "Link kopyalandı" : "Paylaş"}
+      {copied ? t("deal.copied") : t("deal.share")}
     </button>
   );
 }
@@ -137,6 +139,8 @@ export function DealPage() {
   const { data: categories } = useCategories();
   const { data: subs } = useSubcategories();
   const deal = query.data ?? null;
+  const paths = usePaths();
+  const { t, lang } = useT();
   usePageTitle(deal ? deal.title : null);
 
   const similar = useMemo(() => {
@@ -151,7 +155,7 @@ export function DealPage() {
   if (query.isError && !deal)
     return (
       <div className="shell">
-        <ErrorState title="Endirimi açmaq alınmadı" onRetry={() => query.refetch()} />
+        <ErrorState title={t("deal.openError")} onRetry={() => query.refetch()} />
       </div>
     );
   if (query.isPending && !deal)
@@ -173,11 +177,11 @@ export function DealPage() {
       <div className="shell">
         <EmptyState
           art="ending"
-          title="Bu endirim tapılmadı"
-          text="Endirim bitmiş və ya mağaza onu silmiş ola bilər."
+          title={t("deal.notFound")}
+          text={t("deal.notFoundText")}
           action={
             <Link className="btn btn-dark" to={paths.search()}>
-              Aktiv endirimlərə baxın
+              {t("deal.browseActive")}
             </Link>
           }
         />
@@ -187,7 +191,7 @@ export function DealPage() {
   const category = categories?.find((c) => c.slug === deal.category);
   const sub = subs?.find((s) => s.slug === deal.subcategorySlug);
   const expired = isExpired(deal);
-  const left = timeLeft(deal);
+  const left = timeLeft(deal, Date.now(), lang);
   const pct = discountPercent(deal);
   const outbound = deal.source ? withUtm(deal.source, deal.storeSlug) : null;
 
@@ -196,7 +200,7 @@ export function DealPage() {
       <div className="page-head" style={{ paddingBottom: 0 }}>
         <Crumbs
           items={[
-            { to: paths.home, label: "Ana səhifə" },
+            { to: paths.home, label: t("nav.home") },
             ...(category ? [{ to: paths.category(category.slug), label: category.name }] : []),
             ...(deal.store ? [{ to: paths.store(deal.storeSlug), label: deal.store.name }] : []),
             { label: deal.title },
@@ -220,13 +224,13 @@ export function DealPage() {
             {deal.price && pct > 0 && <span className="save num">-{pct}%</span>}
           </div>
           <dl className="facts">
-            <dt>Bitmə tarixi</dt>
+            <dt>{t("deal.ends")}</dt>
             <dd className={!expired && endingSoon(deal) ? "deal-meta urgent" : undefined} style={{ fontSize: "inherit" }}>
-              {expired ? "Bu endirim bitib" : deal.endDateEstimated ? "Mağaza bitmə tarixini göstərməyib" : `${formatDate(deal.endsAt)}${left ? `, ${left}` : ""}`}
+              {expired ? t("deal.expired") : deal.endDateEstimated ? t("deal.noEnd") : `${formatDate(deal.endsAt, lang)}${left ? `, ${left}` : ""}`}
             </dd>
             {category && (
               <>
-                <dt>Kateqoriya</dt>
+                <dt>{t("deal.category")}</dt>
                 <dd>
                   <Link className="link" to={paths.category(category.slug)}>
                     {category.name}
@@ -237,13 +241,13 @@ export function DealPage() {
             )}
             {deal.locations.length > 0 && (
               <>
-                <dt>Harada</dt>
+                <dt>{t("deal.where")}</dt>
                 <dd>{deal.locations.join("; ")}</dd>
               </>
             )}
             {deal.source && (
               <>
-                <dt>Mənbə</dt>
+                <dt>{t("deal.source")}</dt>
                 <dd>{siteLabel(deal.source)}</dd>
               </>
             )}
@@ -251,28 +255,28 @@ export function DealPage() {
           <div className="cta-row">
             {outbound ? (
               <a className="btn btn-primary btn-lg" href={outbound} target="_blank" rel="noopener nofollow">
-                Mağazaya get
+                {t("deal.goStore")}
                 <ExternalLink aria-hidden="true" />
               </a>
             ) : (
               <span className="btn btn-soft btn-lg" aria-disabled="true">
-                Mağaza linki yoxdur
+                {t("deal.noLink")}
               </span>
             )}
             <SaveButton deal={deal} />
             <ShareButton deal={deal} />
           </div>
-          <p className="fine">Qiymət və şərtlər mağazanın öz səhifəsindəki kimidir. Almadan əvvəl son qiyməti mağazada yoxlayın.</p>
+          <p className="fine">{t("deal.fine")}</p>
           {deal.description && (
             <section className="desc" aria-labelledby="deal-desc">
-              <h2 id="deal-desc">Təsvir</h2>
+              <h2 id="deal-desc">{t("deal.desc")}</h2>
               <p>{deal.description}</p>
             </section>
           )}
         </div>
       </article>
       <div style={{ marginInline: "calc(var(--gutter) * -1)" }}>
-        <DealRow id="similar" title="Oxşar endirimlər" deals={similar} more={category ? { to: paths.category(category.slug) } : undefined} />
+        <DealRow id="similar" title={t("deal.similar")} deals={similar} more={category ? { to: paths.category(category.slug) } : undefined} />
       </div>
     </div>
   );

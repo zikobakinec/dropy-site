@@ -6,29 +6,32 @@ import { useAccount } from "../components/Account";
 import { AppOnlyNote } from "../components/AppPromo";
 import { Crumbs } from "../components/Crumbs";
 import { EmptyState } from "../components/States";
-import { SUPPORT_URL, paths } from "../lib/links";
+import { SUPPORT_URL } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 
 function DeleteAccount() {
   const { deleteAccount, favorites, follows } = useAccount();
   const navigate = useNavigate();
+  const paths = usePaths();
+  const { t } = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <Dialog.Root>
       <Dialog.Trigger className="danger">
-        <Trash2 aria-hidden="true" /> Hesabı sil
+        <Trash2 aria-hidden="true" /> {t("profile.delete")}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="modal" aria-describedby="del-desc">
-          <Dialog.Title className="modal-title">Hesabı silmək istədiyinizdən əminsiniz?</Dialog.Title>
+          <Dialog.Title className="modal-title">{t("profile.deleteTitle")}</Dialog.Title>
           <div id="del-desc" className="modal-lead">
-            <p>Hesabınızı sildikdə yadda saxlanılan bütün endirimlər, izlədiyiniz brendlər və fərdi bildiriş tənzimləmələriniz həmişəlik silinəcəkdir.</p>
+            <p>{t("profile.deleteText")}</p>
             <ul>
-              <li>{favorites.length} yadda saxlanılmış endirim</li>
-              <li>{follows.length} izlənilən mağaza</li>
-              <li>Profil və nailiyyət medalları</li>
+              <li>{t("profile.deleteSaved", { n: favorites.length })}</li>
+              <li>{t("profile.deleteFollows", { n: follows.length })}</li>
+              <li>{t("profile.deleteBadges")}</li>
             </ul>
           </div>
           {error && <p className="form-error" role="alert">{error}</p>}
@@ -43,14 +46,14 @@ function DeleteAccount() {
                 await deleteAccount();
                 navigate(paths.home);
               } catch {
-                setError("Hesab silinə bilmədi. Bir az sonra yenidən cəhd edin.");
+                setError(t("profile.deleteError"));
                 setBusy(false);
               }
             }}
           >
-            {busy ? "Silinir…" : "Bəli, hesabımı həmişəlik sil"}
+            {busy ? t("profile.deleting") : t("profile.deleteConfirm")}
           </button>
-          <Dialog.Close className="btn btn-ghost btn-block">Ləğv et</Dialog.Close>
+          <Dialog.Close className="btn btn-ghost btn-block">{t("profile.cancel")}</Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -58,15 +61,17 @@ function DeleteAccount() {
 }
 
 export function ProfilePage() {
-  usePageTitle("Profil");
+  const { t } = useT();
+  usePageTitle(t("nav.profile"));
   const { user, status, openLogin, signOut } = useAccount();
   const navigate = useNavigate();
+  const paths = usePaths();
   return (
     <div className="shell">
       <header className="page-head">
-        <Crumbs items={[{ to: paths.home, label: "Ana səhifə" }, { label: "Profil" }]} />
+        <Crumbs items={[{ to: paths.home, label: t("nav.home") }, { label: t("nav.profile") }]} />
         <div className="page-title">
-          <h1>Profil</h1>
+          <h1>{t("nav.profile")}</h1>
         </div>
       </header>
       {!user ? (
@@ -75,11 +80,11 @@ export function ProfilePage() {
         ) : (
           <EmptyState
             art="stores"
-            title="Hesabınıza daxil olun"
-            text="Tətbiqdəki hesabınızla daxil olun: yadda saxladıqlarınız və izlədiyiniz mağazalar burada da görünəcək."
+            title={t("profile.loginTitle")}
+            text={t("profile.loginText")}
             action={
               <button type="button" className="btn btn-dark btn-lg" onClick={() => openLogin()}>
-                Daxil olun
+                {t("auth.signIn")}
               </button>
             }
           />
@@ -89,20 +94,20 @@ export function ProfilePage() {
           <div className="profile-card">
             <span className="avatar" aria-hidden="true">{(user.name || user.email).charAt(0).toLocaleUpperCase("az")}</span>
             <div>
-              <b>{user.name ?? "Adınız tətbiqdə dəyişdirilə bilər"}</b>
+              <b>{user.name ?? t("profile.noName")}</b>
               <small>{user.email}</small>
             </div>
           </div>
-          <nav className="profile-links" aria-label="Hesab">
-            <Link to={paths.saved}><Bookmark aria-hidden="true" /> Yadda saxlanılan endirimlər</Link>
-            <Link to={`${paths.saved}?bolme=magazalar`}><Store aria-hidden="true" /> İzlənilən mağazalar</Link>
-            <a href={SUPPORT_URL}><LifeBuoy aria-hidden="true" /> Dəstək</a>
+          <nav className="profile-links" aria-label={t("nav.account")}>
+            <Link to={paths.saved}><Bookmark aria-hidden="true" /> {t("profile.savedDeals")}</Link>
+            <Link to={`${paths.saved}?bolme=magazalar`}><Store aria-hidden="true" /> {t("saved.stores")}</Link>
+            <a href={SUPPORT_URL}><LifeBuoy aria-hidden="true" /> {t("footer.support")}</a>
             <button type="button" onClick={async () => { await signOut(); navigate(paths.home); }}>
-              <LogOut aria-hidden="true" /> Çıxış
+              <LogOut aria-hidden="true" /> {t("nav.signOut")}
             </button>
             <DeleteAccount />
           </nav>
-          <AppOnlyNote feature="Qiymət və söz alarmları, ailə siyahısı, Klub və dəvətlər" />
+          <AppOnlyNote feature={t("profile.appOnly")} />
         </div>
       )}
     </div>

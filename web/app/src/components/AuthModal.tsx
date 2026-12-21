@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { accountBackend } from "../data/account";
 import { LEGAL_URL } from "../lib/links";
 import { useAccount } from "./Account";
+import { useT, type Key } from "../i18n";
 
 const GOOGLE = (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -16,13 +17,13 @@ const GOOGLE = (
 
 const RESEND_S = 60;
 
-function messageFor(err: unknown, step: "email" | "code"): string {
+function messageFor(err: unknown, step: "email" | "code"): Key {
   const text = err instanceof Error ? err.message : String((err as { message?: string })?.message ?? "");
   const status = (err as { status?: number })?.status;
-  if (status === 429 || /security purposes|rate limit/i.test(text)) return "Çox tez-tez cəhd edildi. Bir dəqiqə gözləyib yenidən yoxlayın.";
-  if (step === "code") return "Kod səhvdir və ya vaxtı keçib. Kodu yoxlayın və ya yenisini istəyin.";
-  if (/email/i.test(text)) return "E-poçt ünvanını yoxlayın.";
-  return "Bağlantı alınmadı. İnternetinizi yoxlayıb yenidən cəhd edin.";
+  if (status === 429 || /security purposes|rate limit/i.test(text)) return "auth.rate";
+  if (step === "code") return "auth.badCode";
+  if (/email/i.test(text)) return "auth.badEmail";
+  return "auth.network";
 }
 
 export function AuthModal() {
@@ -31,7 +32,8 @@ export function AuthModal() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Key | null>(null);
+  const { t } = useT();
   const [wait, setWait] = useState(0);
   const codeRef = useRef<HTMLInputElement>(null);
 
@@ -94,43 +96,43 @@ export function AuthModal() {
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
         <Dialog.Content className="modal" aria-describedby="auth-desc">
-          <Dialog.Close className="icon-btn modal-close" aria-label="Bağla">
+          <Dialog.Close className="icon-btn modal-close" aria-label={t("close")}>
             <X aria-hidden="true" />
           </Dialog.Close>
           {step === "email" ? (
             <>
-              <Dialog.Title className="modal-title">Dropy.az-a daxil olun</Dialog.Title>
+              <Dialog.Title className="modal-title">{t("auth.title")}</Dialog.Title>
               <p id="auth-desc" className="modal-lead">
-                {login.reason ?? "Yadda saxladığınız endirimlər və izlədiyiniz mağazalar tətbiqlə eyni hesabda olacaq."}
+                {login.reason ?? t("auth.lead")}
               </p>
               <button type="button" className="btn btn-soft btn-block btn-lg google-btn" onClick={google} disabled={busy}>
                 {GOOGLE}
-                Google ilə davam edin
+                {t("auth.google")}
               </button>
               <div className="or">
-                <span>və ya e-poçtla</span>
+                <span>{t("auth.or")}</span>
               </div>
               <form onSubmit={send} className="auth-form">
-                <label htmlFor="auth-email">E-poçt</label>
-                <input id="auth-email" className="field" type="email" required autoComplete="email" inputMode="email" placeholder="ad@numune.az" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <label htmlFor="auth-email">{t("auth.email")}</label>
+                <input id="auth-email" className="field" type="email" required autoComplete="email" inputMode="email" placeholder={t("auth.emailPh")} value={email} onChange={(e) => setEmail(e.target.value)} />
                 <button type="submit" className="btn btn-dark btn-block btn-lg" disabled={busy || !email.includes("@")}>
                   <Mail aria-hidden="true" />
-                  {busy ? "Göndərilir…" : "Kodu göndərin"}
+                  {busy ? t("auth.sending") : t("auth.send")}
                 </button>
               </form>
-              <p className="fine">Apple ilə giriş yalnız tətbiqdədir. Məlumatlarınızın necə işləndiyi <a className="link" href={LEGAL_URL}>məxfilik siyasətindədir</a>.</p>
+              <p className="fine">{t("auth.fineBefore")} <a className="link" href={LEGAL_URL}>{t("auth.fineLink")}</a>{t("auth.fineAfter")}</p>
             </>
           ) : (
             <>
               <button type="button" className="text-btn back" onClick={() => setStep("email")}>
-                <ArrowLeft aria-hidden="true" /> E-poçtu dəyişin
+                <ArrowLeft aria-hidden="true" /> {t("auth.changeEmail")}
               </button>
-              <Dialog.Title className="modal-title">Kodu daxil edin</Dialog.Title>
+              <Dialog.Title className="modal-title">{t("auth.codeTitle")}</Dialog.Title>
               <p id="auth-desc" className="modal-lead">
-                <b>{email}</b> ünvanına 6 rəqəmli kod göndərdik. Gələnlər qutusunda yoxdursa, spam qovluğuna baxın.
+                {t("auth.codeBefore")}<b>{email}</b>{t("auth.codeAfter")}
               </p>
               <form onSubmit={verify} className="auth-form">
-                <label htmlFor="auth-code">Kod</label>
+                <label htmlFor="auth-code">{t("auth.code")}</label>
                 <input
                   ref={codeRef}
                   id="auth-code"
@@ -144,17 +146,17 @@ export function AuthModal() {
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 />
                 <button type="submit" className="btn btn-dark btn-block btn-lg" disabled={busy || code.length < 6}>
-                  {busy ? "Yoxlanılır…" : "Daxil olun"}
+                  {busy ? t("auth.checking") : t("auth.signIn")}
                 </button>
               </form>
               <button type="button" className="text-btn" disabled={wait > 0 || busy} onClick={() => send()}>
-                {wait > 0 ? `Yeni kodu ${wait} saniyədən sonra istəyə bilərsiniz` : "Kodu yenidən göndərin"}
+                {wait > 0 ? t("auth.resendIn", { n: wait }) : t("auth.resend")}
               </button>
             </>
           )}
           {error && (
             <p className="form-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
         </Dialog.Content>

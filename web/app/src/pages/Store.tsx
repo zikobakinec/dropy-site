@@ -6,7 +6,7 @@ import { EmptyState, ErrorState } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
 import { FollowButton } from "../components/SaveButtons";
 import { useStore, useStoreDeals } from "../data/queries";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 import { withUtm } from "../lib/utm";
 
@@ -14,13 +14,15 @@ export function StorePage() {
   const { slug = "" } = useParams();
   const store = useStore(slug);
   const deals = useStoreDeals(store.data?.id);
-  usePageTitle(store.data ? `${store.data.name} endirimləri` : null);
+  const paths = usePaths();
+  const { t } = useT();
+  usePageTitle(store.data ? t("page.dealsOf", { name: store.data.name }) : null);
 
-  if (store.isError) return <div className="shell"><ErrorState title="Mağazanı açmaq alınmadı" onRetry={() => store.refetch()} /></div>;
+  if (store.isError) return <div className="shell"><ErrorState title={t("store.openError")} onRetry={() => store.refetch()} /></div>;
   if (!store.isPending && !store.data)
     return (
       <div className="shell">
-        <EmptyState art="stores" title="Bu mağaza tapılmadı" action={<Link className="btn btn-dark" to={paths.stores}>Bütün mağazalar</Link>} />
+        <EmptyState art="stores" title={t("store.notFound")} action={<Link className="btn btn-dark" to={paths.stores}>{t("band.all")}</Link>} />
       </div>
     );
   const s = store.data;
@@ -28,7 +30,7 @@ export function StorePage() {
   return (
     <div className="shell">
       <div className="page-head" style={{ paddingBottom: 0 }}>
-        <Crumbs items={[{ to: paths.home, label: "Ana səhifə" }, { to: paths.stores, label: "Mağazalar" }, { label: s?.name ?? "Mağaza" }]} />
+        <Crumbs items={[{ to: paths.home, label: t("nav.home") }, { to: paths.stores, label: t("nav.stores") }, { label: s?.name ?? t("store.fallback") }]} />
       </div>
       <section className="store-hero" aria-labelledby="store-name">
         <div className="banner" />
@@ -37,15 +39,15 @@ export function StorePage() {
           <div>
             <h1 id="store-name">{s?.name ?? " "}</h1>
             <p className="num">
-              {count != null ? `${count} aktiv endirim` : "Endirimlər yüklənir"}
-              {s?.onlineOnly ? ", yalnız onlayn" : s?.address ? `, ${s.address}` : ""}
+              {count != null ? t("count.active", { n: count }) : t("store.loading")}
+              {s?.onlineOnly ? t("store.online") : s?.address ? `, ${s.address}` : ""}
             </p>
           </div>
           <div className="actions">
             {s && <FollowButton storeSlug={s.slug} storeName={s.name} onDark />}
             {s?.websiteUrl && (
               <a className="btn btn-soft" href={withUtm(s.websiteUrl, s.slug)} target="_blank" rel="noopener nofollow">
-                Mağazanın saytı
+                {t("store.site")}
                 <ExternalLink aria-hidden="true" />
               </a>
             )}
@@ -59,7 +61,7 @@ export function StorePage() {
         isError={deals.isError}
         onRetry={() => deals.refetch()}
         fixed={{ store: slug }}
-        empty={<EmptyState art="stores" title="Bu mağazanın hazırda aktiv endirimi yoxdur" text="Mağaza yeni endirim paylaşanda burada görünəcək." />}
+        empty={<EmptyState art="stores" title={t("store.emptyTitle")} text={t("store.emptyText")} />}
       />
     </div>
   );

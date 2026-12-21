@@ -1,14 +1,16 @@
 import { quickArt } from "../lib/categories";
 import { StoreBadges } from "./StoreBadges";
+import { useT } from "../i18n";
 
 export function AppPromo() {
+  const { t } = useT();
   return (
     <section className="section" aria-labelledby="app-promo">
       <div className="shell">
         <div className="app-promo">
           <div>
-            <h2 id="app-promo">Endirim başlayanda xəbəriniz olsun</h2>
-            <p>Dropy.az tətbiqində izlədiyiniz mağazanın yeni endirimi, qiyməti düşən məhsul və supermarket kataloqları üçün bildiriş alırsınız. Saytda yadda saxladıqlarınız tətbiqdə də görünür.</p>
+            <h2 id="app-promo">{t("promo.title")}</h2>
+            <p>{t("promo.text")}</p>
             <div className="stores">
               <StoreBadges />
             </div>
@@ -22,13 +24,14 @@ export function AppPromo() {
 
 /** Shown where the app has a feature the site does not (price alerts, family list, Klub, invites). */
 export function AppOnlyNote({ feature }: { feature: string }) {
+  const { t } = useT();
   return (
     <div className="app-note">
       <p>
-        <b>{feature}</b> Dropy.az tətbiqindədir.
+        <b>{feature}</b> {t("app.only")}
       </p>
       <a className="btn btn-dark" href="/yukle/">
-        Tətbiqi yükləyin
+        {t("app.download")}
       </a>
     </div>
   );

@@ -3,6 +3,7 @@ import type { Campaign } from "../lib/campaign";
 import { RowArrows, RowTrack, useRow } from "./Carousel";
 import { DealCard } from "./DealCard";
 import { SkeletonCard } from "./States";
+import { useT } from "../i18n";
 
 type Props = {
   id: string;
@@ -17,6 +18,7 @@ type Props = {
 /** A titled home row of deal cards with arrows and a "see all" link. Hidden when it has nothing to show. */
 export function DealRow({ id, title, hint, deals, more, featured, renderAction }: Props) {
   const row = useRow();
+  const { t } = useT();
   if (deals && deals.length === 0) return null;
   return (
     <section className="section" aria-labelledby={id}>
@@ -29,7 +31,7 @@ export function DealRow({ id, title, hint, deals, more, featured, renderAction }
           <div className="section-tools">
             {more && (
               <Link className="link" to={more.to}>
-                {more.label ?? "Hamısına bax"}
+                {more.label ?? t("row.seeAll")}
               </Link>
             )}
             {deals && <RowArrows row={row} label={title} />}

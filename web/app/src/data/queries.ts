@@ -5,6 +5,23 @@ import { useMemo } from "react";
 import type { Campaign } from "../lib/campaign";
 import { normalizeAzText, synonymsFor } from "../lib/search-match";
 import { source } from "./source";
+import { useLang } from "../i18n";
+import { localizeCategoryName, localizeSubcategoryName } from "../i18n/category-names";
+import type { Lang } from "../i18n/lang";
+import type { Category, Subcategory } from "./types";
+
+// Names come from the database in Azerbaijani; Russian and English from the
+// app's table (i18n/category-names.ts). One cached query, named per page language.
+const categoryNames: Record<Lang, (rows: Category[]) => Category[]> = {
+  az: (rows) => rows,
+  ru: (rows) => rows.map((c) => ({ ...c, name: localizeCategoryName(c.slug, c.name, "ru") })),
+  en: (rows) => rows.map((c) => ({ ...c, name: localizeCategoryName(c.slug, c.name, "en") })),
+};
+const subcategoryNames: Record<Lang, (rows: Subcategory[]) => Subcategory[]> = {
+  az: (rows) => rows,
+  ru: (rows) => rows.map((c) => ({ ...c, name: localizeSubcategoryName(c.slug, c.name, "ru") })),
+  en: (rows) => rows.map((c) => ({ ...c, name: localizeSubcategoryName(c.slug, c.name, "en") })),
+};
 
 const FEED_STALE_MS = 5 * 60_000;
 const TAXONOMY_STALE_MS = 60 * 60_000;
@@ -14,11 +31,13 @@ export function useFeed() {
 }
 
 export function useCategories() {
-  return useQuery({ queryKey: ["categories"], queryFn: () => source.categories(), staleTime: TAXONOMY_STALE_MS });
+  const lang = useLang();
+  return useQuery({ queryKey: ["categories"], queryFn: () => source.categories(), staleTime: TAXONOMY_STALE_MS, select: categoryNames[lang] });
 }
 
 export function useSubcategories() {
-  return useQuery({ queryKey: ["subcategories"], queryFn: () => source.subcategories(), staleTime: TAXONOMY_STALE_MS });
+  const lang = useLang();
+  return useQuery({ queryKey: ["subcategories"], queryFn: () => source.subcategories(), staleTime: TAXONOMY_STALE_MS, select: subcategoryNames[lang] });
 }
 
 export function useStores() {

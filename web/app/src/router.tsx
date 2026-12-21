@@ -12,12 +12,7 @@ import { StoresPage } from "./pages/Stores";
 
 // Deep links (/app/kampaniya/<id> …) reach index.html through the 404.html
 // redirect on GitHub Pages (stage 4) and the Vite dev/preview server's SPA fallback.
-export const routes = [
-  {
-    path: "/",
-    element: <Layout />,
-    errorElement: <RouteError />,
-    children: [
+const pages = () => [
       { index: true, element: <Home /> },
       { path: "axtaris", element: <SearchPage /> },
       { path: "kateqoriya/:slug", element: <CategoryPage /> },
@@ -27,9 +22,10 @@ export const routes = [
       { path: "yaddas", element: <SavedPage /> },
       { path: "profil", element: <ProfilePage /> },
       { path: "*", element: <NotFound /> },
-    ],
-  },
 ];
+
+// Azerbaijani at /app/…, Russian at /app/ru/…, English at /app/en/… (same pages).
+export const routes = ["/", "/ru", "/en"].map((path) => ({ path, element: <Layout />, errorElement: <RouteError />, children: pages() }));
 
 /** Created after restoreDeepLink() has put a 404-redirected address back (main.tsx). */
 export const createRouter = () => createBrowserRouter(routes, { basename: "/app" });

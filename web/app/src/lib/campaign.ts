@@ -4,6 +4,8 @@
 // api.dropy.az serves the site and the app one cached feed.
 import { formatPrice } from "./format-price";
 import { resolveDiscountPercent } from "./discount-percent";
+import { translate } from "../i18n/translate";
+import type { Lang } from "../i18n/lang";
 
 export type StoreRef = { slug: string; name: string; short: string; partner: boolean; logoUrl?: string };
 
@@ -128,21 +130,25 @@ export function endingSoon(c: Pick<Campaign, "endsAt" | "endDateEstimated">, now
 }
 
 /** "5 saat qalıb", "3 gün qalıb", "Bitib"; null for an estimated end date (the app shows none either). */
-export function timeLeft(c: Pick<Campaign, "endsAt" | "endDateEstimated">, now: number = Date.now()): string | null {
+export function timeLeft(c: Pick<Campaign, "endsAt" | "endDateEstimated">, now: number = Date.now(), lang: Lang = "az"): string | null {
   if (c.endDateEstimated) return null;
   const ms = Date.parse(c.endsAt) - now;
-  if (ms <= 0) return "Bitib";
+  if (ms <= 0) return translate(lang, "left.ended");
   const hours = Math.floor(ms / 3_600_000);
-  if (hours < 24) return `${Math.max(1, hours)} saat qalıb`;
-  return `${Math.floor(hours / 24)} gün qalıb`;
+  if (hours < 24) return translate(lang, "left.hours", { n: Math.max(1, hours) });
+  return translate(lang, "left.days", { n: Math.floor(hours / 24) });
 }
 
-const MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+const MONTHS: Record<Lang, string[]> = {
+  az: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+  ru: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+  en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+};
 
 /** "28 dekabr 2026" in Baku time (UTC+4), like the app. */
-export function formatDate(v: string): string {
+export function formatDate(v: string, lang: Lang = "az"): string {
   const baku = new Date(new Date(v).getTime() + 4 * 3_600_000);
-  return `${baku.getUTCDate()} ${MONTHS[baku.getUTCMonth()]} ${baku.getUTCFullYear()}`;
+  return `${baku.getUTCDate()} ${MONTHS[lang][baku.getUTCMonth()]} ${baku.getUTCFullYear()}`;
 }
 
 /** The badge text the app shows: "-30%", or the store's own label ("3 al 2 ödə"). */

@@ -8,11 +8,13 @@ import { EmptyState, ErrorState, SkeletonGrid } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
 import { useDealsByIds, useFeed, useStores } from "../data/queries";
 import { isExpired } from "../lib/campaign";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 
 export function SavedPage() {
-  usePageTitle("Yaddaş");
+  const paths = usePaths();
+  const { t } = useT();
+  usePageTitle(t("nav.saved"));
   const [params, setParams] = useSearchParams();
   const tab = params.get("bolme") === "magazalar" ? "stores" : "deals";
   const { favorites, follows, user, status, openLogin, syncError } = useAccount();
@@ -36,30 +38,30 @@ export function SavedPage() {
   return (
     <div className="shell">
       <header className="page-head" style={{ paddingBottom: 0 }}>
-        <Crumbs items={[{ to: paths.home, label: "Ana səhifə" }, { label: "Yaddaş" }]} />
+        <Crumbs items={[{ to: paths.home, label: t("nav.home") }, { label: t("nav.saved") }]} />
         <div className="page-title">
-          <h1>Yaddaş</h1>
+          <h1>{t("nav.saved")}</h1>
         </div>
-        <div className="saved-tabs" role="tablist" aria-label="Yaddaş bölmələri">
+        <div className="saved-tabs" role="tablist" aria-label={t("saved.sections")}>
           <button type="button" role="tab" aria-selected={tab === "deals"} className={tab === "deals" ? "chip on" : "chip"} onClick={() => setTab("deals")}>
-            Endirimlər <span className="num">{favorites.length}</span>
+            {t("saved.deals")} <span className="num">{favorites.length}</span>
           </button>
           <button type="button" role="tab" aria-selected={tab === "stores"} className={tab === "stores" ? "chip on" : "chip"} onClick={() => setTab("stores")}>
-            İzlənilən mağazalar <span className="num">{follows.length}</span>
+            {t("saved.stores")} <span className="num">{follows.length}</span>
           </button>
         </div>
       </header>
 
       {syncError && (
         <div className="notice warn" role="alert">
-          <p>{syncError}</p>
+          <p>{t("saved.syncError")}</p>
         </div>
       )}
       {!user && status !== "restoring" && (favorites.length > 0 || follows.length > 0) && (
         <div className="notice">
-          <p>Bunlar yalnız bu brauzerdə saxlanılır. Daxil olsanız, hesabınıza köçəcək və Dropy.az tətbiqində də görünəcək.</p>
+          <p>{t("saved.localNote")}</p>
           <button type="button" className="btn btn-dark" onClick={() => openLogin()}>
-            Daxil olun
+            {t("auth.signIn")}
           </button>
         </div>
       )}
@@ -68,16 +70,16 @@ export function SavedPage() {
         favorites.length === 0 ? (
           <EmptyState
             art="new"
-            title="Hələ heç nə yadda saxlamamısınız"
-            text="Endirim kartındakı işarəyə basın: endirim burada qalacaq, bitəndə də görəcəksiniz."
+            title={t("saved.emptyTitle")}
+            text={t("saved.emptyText")}
             action={
               <>
                 <Link className="btn btn-dark" to={paths.search()}>
-                  Endirimlərə baxın
+                  {t("saved.browse")}
                 </Link>
                 {!user && (
-                  <button type="button" className="text-btn" onClick={() => openLogin("Tətbiqdə yadda saxladıqlarınızı görmək üçün daxil olun.")}>
-                    Tətbiqdə saxladıqlarınız var? Daxil olun
+                  <button type="button" className="text-btn" onClick={() => openLogin(t("saved.loginReason"))}>
+                    {t("saved.haveInApp")}
                   </button>
                 )}
               </>
@@ -92,7 +94,7 @@ export function SavedPage() {
             {active.length > 0 && (
               <section aria-labelledby="saved-active" className="section" style={{ paddingTop: 0 }}>
                 <div className="section-head">
-                  <h2 id="saved-active">Aktiv ({active.length})</h2>
+                  <h2 id="saved-active">{t("saved.active", { n: active.length })}</h2>
                 </div>
                 <ul className="deal-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                   {active.map((d) => (
@@ -107,8 +109,8 @@ export function SavedPage() {
               <section aria-labelledby="saved-ended" className="section expired">
                 <div className="section-head">
                   <div>
-                    <h2 id="saved-ended">Bitmiş ({ended.length})</h2>
-                    <p>Bu endirimlərin müddəti bitib. İşarəyə basıb siyahıdan çıxara bilərsiniz.</p>
+                    <h2 id="saved-ended">{t("saved.ended", { n: ended.length })}</h2>
+                    <p>{t("saved.endedText")}</p>
                   </div>
                 </div>
                 <ul className="deal-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
@@ -125,11 +127,11 @@ export function SavedPage() {
       ) : follows.length === 0 ? (
         <EmptyState
           art="stores"
-          title="Heç bir mağazanı izləmirsiniz"
-          text="Mağaza səhifəsində «İzlə» düyməsinə basın. Tətbiqdə həmin mağazanın yeni endirimləri üçün bildiriş alacaqsınız."
+          title={t("saved.noFollowsTitle")}
+          text={t("saved.noFollowsText")}
           action={
             <Link className="btn btn-dark" to={paths.stores}>
-              Mağazalara baxın
+              {t("saved.browseStores")}
             </Link>
           }
         />
@@ -141,7 +143,7 @@ export function SavedPage() {
                 <StoreLogo name={s.name} url={s.logoUrl} size={44} />
                 <span>
                   <b>{s.name}</b>
-                  <small className="num">{counts.get(s.slug) ? `${counts.get(s.slug)} aktiv endirim` : "Hazırda endirim yoxdur"}</small>
+                  <small className="num">{counts.get(s.slug) ? t("count.active", { n: counts.get(s.slug)! }) : t("count.noDeals")}</small>
                 </span>
               </Link>
               <FollowButton storeSlug={s.slug} storeName={s.name} />

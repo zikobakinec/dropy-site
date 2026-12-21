@@ -1,6 +1,7 @@
 import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useT } from "../i18n";
 
 /** A horizontal row (Embla): drag/swipe, trackpad, and arrow buttons rendered by the caller's header. */
 export function useRow() {
@@ -19,12 +20,13 @@ export function useRow() {
 }
 
 export function RowArrows({ row, label }: { row: ReturnType<typeof useRow>; label: string }) {
+  const { t } = useT();
   return (
     <>
-      <button type="button" className="icon-btn" onClick={row.prev} disabled={!row.can.prev} aria-label={`${label}: əvvəlkilər`}>
+      <button type="button" className="icon-btn" onClick={row.prev} disabled={!row.can.prev} aria-label={t("row.prev", { label })}>
         <ChevronLeft aria-hidden="true" />
       </button>
-      <button type="button" className="icon-btn" onClick={row.next} disabled={!row.can.next} aria-label={`${label}: sonrakılar`}>
+      <button type="button" className="icon-btn" onClick={row.next} disabled={!row.can.next} aria-label={t("row.next", { label })}>
         <ChevronRight aria-hidden="true" />
       </button>
     </>

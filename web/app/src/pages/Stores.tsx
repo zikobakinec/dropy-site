@@ -5,7 +5,7 @@ import { Crumbs } from "../components/Crumbs";
 import { ErrorState } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
 import { useCategories, useFeed, useStores } from "../data/queries";
-import { paths } from "../lib/links";
+import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
 
 const AZ = "ABCÇDEƏFGĞHXIİJKQLMNOÖPRSŞTUÜVYZ";
@@ -16,7 +16,9 @@ function firstLetter(name: string): string {
 }
 
 export function StoresPage() {
-  usePageTitle("Mağazalar");
+  const paths = usePaths();
+  const { t } = useT();
+  usePageTitle(t("nav.stores"));
   const stores = useStores();
   const feed = useFeed();
   const { data: categories } = useCategories();
@@ -50,23 +52,23 @@ export function StoresPage() {
   return (
     <div className="shell">
       <header className="page-head">
-        <Crumbs items={[{ to: paths.home, label: "Ana səhifə" }, { label: "Mağazalar" }]} />
+        <Crumbs items={[{ to: paths.home, label: t("nav.home") }, { label: t("nav.stores") }]} />
         <div className="page-title">
-          <h1>Mağazalar</h1>
+          <h1>{t("nav.stores")}</h1>
         </div>
         <div className="dir-tools">
           <div className="search-field">
             <Search aria-hidden="true" />
-            <input type="search" placeholder="Mağaza adı" aria-label="Mağaza axtarın" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input type="search" placeholder={t("f.storePlaceholder")} aria-label={t("f.storeSearch")} value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <label className="check-row" style={{ cursor: "pointer" }}>
             <input type="checkbox" checked={activeOnly} onChange={(e) => setActiveOnly(e.target.checked)} />
-            Yalnız endirimi olanlar
+            {t("stores.activeOnly")}
           </label>
         </div>
-        <div className="sub-chips" role="radiogroup" aria-label="Kateqoriya">
+        <div className="sub-chips" role="radiogroup" aria-label={t("f.category")}>
           <button type="button" role="radio" aria-checked={!cat} className={!cat ? "chip on" : "chip"} onClick={() => setCat(null)}>
-            Hamısı
+            {t("f.all")}
           </button>
           {(categories ?? [])
             .filter((c) => usedCats.has(c.slug))
@@ -77,7 +79,7 @@ export function StoresPage() {
             ))}
         </div>
         {groups.length > 1 && (
-          <nav className="letters" aria-label="Hərflər">
+          <nav className="letters" aria-label={t("stores.letters")}>
             {groups.map(([letter]) => (
               <a key={letter} href={`#herf-${letter}`}>
                 {letter}
@@ -87,13 +89,13 @@ export function StoresPage() {
         )}
       </header>
       {stores.isError ? (
-        <ErrorState title="Mağazaları yükləmək alınmadı" onRetry={() => stores.refetch()} />
+        <ErrorState title={t("stores.loadError")} onRetry={() => stores.refetch()} />
       ) : !stores.data ? (
         <div className="store-cards">{Array.from({ length: 12 }, (_, i) => <div key={i} className="skel" style={{ height: 66, borderRadius: 14 }} />)}</div>
       ) : groups.length === 0 ? (
         <div className="state compact">
-          <h3>Mağaza tapılmadı</h3>
-          <p>Adı başqa cür yazın və ya filtrləri götürün.</p>
+          <h3>{t("stores.none")}</h3>
+          <p>{t("stores.noneText")}</p>
         </div>
       ) : (
         <div className="store-dir">
@@ -109,7 +111,7 @@ export function StoresPage() {
                         <StoreLogo name={s.name} url={s.logoUrl} size={44} />
                         <span>
                           <b>{s.name}</b>
-                          <small className="num">{n > 0 ? `${n} aktiv endirim` : "Hazırda endirim yoxdur"}</small>
+                          <small className="num">{n > 0 ? t("count.active", { n }) : t("count.noDeals")}</small>
                         </span>
                       </Link>
                     </li>

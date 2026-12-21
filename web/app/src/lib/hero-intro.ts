@@ -25,7 +25,7 @@ export function playHeroIntro(root: HTMLElement, total: number): () => void {
           delay: 0.25,
           ease: "power2.out",
           onUpdate: () => {
-            num.textContent = Math.round(v.n).toLocaleString("az");
+            num.textContent = Math.round(v.n).toLocaleString(document.documentElement.lang || "az");
           },
         });
       }

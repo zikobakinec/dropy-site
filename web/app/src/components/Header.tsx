@@ -1,24 +1,58 @@
 import { DropdownMenu } from "radix-ui";
 import { Bookmark, ChevronDown, LayoutGrid, Store, UserRound } from "lucide-react";
-import { Link, NavLink, useMatch, useNavigate } from "react-router";
+import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router";
 import { useCategories, useFeed } from "../data/queries";
 import { categoryArt } from "../lib/categories";
 import { countByCategory } from "../lib/home";
-import { paths } from "../lib/links";
+import { LANGS, LANG_KEY, switchLang, usePaths, useT, type Lang } from "../i18n";
 import { SearchBox } from "./SearchBox";
 import type { ReactNode } from "react";
 
+const LANG_NAMES: Record<Lang, string> = { az: "Azərbaycanca", ru: "Русский", en: "English" };
+
+/** AZ · RU · EN: the same page in another language; the choice is remembered. */
+function LangSwitch() {
+  const { lang, t } = useT();
+  const { pathname, search } = useLocation();
+  return (
+    <div className="lang-switch" role="group" aria-label={t("lang.label")}>
+      {LANGS.map((l) => (
+        <Link
+          key={l}
+          to={switchLang(pathname, l) + search}
+          lang={l}
+          hrefLang={l}
+          aria-label={LANG_NAMES[l]}
+          aria-current={l === lang ? "true" : undefined}
+          className={l === lang ? "on" : undefined}
+          onClick={() => {
+            try {
+              localStorage.setItem(LANG_KEY, l);
+            } catch {
+              /* storage blocked: the address still carries the language */
+            }
+          }}
+        >
+          {l.toUpperCase()}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function CategoriesMenu() {
   const navigate = useNavigate();
+  const paths = usePaths();
+  const { t } = useT();
   const { data: categories } = useCategories();
   const { data: feed } = useFeed();
   const counts = feed ? countByCategory(feed) : null;
   const list = (categories ?? []).filter((c) => !counts || (counts.get(c.slug) ?? 0) > 0);
   return (
     <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className="nav-item" aria-label="Kateqoriyalar">
+      <DropdownMenu.Trigger className="nav-item" aria-label={t("nav.categories")}>
         <LayoutGrid aria-hidden="true" />
-        <span className="label">Kateqoriyalar</span>
+        <span className="label">{t("nav.categories")}</span>
         <ChevronDown aria-hidden="true" style={{ width: "0.9rem", height: "0.9rem" }} />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -30,7 +64,7 @@ function CategoriesMenu() {
                 {art ? <img src={art} alt="" width={36} height={36} loading="lazy" /> : <span className="ph" />}
                 <span>
                   {c.name}
-                  {counts && <small className="num">{counts.get(c.slug) ?? 0} endirim</small>}
+                  {counts && <small className="num">{t("count.deals", { n: counts.get(c.slug) ?? 0 })}</small>}
                 </span>
               </DropdownMenu.Item>
             );
@@ -44,32 +78,35 @@ function CategoriesMenu() {
 /** Fixed top bar: logo, search, categories, stores, saved, account. `account` comes from the auth layer. */
 export function Header({ account, savedCount }: { account?: ReactNode; savedCount?: number }) {
   // The home page has its own big search box; on phones a second one in the bar would repeat it.
-  const onHome = useMatch("/") != null;
+  const paths = usePaths();
+  const { t } = useT();
+  const onHome = useMatch(paths.home) != null;
   return (
     <header className="site-header">
       <div className="shell">
-        <Link className="brand" to={paths.home} aria-label="Dropy.az, ana səhifə">
+        <Link className="brand" to={paths.home} aria-label={t("nav.homeAria")}>
           <img src="/assets/icon.png" alt="" width={34} height={34} />
           Dropy.az
         </Link>
         <SearchBox id="header-search" />
-        <nav className="main-nav" aria-label="Əsas menyu">
+        <nav className="main-nav" aria-label={t("nav.mainMenu")}>
           <CategoriesMenu />
-          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.stores} aria-label="Mağazalar">
+          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.stores} aria-label={t("nav.stores")}>
             <Store aria-hidden="true" />
-            <span className="label">Mağazalar</span>
+            <span className="label">{t("nav.stores")}</span>
           </NavLink>
-          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.saved} aria-label={savedCount ? `Yaddaş, ${savedCount} endirim` : "Yaddaş"}>
+          <NavLink className={({ isActive }) => (isActive ? "nav-item active" : "nav-item")} to={paths.saved} aria-label={savedCount ? t("nav.savedCount", { n: savedCount }) : t("nav.saved")}>
             <Bookmark aria-hidden="true" />
-            <span className="label">Yaddaş</span>
+            <span className="label">{t("nav.saved")}</span>
             {savedCount ? <span className="nav-count num">{savedCount}</span> : null}
           </NavLink>
           {account ?? (
             <NavLink className="nav-item" to={paths.profile}>
               <UserRound aria-hidden="true" />
-              <span className="label">Daxil ol</span>
+              <span className="label">{t("nav.login")}</span>
             </NavLink>
           )}
+          <LangSwitch />
         </nav>
       </div>
       {!onHome && (

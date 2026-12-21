@@ -26,6 +26,7 @@ import { PRICE_PRESETS, parsePriceInput } from "../lib/search-sort";
 import { visibleSubcategories } from "../lib/subcategory-remainder";
 import { DealCard } from "./DealCard";
 import { ErrorState, SkeletonGrid } from "./States";
+import { useT, type Key } from "../i18n";
 
 type Fixed = { category?: string; store?: string };
 
@@ -70,6 +71,7 @@ const SHOW_STORES = 8;
 
 function FilterPanel({ base, f, set, fixed, subOf }: { base: Campaign[]; f: Filters; set: (p: Partial<Filters>) => void; fixed: Fixed; subOf: (cat: string) => Subcategory[] }) {
   const { data: categories } = useCategories();
+  const { t } = useT();
   const [storeQuery, setStoreQuery] = useState("");
   const [allStores, setAllStores] = useState(false);
   const [minText, setMinText] = useState(f.price.min?.toString() ?? "");
@@ -100,7 +102,7 @@ function FilterPanel({ base, f, set, fixed, subOf }: { base: Campaign[]; f: Filt
   return (
     <div className="filters">
       {!fixed.category && categories && (
-        <Group title="Kateqoriya">
+        <Group title={t("f.category")}>
           {categories
             .filter((c) => (catCounts.get(c.slug) ?? 0) > 0 || f.categories.includes(c.slug))
             .map((c) => (
@@ -109,37 +111,37 @@ function FilterPanel({ base, f, set, fixed, subOf }: { base: Campaign[]; f: Filt
         </Group>
       )}
       {subs.length > 1 && (
-        <Group title="Alt kateqoriya">
+        <Group title={t("f.subcategory")}>
           {subs.map(({ sub, count }) => (
             <Check1 key={sub.slug} label={sub.name} count={count} checked={f.subcategories.includes(sub.slug)} onChange={(on) => set({ subcategories: toggle(f.subcategories, sub.slug, on) })} />
           ))}
         </Group>
       )}
       {!fixed.store && stores.length + f.stores.length > 1 && (
-        <Group title="Mağaza">
+        <Group title={t("f.store")}>
           {storeCounts.size > SHOW_STORES && (
-            <input className="filter-input" type="search" placeholder="Mağaza adı" aria-label="Mağaza axtarın" value={storeQuery} onChange={(e) => setStoreQuery(e.target.value)} />
+            <input className="filter-input" type="search" placeholder={t("f.storePlaceholder")} aria-label={t("f.storeSearch")} value={storeQuery} onChange={(e) => setStoreQuery(e.target.value)} />
           )}
           {shownStores.map((s) => (
             <Check1 key={s.slug} label={s.name} count={s.count} checked={f.stores.includes(s.slug)} onChange={(on) => set({ stores: toggle(f.stores, s.slug, on) })} />
           ))}
           {!storeQuery && stores.length > SHOW_STORES && (
             <button type="button" className="text-btn" onClick={() => setAllStores((v) => !v)}>
-              {allStores ? "Daha az göstər" : `Bütün ${stores.length} mağaza`}
+              {allStores ? t("f.less") : t("f.allStores", { n: stores.length })}
             </button>
           )}
         </Group>
       )}
-      <Group title="Endirim">
-        <div className="chip-set" role="radiogroup" aria-label="Minimum endirim">
+      <Group title={t("f.discount")}>
+        <div className="chip-set" role="radiogroup" aria-label={t("f.minDiscount")}>
           {[0, ...DISCOUNT_STEPS].map((v) => (
             <button key={v} type="button" role="radio" aria-checked={f.minDiscount === v} className={f.minDiscount === v ? "chip on" : "chip"} onClick={() => set({ minDiscount: v })}>
-              {v === 0 ? "Hamısı" : `${v}%+`}
+              {v === 0 ? t("f.all") : `${v}%+`}
             </button>
           ))}
         </div>
       </Group>
-      <Group title="Qiymət, ₼">
+      <Group title={t("f.price")}>
         <form
           className="price-row"
           onSubmit={(e) => {
@@ -147,9 +149,9 @@ function FilterPanel({ base, f, set, fixed, subOf }: { base: Campaign[]; f: Filt
             applyPrice();
           }}
         >
-          <input className="filter-input num" inputMode="decimal" placeholder="Min" aria-label="Minimum qiymət" value={minText} onChange={(e) => setMinText(e.target.value)} onBlur={applyPrice} />
+          <input className="filter-input num" inputMode="decimal" placeholder={t("f.min")} aria-label={t("f.minAria")} value={minText} onChange={(e) => setMinText(e.target.value)} onBlur={applyPrice} />
           <span aria-hidden="true">–</span>
-          <input className="filter-input num" inputMode="decimal" placeholder="Maks" aria-label="Maksimum qiymət" value={maxText} onChange={(e) => setMaxText(e.target.value)} onBlur={applyPrice} />
+          <input className="filter-input num" inputMode="decimal" placeholder={t("f.max")} aria-label={t("f.maxAria")} value={maxText} onChange={(e) => setMaxText(e.target.value)} onBlur={applyPrice} />
         </form>
         <div className="chip-set">
           {PRICE_PRESETS.map((p) => {
@@ -171,22 +173,22 @@ function FilterPanel({ base, f, set, fixed, subOf }: { base: Campaign[]; f: Filt
             );
           })}
         </div>
-        <p className="filter-hint">Qiymət aralığı seçiləndə qiyməti göstərilməyən endirimlər gizlənir.</p>
+        <p className="filter-hint">{t("f.priceHint")}</p>
       </Group>
-      <Group title="Şəhər">
-        <div className="chip-set" role="radiogroup" aria-label="Şəhər">
+      <Group title={t("f.city")}>
+        <div className="chip-set" role="radiogroup" aria-label={t("f.city")}>
           <button type="button" role="radio" aria-checked={!f.city} className={!f.city ? "chip on" : "chip"} onClick={() => set({ city: null })}>
-            Hamısı
+            {t("f.all")}
           </button>
           {CITIES.filter((c) => f.city === c || cityBase.some((d) => matchesCity(d, c))).map((c) => (
             <button key={c} type="button" role="radio" aria-checked={f.city === c} className={f.city === c ? "chip on" : "chip"} onClick={() => set({ city: c })}>
-              {c}
+              {t(`city.${c}` as Key)}
             </button>
           ))}
         </div>
       </Group>
-      <Group title="Vaxt">
-        <Check1 label="Yalnız bitmək üzrə olanlar (7 gün)" checked={f.endingOnly} onChange={(on) => set({ endingOnly: on })} />
+      <Group title={t("f.time")}>
+        <Check1 label={t("f.endingOnly")} checked={f.endingOnly} onChange={(on) => set({ endingOnly: on })} />
       </Group>
     </div>
   );
@@ -198,6 +200,7 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
   const f = useMemo(() => parseFilters(params), [params]);
   const { data: allSubs } = useSubcategories();
   const { data: categories } = useCategories();
+  const { t, num } = useT();
   const [shown, setShown] = useState(PAGE_SIZE);
   const [sheet, setSheet] = useState(false);
   const key = params.toString();
@@ -223,12 +226,12 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
 
   return (
     <div className="browse">
-      <aside className="browse-side" aria-label="Filtrlər">
+      <aside className="browse-side" aria-label={t("f.title")}>
         <div className="side-head">
-          <h2>Filtrlər</h2>
+          <h2>{t("f.title")}</h2>
           {active > 0 && (
             <button type="button" className="text-btn" onClick={reset}>
-              Təmizlə
+              {t("f.clear")}
             </button>
           )}
         </div>
@@ -239,25 +242,25 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
           <p className="result-count" aria-live="polite">
             {items ? (
               <>
-                <b className="num">{results.length.toLocaleString("az")}</b> endirim
+                <b className="num">{num(results.length)}</b> {t("f.unit")}
               </>
             ) : (
-              "Yüklənir…"
+              t("f.loading")
             )}
           </p>
           <Dialog.Root open={sheet} onOpenChange={setSheet}>
             <Dialog.Trigger className="btn btn-soft filters-btn">
               <SlidersHorizontal aria-hidden="true" />
-              Filtrlər{active > 0 ? ` (${active})` : ""}
+              {t("f.title")}{active > 0 ? ` (${active})` : ""}
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="overlay" />
               <Dialog.Content className="sheet" aria-describedby={undefined}>
                 <div className="side-head">
                   <Dialog.Title asChild>
-                    <h2>Filtrlər</h2>
+                    <h2>{t("f.title")}</h2>
                   </Dialog.Title>
-                  <Dialog.Close className="icon-btn" aria-label="Bağla">
+                  <Dialog.Close className="icon-btn" aria-label={t("close")}>
                     <X aria-hidden="true" />
                   </Dialog.Close>
                 </div>
@@ -265,20 +268,20 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
                 <div className="sheet-foot">
                   {active > 0 && (
                     <button type="button" className="btn btn-ghost" onClick={reset}>
-                      Təmizlə
+                      {t("f.clear")}
                     </button>
                   )}
-                  <Dialog.Close className="btn btn-dark btn-block">{results.length.toLocaleString("az")} endirimi göstər</Dialog.Close>
+                  <Dialog.Close className="btn btn-dark btn-block">{t("f.show", { n: num(results.length) })}</Dialog.Close>
                 </div>
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
           <label className="sort">
-            <span>Sıralama</span>
+            <span>{t("f.sort")}</span>
             <select value={f.sort} onChange={(e) => set({ sort: e.target.value as WebSort })}>
               {SORTS.map((s) => (
                 <option key={s.key} value={s.key}>
-                  {s.label}
+                  {t(`sort.${s.key}`)}
                 </option>
               ))}
             </select>
@@ -291,10 +294,10 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
         ) : results.length === 0 ? (
           active > 0 ? (
             <div className="state compact">
-              <h3>Bu filtrlərlə endirim tapılmadı</h3>
-              <p>Bir neçə filtri götürün və ya qiymət aralığını genişləndirin.</p>
+              <h3>{t("f.noneTitle")}</h3>
+              <p>{t("f.noneText")}</p>
               <button type="button" className="btn btn-dark" onClick={reset}>
-                Filtrləri təmizləyin
+                {t("f.clearAll")}
               </button>
             </div>
           ) : (
@@ -312,10 +315,10 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
             {results.length > shown && (
               <div className="more-row">
                 <p className="muted num">
-                  {shown} / {results.length.toLocaleString("az")}
+                  {shown} / {num(results.length)}
                 </p>
                 <button type="button" className="btn btn-dark" onClick={() => setShown((s) => s + PAGE_SIZE)}>
-                  Daha {Math.min(PAGE_SIZE, results.length - shown)} endirim göstər
+                  {t("f.more", { n: Math.min(PAGE_SIZE, results.length - shown) })}
                 </button>
               </div>
             )}
