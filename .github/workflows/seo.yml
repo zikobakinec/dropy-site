@@ -42,4 +42,9 @@ jobs:
           git add -A
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Refresh discount pages ($(date -u +%Y-%m-%d))"
-          git push
+          # main can move while this job runs (another push); rebase onto it and retry.
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin main || exit 1
+          done
+          exit 1
