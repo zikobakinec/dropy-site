@@ -6,6 +6,7 @@ import type { MarketItem, MarketSort } from "../data/market";
 import { useT } from "../i18n";
 import { timeLeft } from "../lib/campaign";
 import { thumbUrl } from "../lib/image-url";
+import { LoadMore } from "./LoadMore";
 import { StoreLogo } from "./StoreLogo";
 import { ErrorState, SkeletonGrid } from "./States";
 
@@ -157,13 +158,7 @@ export function MarketBrowse() {
               </li>
             ))}
           </ul>
-          {browse.hasNextPage && (
-            <div className="more-row">
-              <button type="button" className="btn btn-dark" disabled={browse.isFetchingNextPage} onClick={() => browse.fetchNextPage()}>
-                {browse.isFetchingNextPage ? t("f.loading") : t("market.more")}
-              </button>
-            </div>
-          )}
+          {browse.hasNextPage && <LoadMore busy={browse.isFetchingNextPage} onMore={() => browse.fetchNextPage()} />}
         </>
       )}
     </section>

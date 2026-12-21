@@ -1,3 +1,4 @@
+import { LoadMore } from "./LoadMore";
 import { Checkbox, Dialog } from "radix-ui";
 import { Check, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
@@ -312,16 +313,7 @@ export function Browse({ items, isError, onRetry, fixed = {}, searching = false,
                 </li>
               ))}
             </ul>
-            {results.length > shown && (
-              <div className="more-row">
-                <p className="muted num">
-                  {shown} / {num(results.length)}
-                </p>
-                <button type="button" className="btn btn-dark" onClick={() => setShown((s) => s + PAGE_SIZE)}>
-                  {t("f.more", { n: Math.min(PAGE_SIZE, results.length - shown) })}
-                </button>
-              </div>
-            )}
+            {results.length > shown && <LoadMore key={shown} onMore={() => setShown((s) => s + PAGE_SIZE)} />}
           </>
         )}
       </div>

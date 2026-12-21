@@ -451,3 +451,7 @@ p { margin: 0; }
 .profile-links > *:hover { background: var(--background); }
 .profile-links svg { width: 1.15rem; height: 1.15rem; color: var(--ink-soft); }
 .profile-links .danger { color: var(--primary-ink); }
+
+/* Infinite list: the sentinel's loading dot (LoadMore) */
+.more-row .spinner { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(0,0,0,.12); border-top-color: var(--accent, #f2643d); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
