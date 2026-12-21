@@ -49,6 +49,22 @@ export function useStoreDeals(storeId: string | undefined) {
   return useQuery({ queryKey: ["store-deals", storeId], queryFn: () => source.storeDeals(storeId!), enabled: !!storeId, staleTime: 0 });
 }
 
+/** Saved deals by id, ended ones included; cards already in the feed are not fetched again. */
+export function useDealsByIds(ids: string[]) {
+  const feed = useFeed().data;
+  return useQuery({
+    queryKey: ["deals-by-id", [...ids].sort()],
+    queryFn: async () => {
+      const inFeed = new Map((feed ?? []).filter((c) => ids.includes(c.id)).map((c) => [c.id, c]));
+      const missing = ids.filter((id) => !inFeed.has(id));
+      for (const c of missing.length ? await source.byIds(missing) : []) inFeed.set(c.id, c);
+      return ids.map((id) => inFeed.get(id)).filter((c): c is Campaign => c != null);
+    },
+    enabled: ids.length > 0 && feed != null,
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** Server search for `q` (already debounced by the caller). Terms include the app's synonyms. */
 export function useSearch(q: string) {
   const feed = useFeed().data;

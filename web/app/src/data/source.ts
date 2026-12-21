@@ -17,6 +17,8 @@ export interface DataSource {
   deal(id: string): Promise<Campaign | null>;
   search(terms: string[], feed: Campaign[] | undefined): Promise<SearchAnswer>;
   storeDeals(storeId: string): Promise<Campaign[]>;
+  /** Deals by id whether or not they have ended (the saved list shows ended ones too). */
+  byIds(ids: string[]): Promise<Campaign[]>;
 }
 
 const STORE_SELECT = "id,slug,name,short_name,description,is_partner,followers_count,logo_url,website_url,online_only,address,categories(slug)";
@@ -57,11 +59,13 @@ function mapShared(rows: CampaignRow[]): Campaign[] {
   return m;
 }
 
-async function campaignsByIds(ids: string[]): Promise<CampaignRow[]> {
+async function campaignsByIds(ids: string[], approvedOnly = true): Promise<CampaignRow[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += ID_CHUNK) chunks.push(ids.slice(i, i + ID_CHUNK));
   const pages = await Promise.all(
-    chunks.map((chunk) => restGet<CampaignRow[]>("campaigns", { select: feedSelect().replace(/\s+/g, " "), id: `in.(${chunk.join(",")})`, status: "eq.approved" })),
+    chunks.map((chunk) =>
+      restGet<CampaignRow[]>("campaigns", { select: feedSelect().replace(/\s+/g, " "), id: `in.(${chunk.join(",")})`, ...(approvedOnly ? { status: "eq.approved" } : {}) }),
+    ),
   );
   return pages.flat();
 }
@@ -127,6 +131,10 @@ const live: DataSource = {
     }
     return rows.map(mapCampaignRow);
   },
+  async byIds(ids) {
+    const valid = ids.filter(isUuid);
+    return valid.length ? (await campaignsByIds(valid, false)).map(mapCampaignRow) : [];
+  },
 };
 
 let fixtureSource: Promise<DataSource> | null = null;
@@ -146,5 +154,6 @@ export const source: DataSource = USE_FIXTURES
       deal: (id) => fixtures().then((s) => s.deal(id)),
       search: (terms, feed) => fixtures().then((s) => s.search(terms, feed)),
       storeDeals: (id) => fixtures().then((s) => s.storeDeals(id)),
+      byIds: (ids) => fixtures().then((s) => s.byIds(ids)),
     }
   : live;

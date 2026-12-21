@@ -8,6 +8,7 @@ import { DealRow } from "../components/DealRow";
 import { DiscountTag } from "../components/DealCard";
 import { EmptyState, ErrorState } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
+import { FollowButton, SaveButton } from "../components/SaveButtons";
 import { useCategories, useDeal, useFeed, useSubcategories } from "../data/queries";
 import { discountPercent, endingSoon, formatDate, isExpired, timeLeft, type Campaign } from "../lib/campaign";
 import { thumbUrl } from "../lib/image-url";
@@ -209,6 +210,7 @@ export function DealPage() {
             <div className="store-line">
               <StoreLogo name={deal.store.name} url={deal.store.logoUrl} size={44} />
               <Link to={paths.store(deal.storeSlug)}>{deal.store.name}</Link>
+              <FollowButton storeSlug={deal.storeSlug} storeName={deal.store.name} />
             </div>
           )}
           <h1>{deal.title}</h1>
@@ -257,6 +259,7 @@ export function DealPage() {
                 Mağaza linki yoxdur
               </span>
             )}
+            <SaveButton deal={deal} />
             <ShareButton deal={deal} />
           </div>
           <p className="fine">Qiymət və şərtlər mağazanın öz səhifəsindəki kimidir. Almadan əvvəl son qiyməti mağazada yoxlayın.</p>

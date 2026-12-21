@@ -4,6 +4,7 @@ import { Browse } from "../components/Browse";
 import { Crumbs } from "../components/Crumbs";
 import { EmptyState, ErrorState } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
+import { FollowButton } from "../components/SaveButtons";
 import { useStore, useStoreDeals } from "../data/queries";
 import { paths } from "../lib/links";
 import { usePageTitle } from "../lib/use-page-title";
@@ -41,6 +42,7 @@ export function StorePage() {
             </p>
           </div>
           <div className="actions">
+            {s && <FollowButton storeSlug={s.slug} storeName={s.name} onDark />}
             {s?.websiteUrl && (
               <a className="btn btn-soft" href={withUtm(s.websiteUrl, s.slug)} target="_blank" rel="noopener nofollow">
                 Mağazanın saytı

@@ -35,6 +35,9 @@ export const fixtureSource: DataSource = {
     const items = all().filter((c) => terms.some((t) => matchesQuery(c.title, t))).map((c) => ({ ...c, searchTier: 3 }));
     return { items, corrected: null };
   },
+  async byIds(ids) {
+    return all().filter((c) => ids.includes(c.id));
+  },
   async storeDeals(storeId) {
     const store = fixtureStores.find((s) => s.id === storeId);
     return all().filter((c) => c.storeSlug === store?.slug);
