@@ -1,13 +1,14 @@
 name: Build dropy.az/app
 
-# Builds the discount site (web/app) into <repo>/app/, which GitHub Pages serves
-# at https://dropy.az/app/. Manual only: running it publishes the site.
+# Builds the discount site (web/app) into <repo>/app/ and starts the workflow
+# that publishes the site (seo.yml). Manual only.
 # Uses the same two secrets as seo.yml (the public Supabase URL and anon key).
 on:
   workflow_dispatch:
 
 permissions:
   contents: write
+  actions: write   # starts "Refresh discount pages", which publishes the site
 
 concurrency:
   group: app-build
@@ -37,6 +38,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # Where a broken page is reported (public address); empty: nowhere.
+          VITE_SENTRY_DSN: ${{ vars.SENTRY_DSN_WEB }}
       - name: Commit app/ if it changed
         run: |
           git config user.name "dropy-bot"
@@ -44,5 +47,12 @@ jobs:
           git add app
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Build dropy.az/app ($(date -u +%Y-%m-%d))"
-          git pull --rebase
-          git push
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run seo.yml --repo "$GITHUB_REPOSITORY" --ref main

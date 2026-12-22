@@ -1,9 +1,14 @@
 name: Refresh discount pages
 
-# Rebuilds /endirimler/, /magaza/*, /magazalar/ and sitemap.xml from the live
-# feed (seo/generate.mjs). Runs after each ingestion: the GitHub cron at 10:00
-# Baku and the laptop task at 22:00 Baku.
+# Rebuilds /endirimler/, /magaza/*, /kampaniya/*, /a/k/*, /magazalar/ and the
+# sitemaps from the live feed (seo/generate.mjs) and publishes the whole site.
+# The generated pages are not kept in git (audit 2026-12-22, A6-06): they made
+# the repository grow by 6 MB a day. What the generator must remember is read
+# back from the live site (seo/state.mjs); git keeps a weekly copy.
+# Needs Settings → Pages → Source: GitHub Actions.
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "30 7 * * *"   # 11:30 Baku
     - cron: "30 18 * * *"  # 22:30 Baku
@@ -14,32 +19,69 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: seo-pages
+  group: site
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test seo/generate.test.mjs
+      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs
+      - run: node seo/state.mjs
       - run: node seo/generate.mjs
         env:
           # Market catalog pages (/endirim-jurnali/) read the public anon RPCs;
           # without these two secrets the step still runs and skips them.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-      - name: Commit if anything changed
+      - name: Collect the site
         run: |
+          mkdir _site
+          tar -c --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./web --exclude=./docs --exclude=./README.md --exclude='./seo/*.mjs' . | tar -x -C _site
+          test "$(find _site/kampaniya -name index.html | wc -l)" -gt 1000
+          for f in app/index.html CNAME .nojekyll .well-known/assetlinks.json .well-known/apple-app-site-association endirim-jurnali/index.html sitemap.xml; do
+            test -f "_site/$f" || { echo "missing $f"; exit 1; }
+          done
+          du -sm _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Weekly copy of the memory in git
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          [ "$(date -u +%u)" = 7 ] || exit 0
+          [ "$(cat seo/saved-on.txt 2>/dev/null)" != "$today" ] || exit 0
+          echo "$today" > seo/saved-on.txt
           git config user.name "dropy-bot"
           git config user.email "support@dropy.az"
-          git add -A
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Refresh discount pages ($(date -u +%Y-%m-%d))"
-          git push
+          git add seo/*.json seo/saved-on.txt index.html
+          git commit -m "Weekly copy of the page list ($today)"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

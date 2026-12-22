@@ -1,4 +1,4 @@
-import { describe, it, test, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { synonymsFor, normalizeAzText, matchStoresByName } from "./search-match";
 
 describe("synonymsFor", () => {

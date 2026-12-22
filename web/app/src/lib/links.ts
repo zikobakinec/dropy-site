@@ -10,6 +10,9 @@ export const paths = {
   profile: "/profil",
 } as const;
 
+/** The deal's small page made for chats: a picture and a title, and it opens in the app too (audit A6-02). */
+export const shareUrl = (dealId: string) => `https://dropy.az/a/k/${encodeURIComponent(dealId)}/`;
+
 // /az/ in the App Store link is required (owner, 2026-12).
 export const APP_STORE_URL = "https://apps.apple.com/az/app/id6819821532";
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru";

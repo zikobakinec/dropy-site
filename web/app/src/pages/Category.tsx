@@ -18,8 +18,8 @@ export function CategoryPage() {
   const paths = usePaths();
   const { t, num } = useT();
   usePageTitle(category ? t("page.dealsOf", { name: category.name }) : null);
-  if (!isPending && categories && !category) return <NotFound />;
   const counts = useCategoryCounts();
+  if (!isPending && categories && !category) return <NotFound />;
   const count = counts ? (counts.get(slug) ?? 0) : undefined;
   const isMarket = slug === "market";
   const catalogs = isMarket ? feed.data?.filter((c) => c.category === slug) : undefined;

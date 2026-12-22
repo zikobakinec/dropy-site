@@ -9,7 +9,6 @@ import { cameraZ, objectPose, ranks } from "./story";
 import { Phone } from "./Phone";
 import { damp, damp3, dampE } from "maath/easing";
 import { OBJECTS } from "./tier";
-import { COLORS } from "../ui/tokens";
 import digits from "./fonts/manrope-800-digits.typeface.json";
 
 // Postprocessing is the heaviest part of the scene and only runs on the high

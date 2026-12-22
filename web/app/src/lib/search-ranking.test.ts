@@ -1,4 +1,4 @@
-import { describe, it, test, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { relevanceScore, rankForBrowse, rankSearchResults, mergeStoreDeals, STORE_NAME_TIER } from "./search-ranking";
 
 const NOW = Date.parse("2026-10-18T12:00:00Z");

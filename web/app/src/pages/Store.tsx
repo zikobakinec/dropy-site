@@ -8,6 +8,7 @@ import { FollowButton } from "../components/SaveButtons";
 import { useStore, useStoreDeals } from "../data/queries";
 import { usePaths, useT } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
+import { usage, useSeen } from "../lib/usage";
 import { withUtm } from "../lib/utm";
 
 export function StorePage() {
@@ -18,6 +19,7 @@ export function StorePage() {
   const { t } = useT();
   usePageTitle(store.data ? t("page.dealsOf", { name: store.data.name }) : null);
 
+  useSeen("storePage", store.data?.id);
   if (store.isError) return <div className="shell"><ErrorState title={t("store.openError")} onRetry={() => store.refetch()} /></div>;
   if (!store.isPending && !store.data)
     return (
@@ -46,7 +48,7 @@ export function StorePage() {
           <div className="actions">
             {s && <FollowButton storeSlug={s.slug} storeName={s.name} onDark />}
             {s?.websiteUrl && (
-              <a className="btn btn-soft" href={withUtm(s.websiteUrl, s.slug)} target="_blank" rel="noopener nofollow">
+              <a className="btn btn-soft" href={withUtm(s.websiteUrl, s.slug)} target="_blank" rel="noopener nofollow" onClick={() => usage.toStore()}>
                 {t("store.site")}
                 <ExternalLink aria-hidden="true" />
               </a>
