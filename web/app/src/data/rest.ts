@@ -25,12 +25,13 @@ export async function restGet<T>(table: string, query: Record<string, string>, s
   return (await res.json()) as T;
 }
 
-/** POST /rest/v1/rpc/<fn>. */
-export async function rpc<T>(fn: string, body: unknown, signal?: AbortSignal): Promise<T> {
+/** POST /rest/v1/rpc/<fn>. `keepalive`: still sent when the click leaves the page. */
+export async function rpc<T>(fn: string, body: unknown, signal?: AbortSignal, keepalive = false): Promise<T> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { ...headers(), "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    keepalive,
     signal: signal ?? AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new ApiError(`${fn}: HTTP ${res.status}`, res.status);

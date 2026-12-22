@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { accountBackend, hasStoredSession, type User } from "../data/account";
+import { readStored, store } from "../lib/storage";
 import { toggled, type Saved } from "../lib/sync";
 
 type Status = "anonymous" | "restoring" | "signed-in";
@@ -28,7 +29,7 @@ const LOCAL = "dropy-web-saved";
 
 function readLocal(): Saved {
   try {
-    const v = JSON.parse(localStorage.getItem(LOCAL) ?? "") as Saved;
+    const v = JSON.parse(readStored(LOCAL) ?? "") as Saved;
     return { favorites: Array.isArray(v.favorites) ? v.favorites : [], follows: Array.isArray(v.follows) ? v.follows : [] };
   } catch {
     return { favorites: [], follows: [] };
@@ -49,7 +50,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   savedRef.current = saved;
 
   useEffect(() => {
-    localStorage.setItem(LOCAL, JSON.stringify(saved));
+    store(LOCAL, JSON.stringify(saved));
   }, [saved]);
 
   const loadServer = useCallback(async (u: User) => {

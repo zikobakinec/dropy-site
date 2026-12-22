@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router"
 import { useCategories, useCategoryCounts } from "../data/queries";
 import { categoryArt } from "../lib/categories";
 import { LANGS, LANG_KEY, switchLang, usePaths, useT, type Lang } from "../i18n";
+import { store } from "../lib/storage";
 import { SearchBox } from "./SearchBox";
 import type { ReactNode } from "react";
 
@@ -25,17 +26,44 @@ function LangSwitch() {
           aria-current={l === lang ? "true" : undefined}
           className={l === lang ? "on" : undefined}
           onClick={() => {
-            try {
-              localStorage.setItem(LANG_KEY, l);
-            } catch {
-              /* storage blocked: the address still carries the language */
-            }
+            store(LANG_KEY, l);
           }}
         >
           {l.toUpperCase()}
         </Link>
       ))}
     </div>
+  );
+}
+
+/** The same choice behind one button: three buttons did not fit on a phone (audit A6-01). */
+function LangMenu() {
+  const { lang, t } = useT();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <DropdownMenu.Root modal={false}>
+      <DropdownMenu.Trigger className="nav-item lang-menu" aria-label={t("lang.label")}>
+        {lang.toUpperCase()}
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="menu menu-narrow" align="end" sideOffset={10} collisionPadding={12}>
+          {LANGS.map((l) => (
+            <DropdownMenu.Item
+              key={l}
+              className="menu-item"
+              lang={l}
+              onSelect={() => {
+                store(LANG_KEY, l);
+                navigate(switchLang(pathname, l) + search);
+              }}
+            >
+              {LANG_NAMES[l]}
+            </DropdownMenu.Item>
+          ))}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }
 
@@ -51,7 +79,7 @@ function CategoriesMenu() {
       <DropdownMenu.Trigger className="nav-item" aria-label={t("nav.categories")}>
         <LayoutGrid aria-hidden="true" />
         <span className="label">{t("nav.categories")}</span>
-        <ChevronDown aria-hidden="true" style={{ width: "0.9rem", height: "0.9rem" }} />
+        <ChevronDown className="chevron" aria-hidden="true" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content className="menu" align="end" sideOffset={10} collisionPadding={12}>
@@ -84,7 +112,7 @@ export function Header({ account, savedCount }: { account?: ReactNode; savedCoun
       <div className="shell">
         <Link className="brand" to={paths.home} aria-label={t("nav.homeAria")}>
           <img src="/assets/icon.png" alt="" width={34} height={34} />
-          Dropy.az
+          <span className="brand-name">Dropy.az</span>
         </Link>
         <SearchBox id="header-search" />
         <nav className="main-nav" aria-label={t("nav.mainMenu")}>
@@ -105,6 +133,7 @@ export function Header({ account, savedCount }: { account?: ReactNode; savedCoun
             </NavLink>
           )}
           <LangSwitch />
+          <LangMenu />
         </nav>
       </div>
       {!onHome && (

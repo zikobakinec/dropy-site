@@ -144,7 +144,7 @@ test("a deal that left the showcase but is still live keeps its URL, says 'in th
   const entry = { path: "/kampaniya/x-1/", title: "Ütü", storeSlug: "era-seed", storeName: "ERA", catName: "Elektronika" };
   const html = endedCampaignPage(entry, [], "2026-10-31T00:00:00Z", { inApp: true });
   assert.match(html, /noindex, follow/);
-  assert.match(html, /Dropy\.az tətbiqində bax/);
+  assert.match(html, /Dropy\.az tətbiqində baxın/);
   assert.doesNotMatch(html, /bitib/);
   assert.match(html, /href="\/magaza\/era\/"/);
 });
@@ -192,11 +192,11 @@ test("store × category page appears only with enough deals, and the store page 
   const { pages, storeCats } = buildSite(rows, new Date("2026-11-10T08:00:00Z"));
   assert.deepEqual(storeCats.map((sc) => sc.path), ["/magaza/kontakt/elektronika/"]);
   const p = pages["/magaza/kontakt/elektronika/"];
-  assert.match(p, /<title>KONTAKT elektronika endirimləri \(Noyabr 2026\) — 4 aktiv, 40%-dək \| Dropy\.az<\/title>/);
+  assert.match(p, /<title>KONTAKT elektronika endirimləri — 4 aktiv \| Dropy\.az<\/title>/);
   assert.match(p, /<h1>KONTAKT elektronika endirimləri<\/h1>/);
   assert.ok(!pages["/magaza/kontakt/geyim/"], "1 deal is too thin for its own page");
   assert.match(pages["/magaza/kontakt/"], /href="\/magaza\/kontakt\/elektronika\/"/);
-  assert.match(pages["/endirimler/elektronika/"], /<title>Elektronika endirimləri \(Noyabr 2026\) — 4 aktiv, 40%-dək/);
+  assert.match(pages["/endirimler/elektronika/"], /<title>Elektronika endirimləri — 4 aktiv, 40%-dək/);
 });
 
 test("sitemap index lists the three sitemaps", async () => {
@@ -284,7 +284,7 @@ test("Black Friday page answers when it is, names stores, and every page links t
   const rows = [row(1, "era", 40), { ...row(2, "bravo", 30), event_tag: "black-friday" }];
   const { pages } = buildSite(rows, new Date("2026-11-21T08:00:00Z"));
   const bf = pages["/endirimler/black-friday/"];
-  assert.match(bf, /<title>Black Friday 2026 — endirimlər, kampaniyalar, tarix \| Dropy\.az<\/title>/);
+  assert.match(bf, /<title>Black Friday 2026 — endirimlər və tarix \| Dropy\.az<\/title>/);
   assert.match(bf, /<h1>Black Friday endirimləri 2026 \(Qara Cümə\)<\/h1>/);
   assert.match(bf, /Black Friday 2026 nə vaxtdır\?/);
   assert.match(bf, /<b>27 noyabr, cümə<\/b>/);
@@ -318,7 +318,7 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.equal(live.length, 2);
   const araz = pages[jurnalPath("araz-market-seed")];
   assert.equal(jurnalPath("araz-market-seed"), "/endirim-jurnali/araz-market/");
-  assert.match(araz, /<title>Araz Market kataloqu və endirim jurnalı 2026 — 593 məhsul, 2 dekabrdək \| Dropy\.az<\/title>/);
+  assert.match(araz, /<title>Araz Market kataloqu və endirim jurnalı 2026 \| Dropy\.az<\/title>/);
   assert.match(araz, /<h1>Araz Market kataloqu və endirim jurnalı 2026<\/h1>/);
   assert.match(araz, /Araz Market endirim jurnalı nə vaxta qədər keçərlidir\?<\/h3>/);
   assert.match(araz, /<b>2 dekabr<\/b> tarixinədək keçərlidir/);
@@ -336,7 +336,7 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.ok(!pages[jurnalPath("empty-seed")], "no page for a market without a live catalog");
   const hub = pages[JURNAL_HUB];
   assert.match(hub, /<h1>Market kataloqları və endirim jurnalları \(Noyabr 2026\)<\/h1>/);
-  assert.match(hub, /<title>Market kataloqları və endirim jurnalları \(Noyabr 2026\) — Araz Market, Bravo/);
+  assert.match(hub, /<title>Market kataloqları və endirim jurnalları \| Dropy\.az<\/title>/);
   assert.match(hub, /cəmi <b>1155<\/b> endirimli məhsul/);
   assert.match(hub, /href="\/endirim-jurnali\/araz-market\/">Araz Market endirim jurnalı<\/a>/);
 });
@@ -354,10 +354,10 @@ test("empty jurnal page keeps the URL but is noindex; manat uses comma", () => {
   assert.equal(manat(null), "");
 });
 
-test("catalog buttons: one PDF reads 'Jurnalı yüklə (PDF)', several show their titles, nofollow to the store's own file", () => {
+test("catalog buttons: one PDF reads 'Jurnalı yükləyin (PDF)', several show their titles, nofollow to the store's own file", () => {
   const one = catalogLinks([{ title: "Arazın Tıq-Tıq Xanımı", source_url: "https://araz.test/j.pdf", end_date: "2026-12-02T19:59:59Z" }], "Araz Market");
-  assert.match(one, /<h2>Araz Market endirim jurnalını vərəqlə<\/h2>/);
-  assert.match(one, /href="https:\/\/araz\.test\/j\.pdf" target="_blank" rel="nofollow noopener">Jurnalı yüklə \(PDF\)<\/a>/);
+  assert.match(one, /<h2>Araz Market endirim jurnalını vərəqləyin<\/h2>/);
+  assert.match(one, /href="https:\/\/araz\.test\/j\.pdf" target="_blank" rel="nofollow noopener">Jurnalı yükləyin \(PDF\)<\/a>/);
   const many = catalogLinks([
     { title: "Bravo- Hiper", source_url: "https://bravo.test/leaflet-5/", end_date: null },
     { title: "Bravo- Super", source_url: "https://bravo.test/s.pdf", end_date: null },
@@ -450,7 +450,7 @@ test("Yeni il page: names next year, picks New Year deals by text, linked site-w
   ];
   const { pages } = buildSite(rows, new Date("2026-12-05T08:00:00Z"));
   const p = pages["/endirimler/yeni-il/"];
-  assert.match(p, /<title>Yeni il 2027 — endirimlər, kampaniyalar, tarix \| Dropy\.az<\/title>/);
+  assert.match(p, /<title>Yeni il 2027 — endirimlər və tarix \| Dropy\.az<\/title>/);
   assert.match(p, /<h1>Yeni il endirimləri 2027<\/h1>/);
   assert.match(p, /2 mağazada <b>2<\/b> Yeni il endirimi/);
   assert.match(p, /Yeni il endirimləri nə vaxt başlayır\?/);

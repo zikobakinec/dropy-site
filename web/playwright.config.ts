@@ -21,7 +21,8 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 } },
   ],
   webServer: {
-    command: "VITE_DATA=fixtures vite build --config vite.app.config.ts --outDir ../e2e/.build && vite preview --config vite.app.config.ts --outDir ../e2e/.build --port 4174 --strictPort",
+    command: "vite build --config vite.app.config.ts --outDir ../e2e/.build && vite preview --config vite.app.config.ts --outDir ../e2e/.build --port 4174 --strictPort",
+    env: { VITE_DATA: "fixtures" },
     url: "http://localhost:4174/app/",
     reuseExistingServer: false,
     timeout: 120_000,

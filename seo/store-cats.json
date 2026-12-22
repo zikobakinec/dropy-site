@@ -149,6 +149,12 @@
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
   },
+  "/magaza/digitalhome/geyim/": {
+    "store": "DigitalHome",
+    "storeSlug": "digitalhome-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
+  },
   "/magaza/digitalhome/meiset-texnikasi/": {
     "store": "DigitalHome",
     "storeSlug": "digitalhome-seed",
@@ -250,6 +256,12 @@
     "storeSlug": "irshad-seed",
     "cat": "Ev və bağ",
     "catSlug": "ev-ve-bag"
+  },
+  "/magaza/irshad/geyim/": {
+    "store": "İrşad Electronics",
+    "storeSlug": "irshad-seed",
+    "cat": "Geyim və ayaqqabı",
+    "catSlug": "geyim"
   },
   "/magaza/irshad/gozellik/": {
     "store": "İrşad Electronics",

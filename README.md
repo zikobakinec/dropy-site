@@ -40,7 +40,7 @@ The full desktop-first discount site, a second entry of the same `web/` Vite pro
     npm run e2e                     # Playwright, against a fixtures build (needs a Chromium: PW_CHROMIUM=/path or `npx playwright install chromium`)
     npm run build:app               # writes <repo>/app/ only
 
-Publishing: `.github/workflows/app.yml` (Actions → "Build dropy.az/app" → Run workflow) builds with the `SUPABASE_URL` / `SUPABASE_ANON_KEY` secrets and commits `app/`. Deep links (`/app/kampaniya/<id>`, `/app/magaza/<slug>`, `/app/kateqoriya/<slug>`, `/app/axtaris?q=`) reach the app through the `/app/` block in `404.html`, which hands the path to `/app/?p=`. Google sign-in returns to `https://dropy.az/app/`, so that address must be in Supabase Auth → URL Configuration → Redirect URLs.
+Publishing: `.github/workflows/app.yml` (Actions → "Build dropy.az/app" → Run workflow) builds with the `SUPABASE_URL` / `SUPABASE_ANON_KEY` secrets, commits `app/` and starts the publishing workflow. Deep links (`/app/kampaniya/<id>`, `/app/magaza/<slug>`, `/app/kateqoriya/<slug>`, `/app/axtaris?q=`) reach the app through the `/app/` block in `404.html`, which hands the path to `/app/?p=`. Google sign-in returns to `https://dropy.az/app/`, so that address must be in Supabase Auth → URL Configuration → Redirect URLs.
 
 3D: the hero shows `app/public/hero-poster.webp` (a still of `app/src/hero/HeroScene.tsx`) and starts the live scene on the first interaction, never for reduced motion or without WebGL; a failed WebGL context falls back to the still. To re-render the still: open `/app/?tier=high&still=1`, screenshot the transparent `#hero-scene` element at 2x, save as WebP about 1000 px wide.
 
@@ -61,5 +61,11 @@ Cards link to the campaign page, and that page links out to the store. Every pag
 
 A store keeps its URL after its discounts end (`seo/stores.json`), showing an empty state rather than a 404. An ended campaign keeps its page for 30 days (`seo/campaigns.json`), marked noindex and showing live alternatives, before it is dropped.
 
-`.github/workflows/seo.yml` reruns the generator at 11:30 and 22:30 Baku, each time after ingestion, and commits any change. Run locally: `node seo/generate.mjs`. Tests: `node --test seo/generate.test.mjs`.
+`.github/workflows/seo.yml` runs the generator 8 times a day and on every push to `main`, and publishes the whole site (Settings → Pages → Source must be **GitHub Actions**; from a branch the site would lose these pages, because they are not in git). What the generator must remember (`seo/*.json`) is read back from the live site by `seo/state.mjs`; git gets a copy on Sundays.
+
+It stops, and the last published site stays, when the feed is more than 30% smaller than at the last run (for up to two days), or when the market catalogs cannot be read.
+
+`assets/count.js` counts the plain pages the way the app counts itself: what was seen, no cookie, no id (admin panel → Sayt).
+
+Run locally: `node seo/generate.mjs`. Tests: `node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs`.
 

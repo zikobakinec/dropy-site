@@ -6,6 +6,8 @@ import { Header } from "./Header";
 import { useAccount } from "./Account";
 import { AccountMenu } from "./AccountMenu";
 import { AuthModal } from "./AuthModal";
+import { readStored } from "../lib/storage";
+import { usage } from "../lib/usage";
 
 // Only the first page of a visit may move to the saved language: after that
 // the address (and the language switch) decides.
@@ -20,18 +22,15 @@ export function Layout() {
   useEffect(() => {
     if (!firstPage) return;
     firstPage = false;
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(LANG_KEY);
-    } catch {
-      /* storage blocked */
-    }
+    const stored = readStored(LANG_KEY);
     // A link to a /ru or /en page wins; the bare (Azerbaijani) address follows the saved choice.
     if (lang !== "az") return;
     const want = preferredLang(stored, navigator.languages ?? [navigator.language]);
     if (want && want !== "az") navigate(switchLang(location.pathname, want) + location.search + location.hash, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => usage.visit(), []);
 
   useEffect(() => {
     document.documentElement.lang = lang;

@@ -15,6 +15,8 @@ import { thumbUrl } from "../lib/image-url";
 import { usePaths, useT } from "../i18n";
 import { pickAcrossStores } from "../lib/store-diversity";
 import { usePageTitle } from "../lib/use-page-title";
+import { shareUrl } from "../lib/links";
+import { usage, useSeen } from "../lib/usage";
 import { withUtm } from "../lib/utm";
 
 function siteLabel(url: string): string {
@@ -107,7 +109,7 @@ function ShareButton({ deal }: { deal: Campaign }) {
   const [copied, setCopied] = useState(false);
   const { t } = useT();
   const share = async () => {
-    const url = location.href;
+    const url = shareUrl(deal.id);
     if (navigator.share) {
       try {
         await navigator.share({ title: deal.title, url });
@@ -135,6 +137,7 @@ function ShareButton({ deal }: { deal: Campaign }) {
 export function DealPage() {
   const { id = "" } = useParams();
   const query = useDeal(id);
+  useSeen("deal", query.data?.id);
   const feed = useFeed();
   const { data: categories } = useCategories();
   const { data: subs } = useSubcategories();
@@ -254,7 +257,7 @@ export function DealPage() {
           </dl>
           <div className="cta-row">
             {outbound ? (
-              <a className="btn btn-primary btn-lg" href={outbound} target="_blank" rel="noopener nofollow">
+              <a className="btn btn-primary btn-lg" href={outbound} target="_blank" rel="noopener nofollow" onClick={() => usage.toStore(deal.id)}>
                 {t("deal.goStore")}
                 <ExternalLink aria-hidden="true" />
               </a>

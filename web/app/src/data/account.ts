@@ -2,6 +2,7 @@
 // supabase-js is loaded only when needed: a stored session, a Google return
 // (?code=), or the moment the sign-in window opens. Anonymous visitors never download it.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { readStored } from "../lib/storage";
 import { readServer, setFavorite, setFollow, uploadLocal, type Saved } from "../lib/sync";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 
@@ -44,7 +45,7 @@ async function userOf(c: SupabaseClient, id: string, email: string): Promise<Use
 const SESSION_KEY = "dropy-web-auth";
 
 const live: AccountBackend = {
-  hasStoredSession: () => !!localStorage.getItem(SESSION_KEY) || new URLSearchParams(location.search).has("code"),
+  hasStoredSession: () => !!readStored(SESSION_KEY) || new URLSearchParams(location.search).has("code"),
   async restore() {
     const c = await db();
     const { data } = await c.auth.getSession();
@@ -125,4 +126,4 @@ export function accountBackend(): Promise<AccountBackend> {
   return fixtureBackend;
 }
 
-export const hasStoredSession = () => (import.meta.env.VITE_DATA === "fixtures" ? !!localStorage.getItem("dropy-fixture-user") : live.hasStoredSession());
+export const hasStoredSession = () => (import.meta.env.VITE_DATA === "fixtures" ? !!readStored("dropy-fixture-user") : live.hasStoredSession());

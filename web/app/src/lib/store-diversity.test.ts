@@ -1,4 +1,4 @@
-import { describe, it, test, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { pickAcrossStores, spreadStores, topPerStore } from "./store-diversity";
 
 type Item = { id: string; storeSlug: string; discount: number };

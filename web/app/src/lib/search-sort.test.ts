@@ -1,4 +1,4 @@
-import { describe, it, test, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 import { filterByPrice, parsePriceInput, sortByNearest, sortByNewest, sortByPrice } from "./search-sort";
 
 const item = (id: string, priceValue?: number, createdAt?: string, startsAt = "2026-01-01T00:00:00Z") => ({

@@ -1,2 +1,17 @@
 node_modules/
 input.css
+_site/
+web/e2e/.build/
+web/e2e/.results/
+
+# Written by seo/generate.mjs on every run and published from there, not kept
+# in git (.github/workflows/seo.yml).
+/endirimler/
+/endirim-jurnali/
+/kampaniya/
+/magaza/
+/magazalar/
+/a/k/
+/sitemap*.xml
+/robots.txt
+/llms.txt
