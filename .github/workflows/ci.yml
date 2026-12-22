@@ -18,7 +18,8 @@ jobs:
       - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs
 
   web:
-    runs-on: ubuntu-latest
+    # Playwright 1.57 has no Chromium for the newer image behind ubuntu-latest.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
