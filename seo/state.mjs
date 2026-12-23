@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const STATE_FILES = ["campaigns.json", "stores.json", "store-cats.json", "jurnal.json", "last-run.json"];
+export const STATE_FILES = ["campaigns.json", "stores.json", "store-cats.json", "jurnal.json", "jurnal-last.json", "last-run.json"];
 
 async function readLive(file, fetchImpl, pauseMs) {
   for (let attempt = 1; ; attempt++) {

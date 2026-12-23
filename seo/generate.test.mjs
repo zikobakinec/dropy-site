@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine, topCatalogItems, landingBlock, urlsetXml, dealLastmod } from "./generate.mjs";
+import { catalogPeriod, periodText, jurnalTitle, lastCatalog, sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine, topCatalogItems, landingBlock, urlsetXml, dealLastmod } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -302,12 +302,13 @@ test("Black Friday page answers when it is, names stores, and every page links t
 
 const mItem = (i, pct, price, old) => ({
   id: `m${i}`, title: `Məhsul ${i}`, discount_type: "percent", discount_value: pct,
-  discount_label: "", price, old_price: old, image_url: i % 2 ? `https://x.test/${i}.jpg` : null,
+  discount_label: "", price, old_price: old, image_url: i % 2 ? `https://x.test/${i}.jpg` : null, catalog_campaign_id: "L1",
 });
+const leaflet = (over = {}) => ({ id: "L1", title: "Jurnal", description: "", source_url: null, end_date: "2026-12-02T19:59:59.999+00:00", estimated: false, ...over });
 const market = (slug, name, n) => ({
   store: { slug, name, logo_url: "https://x.test/logo.png" },
   total: n,
-  endsAt: "2026-12-02T19:59:59.999+00:00",
+  catalogs: [leaflet()],
   subcats: [{ name: "Süd məhsulları və yumurta", count: 40 }],
   items: Array.from({ length: Math.min(n, 30) }, (_, i) => mItem(i, 60 - i, 3.49, 9.55)),
 });
@@ -318,8 +319,8 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.equal(live.length, 2);
   const araz = pages[jurnalPath("araz-market-seed")];
   assert.equal(jurnalPath("araz-market-seed"), "/endirim-jurnali/araz-market/");
-  assert.match(araz, /<title>Araz Market kataloqu və endirim jurnalı 2026 \| Dropy\.az<\/title>/);
-  assert.match(araz, /<h1>Araz Market kataloqu və endirim jurnalı 2026<\/h1>/);
+  assert.match(araz, /<title>Araz Market endirim jurnalı \(kataloq\) 2 dekabr 2026-dək<\/title>/);
+  assert.match(araz, /<h1>Araz Market endirim jurnalı və kataloqu: 2 dekabr 2026-dək<\/h1>/);
   assert.match(araz, /Araz Market endirim jurnalı nə vaxta qədər keçərlidir\?<\/h3>/);
   assert.match(araz, /<b>2 dekabr<\/b> tarixinədək keçərlidir/);
   assert.match(araz, /Hazırda <b>593<\/b> məhsul\. Ən çox: Süd məhsulları və yumurta \(40\)/);
@@ -339,6 +340,83 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
   assert.match(hub, /<title>Market kataloqları və endirim jurnalları \| Dropy\.az<\/title>/);
   assert.match(hub, /cəmi <b>1155<\/b> endirimli məhsul/);
   assert.match(hub, /href="\/endirim-jurnali\/araz-market\/">Araz Market endirim jurnalı<\/a>/);
+});
+
+// SEO audit 2026-12-23, issue 14: the printed date range in the title and H1.
+test("a catalog's dates are the market's own: from the leaflet's title or description, only when the last day agrees", () => {
+  const period = (over) => periodText(catalogPeriod({ ...market("neptun-seed", "Neptun", 30), catalogs: [leaflet(over)] }));
+  const dec31 = "2026-12-31T19:59:59.999+00:00";
+  assert.equal(period({ title: "Xüsusi Endirimlər 17-31 Dekabr", end_date: dec31 }), "17–31 dekabr 2026");
+  assert.equal(period({ title: "Rahat (19 Noyabr - 2 Dekabr)" }), "19 noyabr – 2 dekabr 2026");
+  assert.equal(period({ title: "Araz Baba", description: 'Araz Market-in "Araz Baba" endirim jurnalı (17 dekabr – 2 yanvar) — PDF kataloq.', end_date: "2027-01-02T19:59:59.999+00:00" }), "17 dekabr 2026 – 2 yanvar 2027");
+  assert.equal(period({ title: "25 dekabr - 5 yanvar", end_date: "2027-01-05T19:59:59.999+00:00" }), "25 dekabr 2026 – 5 yanvar 2027");
+  assert.equal(period({ description: "2-3 ədəd alana hədiyyə, 17-31 dekabr", end_date: dec31 }), "17–31 dekabr 2026");
+  assert.equal(period({ description: "Yeni il jurnalı", end_date: dec31 }), "31 dekabr 2026-dək", "no first day is made up");
+  assert.equal(period({ title: "Endirimlər 4-17 Dekabr", end_date: dec31 }), "31 dekabr 2026-dək", "a title about other dates is not this catalog's range");
+  assert.equal(period({ estimated: true }), "", "a guessed end is not shown as a fact");
+  assert.equal(periodText(catalogPeriod({ ...market("wolt-market-seed", "Wolt Market", 30), catalogs: [] })), "", "no leaflet, no dates");
+});
+
+test("a market with several leaflets takes the dates of the biggest one", () => {
+  const m = market("oba-seed", "OBA Market", 30);
+  m.items = m.items.map((it, i) => ({ ...it, catalog_campaign_id: i < 5 ? "small" : "L1" }));
+  m.catalogs = [leaflet({ id: "small", end_date: "2026-12-12T19:58:59+00:00" }), leaflet({ end_date: "2026-12-06T19:58:59+00:00" })];
+  assert.equal(periodText(catalogPeriod(m)), "6 dekabr 2026-dək");
+});
+
+test("catalog titles keep the dates and fit 60 characters", () => {
+  const at = (start, end) => ({ start, end });
+  const d = (day) => `${day}T08:00:00Z`;
+  assert.equal(jurnalTitle("OBA", at(d("2026-12-03"), d("2026-12-16")), 2026), "OBA endirim jurnalı (kataloq) 3–16 dekabr 2026 | Dropy.az");
+  assert.equal(jurnalTitle("Neptun", at(d("2026-12-17"), d("2026-12-31")), 2026), "Neptun endirim jurnalı (kataloq) 17–31 dekabr 2026");
+  assert.equal(jurnalTitle("Araz Market", at(d("2026-12-17"), d("2027-01-02")), 2026), "Araz Market endirim jurnalı (kataloq) 17 dekabr – 2 yanvar");
+  assert.equal(jurnalTitle("Wolt Market", at(null, null), 2026), "Wolt Market endirim jurnalı (kataloq) 2026 | Dropy.az");
+});
+
+// SEO audit 2026-12-23, issue 2: between two catalogs the Araz, Bravo, Neptun and
+// OBA pages stood empty and noindex, up to 32 hours at a time.
+test("between two catalogs the last one stays on the page, marked as ended and still indexable", () => {
+  const saved = JSON.parse(JSON.stringify({ "bravo-seed": lastCatalog(market("bravo-seed", "Bravo", 30), new Date("2026-12-02T15:00:00Z")) }));
+  const now = new Date("2026-12-03T05:15:00Z");
+  const { pages, live, ended } = buildJurnal([market("araz-market-seed", "Araz Market", 593)], now, saved);
+  assert.deepEqual(live.map((m) => m.store.slug), ["araz-market-seed"]);
+  assert.deepEqual(ended.map((m) => m.store.slug), ["bravo-seed"]);
+  const p = pages["/endirim-jurnali/bravo/"];
+  assert.ok(!p.includes("noindex"));
+  assert.match(p, /<title>Bravo endirim jurnalı \(kataloq\) 2 dekabr 2026-dək \| Dropy\.az<\/title>/);
+  assert.match(p, /Bu jurnal 2 dekabrda bitib, yenisi gözlənilir\./);
+  assert.equal((p.match(/<article class="card">/g) || []).length, 30);
+  assert.match(p, /<s>9,55 ₼<\/s> <b>3,49 ₼<\/b>/);
+  assert.ok(!p.includes('"@type":"Offer"'), "an ended price is not offered to search engines");
+  assert.ok(!p.includes("məhsulu tətbiqdə aç"), "the app shows only live catalogs");
+  assert.ok(!/keçərlidir\.|Hazırda <b>/.test(p));
+  assert.match(p, /href="\/endirim-jurnali\/araz-market\/">Araz Market <b>593<\/b>/);
+  assert.match(pages[JURNAL_HUB], /href="\/endirim-jurnali\/bravo\/"/);
+  assert.match(pages[JURNAL_HUB], /2 dekabrda bitib, yenisi gözlənilir/);
+  assert.match(pages[JURNAL_HUB], /cəmi <b>593<\/b> endirimli məhsul/, "ended products are not counted");
+});
+
+test("the new catalog replaces the ended one, and a market silent for two months is let go", () => {
+  const saved = { "bravo-seed": lastCatalog(market("bravo-seed", "Bravo", 30), new Date("2026-12-02T15:00:00Z")) };
+  const fresh = buildJurnal([market("bravo-seed", "Bravo", 562)], new Date("2026-12-03T10:15:00Z"), saved);
+  assert.equal(fresh.ended.length, 0);
+  assert.ok(!fresh.pages["/endirim-jurnali/bravo/"].includes("bitib"));
+  const later = buildJurnal([market("araz-market-seed", "Araz Market", 593)], new Date("2027-02-05T10:15:00Z"), saved);
+  assert.equal(later.ended.length, 0);
+  assert.ok(!later.pages["/endirim-jurnali/bravo/"]);
+});
+
+test("a catalog taken down before its last day is not called ended on a future date", () => {
+  const saved = { "bravo-seed": lastCatalog(market("bravo-seed", "Bravo", 30), new Date("2026-11-30T15:00:00Z")) };
+  const p = buildJurnal([], new Date("2026-12-01T05:15:00Z"), saved).pages["/endirim-jurnali/bravo/"];
+  assert.ok(!p.includes("dekabrda bitib"));
+  assert.match(p, /Bu jurnal artıq yenilənmir, yenisi gözlənilir\./);
+});
+
+test("the store page and the footer keep the link to a catalog that has just ended", () => {
+  const { pages } = buildSite([row(1, "bravo", 20, "market")], new Date("2026-12-03T05:15:00Z"), { jurnalStores: new Map([["oba-seed", 40]]), jurnalNames: new Map([["oba-seed", "OBA"], ["bravo-seed", "Bravo"]]) });
+  assert.match(pages["/magaza/bravo/"], /href="\/endirim-jurnali\/bravo\/">BRAVO endirim jurnalı →/);
+  assert.match(pages["/endirimler/"], /href="\/endirim-jurnali\/bravo\/">Bravo endirim jurnalı<\/a>/);
 });
 
 test("store page links its jurnal and the footer links the hub when markets exist", () => {
@@ -450,7 +528,7 @@ test("Yeni il page: names next year, picks New Year deals by text, linked site-w
   ];
   const { pages } = buildSite(rows, new Date("2026-12-05T08:00:00Z"));
   const p = pages["/endirimler/yeni-il/"];
-  assert.match(p, /<title>Yeni il 2027 — endirimlər və tarix \| Dropy\.az<\/title>/);
+  assert.match(p, /<title>Yeni il endirimləri 2027 — 2 mağaza, 2 təklif \| Dropy\.az<\/title>/);
   assert.match(p, /<h1>Yeni il endirimləri 2027<\/h1>/);
   assert.match(p, /2 mağazada <b>2<\/b> Yeni il endirimi/);
   assert.match(p, /Yeni il endirimləri nə vaxt başlayır\?/);

@@ -42,6 +42,10 @@ test("a file the site does not have yet stays as in git", async () => {
   assert.equal(read(dir, "campaigns.json").from, "git");
 });
 
+test("the last catalogs are remembered between runs", () => {
+  assert.ok(STATE_FILES.includes("jurnal-last.json"));
+});
+
 test("no answer or a broken file stops the run, nothing is half replaced", async () => {
   for (const answer of [async () => { throw new Error("offline"); }, async () => new Response("", { status: 503 }), async (u) => new Response(u.includes("stores.json") ? '{"cut":' : '{"ok":1}')]) {
     const dir = folder();
