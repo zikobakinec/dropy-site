@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { appFonts, appStylesheet, fetchUnseen, homePage, priceText, topDeals } from "./home.mjs";
+import { buildSite } from "./generate.mjs";
 
 // SEO audit 2026-12-23, issue 1: "/" sent everyone, Google too, to the /app/
 // script page: 22 words, one link, no H1. It is a ready page now, drawn with
@@ -71,6 +72,16 @@ test("the search engines' ownership codes stay on the home page", () => {
   const html = build([deal("era", 40)]);
   assert.match(html, /name="google-site-verification" content="wCw_REq40FkF7cN2wkxMXclufNYFbNUp9BrQB-nxxAI"/);
   assert.match(html, /name="msvalidate\.01" content="66354C6981813485B44002104AC64846"/);
+});
+
+// The store list keeps a logo only inside the store's deals: the row was drawn without logos.
+test("the store row shows each store's logo, or coloured initials", () => {
+  const bare = deal("omid", 20);
+  bare.stores = { ...bare.stores, logo_url: null };
+  const { stores, categories, campaigns } = buildSite([deal("era", 40), bare], NOW);
+  const row = build(campaigns, { stores, categories }).match(/<ul class="store-band">.*?<\/ul>/)[0];
+  assert.match(row, /<img src="https:\/\/wsrv\.nl\/[^"]*era\.png[^"]*"[^>]*\/><\/span><span>ERA /);
+  assert.match(row, /class="logo initials tone-[012]"[^>]*>O<\/span><span>OMID /);
 });
 
 // Issue 21: the first deal of the site was a cable the store no longer sells.

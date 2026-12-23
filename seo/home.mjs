@@ -4,7 +4,7 @@
 // Accounts, saved deals, filters and the other languages stay in /app/.
 import {
   APP_STORE_URL, EVENTS, JURNAL_HUB, PLAY_URL, SITE, azDay, badge, campaignPath, catalogPeriod, esc, eventInSeason, eventYear, inEvent,
-  isHttpUrl, jsonLd, jurnalPath, monogramTone, percentOf, periodText, pricePair, sharperLogo, thumb, urlSlug, OG_IMAGE,
+  isHttpUrl, jsonLd, jurnalPath, percentOf, periodText, pricePair, sharperLogo, thumb, urlSlug, OG_IMAGE,
 } from "./generate.mjs";
 
 const DAY = 24 * 3600_000;
@@ -117,7 +117,7 @@ function logo(store, size) {
   const style = `style="--s:${size / 16}rem"`;
   if (isHttpUrl(store.logo_url)) return `<span class="logo" ${style}><img src="${esc(thumb(sharperLogo(store.logo_url), 160))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" /></span>`;
   const initials = store.name.replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toLocaleUpperCase("az")).join("");
-  return `<span class="logo initials tone-${monogramTone(store.name)}" ${style} aria-hidden="true">${esc(initials || "?")}</span>`;
+  return `<span class="logo initials tone-${[...store.name].reduce((n, ch) => n + ch.charCodeAt(0), 0) % 3}" ${style} aria-hidden="true">${esc(initials || "?")}</span>`;
 }
 
 function dealCard(c) {
@@ -221,7 +221,7 @@ export function homePage({ deals, categories, stores, markets, unseen = new Set(
   const listed = [...top, ...ending];
   const byCount = categories.map((c) => ({ ...c, n: c.items.length + (c.slug === "market" ? catalogTotal : 0) })).filter((c) => c.n > 0).sort((a, b) => b.n - a.n);
   const big = byCount.slice(0, 5);
-  const busiest = [...stores].sort((a, b) => b.items.length - a.items.length).slice(0, 18);
+  const busiest = [...stores].sort((a, b) => b.items.length - a.items.length).slice(0, 18).map((s) => ({ ...s, logo_url: s.items.find((c) => isHttpUrl(c.stores.logo_url))?.stores.logo_url }));
   const names = markets.slice(0, 4).map((m) => `<a href="${jurnalPath(m.store.slug)}">${esc(m.store.name)}</a>`).join(", ");
 
   const title = `Bakıda endirimlər bu gün: ${stores.length} mağaza bir yerdə | Dropy.az`;
