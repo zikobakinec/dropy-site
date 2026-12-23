@@ -23,12 +23,13 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { appFonts, appStylesheet, fetchUnseen, homePage } from "./home.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = "https://dropy.az";
-const PLAY_URL = "https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru";
+export const SITE = "https://dropy.az";
+export const PLAY_URL = "https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru";
 // The app is Azerbaijan-only on the App Store: without /az/ the link shows "not found" elsewhere.
-const APP_STORE_URL = "https://apps.apple.com/az/app/id6819821532";
+export const APP_STORE_URL = "https://apps.apple.com/az/app/id6819821532";
 const FEED_SELECT =
   "id,title,description,discount_type,discount_value,discount_label,start_date,end_date,end_date_estimated,created_at,source_url,image_url,event_tag,stores(slug,name,logo_url),categories(slug,name_az)";
 const HUB_LIMIT = 60;
@@ -195,7 +196,7 @@ export function badge(c) {
   return label && label.length <= 22 ? label : "Endirim";
 }
 
-function percentOf(c) {
+export function percentOf(c) {
   return c.discount_type === "percent" ? Number(c.discount_value) || 0 : 0;
 }
 
@@ -515,13 +516,13 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
     const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirimlər", path }]);
     pages[path] =
       head({
-        title: `Endirimlər, kampaniyalar və aksiyalar — ${stores.length} mağaza | Dropy.az`,
-        description: `${stores.length} mağazanın ${campaigns.length} aktiv endirimi və kampaniyası bir yerdə: elektronika, geyim, market, kosmetika, ev və daha çoxu. Hər gün yenilənir.`,
+        title: `Endirim kampaniyaları və aksiyalar, ${monthYear(now).toLocaleLowerCase("az")} | Dropy.az`,
+        description: `${stores.length} mağazanın endirim kampaniyaları və aksiyaları bir yerdə, ${campaigns.length} aktiv təklif: elektronika, geyim, market, kosmetika, ev və daha çoxu. Hər gün yenilənir.`,
         path,
         extra: `    ${crumbs.ld}\n    ${itemListLd("Bu günün endirimləri", top)}\n`,
       }) +
       crumbs.html +
-      `      <h1>Bu günün endirimləri və kampaniyaları</h1>
+      `      <h1>Endirim kampaniyaları və aksiyalar</h1>
       <p class="lead">${stores.length} mağazanın öz saytından toplanmış <b>${campaigns.length}</b> aktiv endirim. Hər endirim mağazanın öz səhifəsinə aparır, hər gün yenilənir.</p>
 ` +
       (seasonal.length
@@ -1022,8 +1023,6 @@ const END = "<!-- seo:end -->";
 export function landingBlock(categories, stores, _total, jurnal = []) {
   const links = categories.map((c) => `<a href="/endirimler/${c.slug}/">${esc(c.name)} endirimləri</a>`).join("");
   const ld = jsonLd([
-    { "@context": "https://schema.org", "@type": "Organization", name: "Dropy.az", url: SITE, logo: `${SITE}/assets/icon.png`, email: "support@dropy.az" },
-    { "@context": "https://schema.org", "@type": "WebSite", name: "Dropy.az", url: SITE, inLanguage: "az" },
     {
       "@context": "https://schema.org",
       "@type": "MobileApplication",
@@ -1031,6 +1030,7 @@ export function landingBlock(categories, stores, _total, jurnal = []) {
       operatingSystem: "ANDROID, IOS",
       applicationCategory: "ShoppingApplication",
       installUrl: PLAY_URL,
+      publisher: { "@id": `${SITE}/#organization` }, // described on the home page (seo/home.mjs)
       offers: { "@type": "Offer", price: "0", priceCurrency: "AZN" },
     },
   ]);
@@ -1682,6 +1682,9 @@ async function main() {
   // on disk the published site would lose them, so the last one stays instead.
   if (!markets && !existsSync(join(ROOT, JURNAL_HUB))) throw new Error("no market catalogs (SUPABASE_URL / SUPABASE_ANON_KEY, or the API) — refusing to publish without them");
 
+  // Which deals the stores no longer show, for the home page's first rows.
+  const unseen = (await fetchUnseen({ live: rows.length })) ?? new Set();
+
   // Built once for the list of live markets, and again after buildSite() so the
   // jurnal pages' footers carry the site-wide popular links too.
   const lastFile = join(ROOT, "seo", "jurnal-last.json");
@@ -1804,7 +1807,7 @@ async function main() {
   // daily and matter most, so Google sees them separately from short-lived deals.
   const day = updated.slice(0, 10);
   const sitemaps = {
-    "sitemap-stores.xml": ["/", "/destek/", "/endirimler/", ...EVENTS.map((ev) => `/endirimler/${ev.slug}/`), ...jurnalUrls, "/magazalar/", ...Object.keys(registry).filter((s) => active.has(s)).map((s) => `/magaza/${urlSlug(s)}/`), ...storeCats.map((sc) => sc.path)],
+    "sitemap-stores.xml": ["/", "/haqqimizda/", "/destek/", "/endirimler/", ...EVENTS.map((ev) => `/endirimler/${ev.slug}/`), ...jurnalUrls, "/magazalar/", ...Object.keys(registry).filter((s) => active.has(s)).map((s) => `/magaza/${urlSlug(s)}/`), ...storeCats.map((sc) => sc.path)],
     "sitemap-categories.xml": categories.map((c) => `/endirimler/${c.slug}/`),
     "sitemap-deals.xml": campaigns.filter((c) => !isThinCampaign(c)).map((c) => ({ path: campaignPath(c), lastmod: dealLastmod(c, day) })),
   };
@@ -1822,8 +1825,18 @@ async function main() {
     stores: storesBlock(stores),
   };
   writeFileSync(join(ROOT, "seo", "landing.json"), JSON.stringify(landing, null, 2) + "\n");
-  const indexFile = join(ROOT, "index.html");
-  writeFileSync(indexFile, applyLanding(readFileSync(indexFile, "utf8"), landing));
+  const aboutFile = join(ROOT, "haqqimizda", "index.html");
+  writeFileSync(aboutFile, applyLanding(readFileSync(aboutFile, "utf8"), landing));
+
+  // The home page needs the catalogs: without them the one on disk stays.
+  const homeFile = join(ROOT, "index.html");
+  if (jurnal || !existsSync(homeFile)) {
+    const stylesheet = appStylesheet(readFileSync(join(ROOT, "app", "index.html"), "utf8"));
+    writeFileSync(homeFile, homePage({
+      deals: campaigns, categories, stores, markets: jurnal?.live ?? [], unseen,
+      stylesheet, fonts: appFonts(readFileSync(join(ROOT, stylesheet), "utf8")), now: startedAt,
+    }));
+  }
 
   const invite = join(ROOT, "a", "index.html");
   writeFileSync(invite, inviteCard(readFileSync(invite, "utf8"), new Date()));

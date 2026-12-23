@@ -15,7 +15,7 @@ export default defineConfig({
     assetsDir: "assets/web",
     rollupOptions: {
       input: {
-        main: resolve(__dirname, "index.html"),
+        main: resolve(__dirname, "haqqimizda/index.html"),
         destek: resolve(__dirname, "destek/index.html"),
       },
     },

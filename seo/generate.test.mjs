@@ -66,6 +66,13 @@ test("middle way: hub, category and store pages each show their best few deals (
   assert.doesNotMatch(Object.values(pages).join(""), /Bak[ıi]/);
 });
 
+// SEO audit 2026-12-23, issue 9: "/" answers "endirimlər", this page "kampaniyalar" and "aksiyalar".
+test("the campaigns page has its own words, not the home page's", () => {
+  const hub = buildSite([row(1, "era", 40)], new Date("2026-12-16T08:00:00Z")).pages["/endirimler/"];
+  assert.match(hub, /<title>Endirim kampaniyaları və aksiyalar, dekabr 2026 \| Dropy\.az<\/title>/);
+  assert.match(hub, /<h1>Endirim kampaniyaları və aksiyalar<\/h1>/);
+});
+
 test("campaign slugs are readable Latin and stable per id", () => {
   assert.equal(slugify("Qadın köynəyi İPƏK — Şəhər ÇAĞ!"), "qadin-koyneyi-ipek-seher-cag");
   assert.equal(campaignPath({ id: "07f873cf-e1e6", title: "Apple Watch Ultra 2" }), "/kampaniya/apple-watch-ultra-2-07f873cf/");

@@ -6,6 +6,7 @@ web/e2e/.results/
 
 # Written by seo/generate.mjs on every run and published from there, not kept
 # in git (.github/workflows/seo.yml).
+/index.html
 /endirimler/
 /endirim-jurnali/
 /kampaniya/
