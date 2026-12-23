@@ -1,11 +1,9 @@
 // dropy.az/a/ links on a phone without Dropy.az (2026-11-12): send it to its
 // store. A personal invite code (?r=XXXXXX, added by the app) is counted first
 // and rides along in Google Play's install referrer, so the new install can
-// report who invited it (record_referral_install). The key below is the same
-// public key the app ships with; it can only call the counting functions.
+// report who invited it (record_referral_install).
 (function () {
-  var API = "https://lzsanyxptvziidujidgi.supabase.co/rest/v1/rpc/record_referral_click";
-  var KEY = "sb_publishable_XeQS3qdmUqrkuvFtN9CRyQ_oaA2jM2l";
+  var API = "https://api.dropy.az/rest/v1/rpc/record_referral_click";
   var PLAY = "https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru";
   var IOS = "https://apps.apple.com/az/app/id6819821532";
 
@@ -82,7 +80,6 @@
         fetch(API, {
           method: "POST",
           keepalive: true,
-          headers: { apikey: KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ p_code: r, p_platform: "ios" }),
         });
       } catch (e) {}
@@ -101,7 +98,6 @@
       fetch(API, {
         method: "POST",
         keepalive: true,
-        headers: { apikey: KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ p_code: r, p_platform: isAndroid ? "android" : isIOS ? "ios" : "other" }),
       }).then(go, go);
     } catch (e) {

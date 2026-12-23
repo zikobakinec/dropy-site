@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { readStored } from "../lib/storage";
 import { readServer, setFavorite, setFollow, uploadLocal, type Saved } from "../lib/sync";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
+import { viaGate } from "./rest";
 
 export type User = { id: string; email: string; name?: string };
 
@@ -32,6 +33,7 @@ function db(): Promise<SupabaseClient> {
   client ??= import("@supabase/supabase-js").then(({ createClient }) =>
     createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce", storageKey: "dropy-web-auth" },
+      global: { fetch: (input, init) => fetch(typeof input === "string" ? viaGate(input) : input, init) },
     }),
   );
   return client;

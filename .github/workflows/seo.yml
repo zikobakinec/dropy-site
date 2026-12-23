@@ -43,12 +43,8 @@ jobs:
           STATE_KEY: ${{ secrets.STATE_KEY }}
       - run: node seo/generate.mjs
         env:
-          # Opens the full deal list at api.dropy.az.
+          # Opens the full deal list, the stores' facts and the market catalogs at api.dropy.az.
           FEED_KEY: ${{ secrets.FEED_KEY }}
-          # Market catalog pages (/endirim-jurnali/) read the public anon RPCs;
-          # without these two secrets the step still runs and skips them.
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       - run: node seo/state.mjs save
         env:
           STATE_KEY: ${{ secrets.STATE_KEY }}

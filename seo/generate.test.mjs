@@ -238,7 +238,7 @@ async function runGo(search, ua) {
     location: { search, replace: (u) => calls.replace.push(u) },
     navigator: { userAgent: ua, platform: "Linux", maxTouchPoints: 0 },
     document: { readyState: "complete", getElementById: () => null },
-    fetch: (url, opts) => { calls.fetch.push({ url, body: JSON.parse(opts.body) }); return Promise.resolve(); },
+    fetch: (url, opts) => { calls.fetch.push({ url, headers: opts.headers, body: JSON.parse(opts.body) }); return Promise.resolve(); },
     setTimeout: () => {},
   };
   ctx.window = ctx;
@@ -251,7 +251,7 @@ async function runGo(search, ua) {
 test("go.js counts a valid invite code and passes it to Google Play", async () => {
   const calls = await runGo("?r=hm68jd", "Mozilla/5.0 (Linux; Android 14)");
   assert.equal(calls.fetch.length, 1);
-  assert.deepEqual(calls.fetch[0].body, { p_code: "HM68JD", p_platform: "android" });
+  assert.deepEqual(calls.fetch[0], { url: "https://api.dropy.az/rest/v1/rpc/record_referral_click", headers: undefined, body: { p_code: "HM68JD", p_platform: "android" } });
   assert.equal(calls.replace.length, 1);
   assert.ok(decodeURIComponent(calls.replace[0]).endsWith("utm_campaign=deal&r=HM68JD"));
 });

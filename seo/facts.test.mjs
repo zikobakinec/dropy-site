@@ -133,13 +133,15 @@ test("a store's name never gets a guessed ending, and each store has its own fac
 
 test("facts are read page by page; a day without checks looks further back", async () => {
   const asked = [];
-  const get = async (url) => {
+  const get = async (url, init) => {
+    assert.ok(url.startsWith("https://api.dropy.az/rest/v1/campaigns?"), url);
+    assert.equal(init.headers["x-dropy-key"], "our-key");
     const q = new URL(url).searchParams;
     asked.push(q);
     const from = Number(q.get("offset"));
     return { ok: true, json: async () => Array.from({ length: Math.max(0, Math.min(500, Number(q.get("limit")), 2500 - from)) }, (_, i) => ({ id: `x${from + i}`, details: "d" })) };
   };
-  const env = { SUPABASE_URL: "https://db.test", SUPABASE_ANON_KEY: "k" };
+  const env = { FEED_KEY: "our-key" };
   const facts = await fetchFacts({ rows: 2500, now: NOW, env, get });
   assert.equal(facts.size, 2500, "the API gives at most 500 rows a call");
   await assert.rejects(fetchFacts({ rows: 4000, now: NOW, env, get }), /2500 of 4000/, "half-read facts would mark live deals as gone");

@@ -154,7 +154,11 @@ const countPage = async ({ path = "/kampaniya/x-1/", ua = "Mozilla/5.0", deal = 
     body: { getAttribute: (n) => (n === "data-deal" ? deal : null) },
     addEventListener: (type, fn) => void (type === "click" && (onClick = fn)),
   };
-  const context = { document, location: { pathname: path }, navigator: { userAgent: ua }, fetch: async (url, init) => void sent.push([url.split("/").at(-1), JSON.parse(init.body)]) };
+  const context = { document, location: { pathname: path }, navigator: { userAgent: ua }, fetch: async (url, init) => {
+    // Nothing that makes the browser ask first (OPTIONS): half the requests.
+    assert.deepEqual([url.replace(/[a-z_]+$/, ""), init.headers], ["https://api.dropy.az/rest/v1/rpc/", undefined]);
+    sent.push([url.split("/").at(-1), JSON.parse(init.body)]);
+  } };
   vm.runInNewContext(readFileSync(new URL("../assets/count.js", import.meta.url), "utf8"), context);
   const click = (href, attrs = {}) => onClick({ target: { closest: () => ({ href, getAttribute: (n) => attrs[n] ?? null }) } });
   return { sent, click };
@@ -173,6 +177,15 @@ test("a plain page counts itself, the way to the store and the downloads", async
   assert.deepEqual(sent, [["track_events", { p_events: [{ type: "outbound", campaign_id: deal }] }], web("to_store"), web("download_ios"), web("download_android")]);
   assert.deepEqual((await countPage({ path: "/magaza/era/", deal: null })).sent, [web("page_store")]);
   assert.deepEqual((await countPage({ path: "/endirimler/", deal: null })).sent, [web("page_list")]);
+});
+
+// Owner, 2026-12-23: nobody should be able to pull our database. It answers
+// only what comes through api.dropy.az, so no page may go past it.
+test("no page asks the database directly", () => {
+  for (const file of ["assets/count.js", "assets/go.js", "s/index.html", "hesabat/index.html", "404.html", "seo/generate.mjs", "seo/facts.mjs", "seo/home.mjs"]) {
+    const text = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    assert.doesNotMatch(text, /supabase\.co\/rest|sb_publishable_|SUPABASE_ANON_KEY/, file);
+  }
 });
 
 test("robots are not counted", async () => {
