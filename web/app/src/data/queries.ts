@@ -116,6 +116,20 @@ export function useMarketBrowse(storeId: string | null, subcategoryId: string | 
   });
 }
 
+/** Market products found by the words typed in the search box (the app's market shelf), best match first. */
+export function useMarketSearch(q: string) {
+  const query = q.trim();
+  return useInfiniteQuery({
+    queryKey: ["market-search", query],
+    enabled: query.length > 0,
+    staleTime: MARKET_STALE_MS,
+    placeholderData: keepPreviousData,
+    initialPageParam: 0,
+    queryFn: ({ pageParam }) => marketBrowse({ storeId: null, subcategoryId: null, sort: "discount", page: pageParam, query }),
+    getNextPageParam: (last, pages) => (last.length < MARKET_PAGE_SIZE ? undefined : pages.length),
+  });
+}
+
 /** Active deals per category: the feed, plus the market catalog products (never in the feed) under "market". */
 export function useCategoryCounts(): Map<string, number> | null {
   const { data: feed } = useFeed();
