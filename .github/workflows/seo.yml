@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs seo/related.test.mjs
+      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs seo/related.test.mjs seo/pack.test.mjs
       - run: node seo/state.mjs load
         env:
           STATE_KEY: ${{ secrets.STATE_KEY }}
@@ -61,6 +61,14 @@ jobs:
             test -f "_site/$f" || { echo "missing $f"; exit 1; }
           done
           du -sm _site
+      # Our own server gets every version as well (seo/pack.mjs). Without the key
+      # nothing is sent, and its trouble does not hold up the pages here.
+      - name: Send the site to our own server
+        continue-on-error: true
+        run: node seo/pack.mjs _site
+        env:
+          PAGES_KEY: ${{ secrets.PAGES_KEY }}
+          PAGES_URL: ${{ vars.PAGES_URL || 'https://dropy.az' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
