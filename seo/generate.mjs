@@ -1666,6 +1666,27 @@ export async function fetchMarkets(env = process.env) {
 
 const NL = String.fromCharCode(10);
 
+// They collect pages to train AI. Search engines, and AI search that shows
+// links, are welcome (owner, 2026-12-23). Google-Extended and Applebot-Extended
+// are only names for this rule: search does not depend on them.
+const AI_COLLECTORS = [
+  "GPTBot", "ClaudeBot", "Claude-Web", "anthropic-ai", "CCBot", "Bytespider", "Amazonbot", "meta-externalagent", "Google-Extended", "Applebot-Extended",
+  "cohere-ai", "cohere-training-data-crawler", "Diffbot", "omgili", "omgilibot", "Timpibot", "ImagesiftBot", "AI2Bot", "PetalBot", "KimiBot",
+];
+
+export function robotsTxt() {
+  return `User-agent: *
+Allow: /
+Disallow: /web/
+
+# Collectors that train AI on what they take
+${AI_COLLECTORS.map((name) => `User-agent: ${name}`).join("\n")}
+Disallow: /
+
+Sitemap: ${SITE}/sitemap.xml
+`;
+}
+
 export function llmsTxt({ categories, stores, campaigns, jurnal, updated }) {
   const top = [...stores].sort((a, b) => b.items.length - a.items.length).slice(0, 30);
   return `# Dropy.az
@@ -1893,7 +1914,7 @@ async function main() {
   writeFileSync(join(ROOT, "sitemap.xml"), sitemapIndexXml(Object.keys(sitemaps), day));
   const urls = Object.values(sitemaps).flat().map((u) => (typeof u === "string" ? u : u.path));
   writeFileSync(join(ROOT, "llms.txt"), llmsTxt({ categories, stores, campaigns, jurnal: jurnal?.live ?? [], updated }));
-  writeFileSync(join(ROOT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /web/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  writeFileSync(join(ROOT, "robots.txt"), robotsTxt());
 
   const landing = {
     seo: landingBlock(categories, stores, categories.reduce((n, c) => n + c.items.length, 0), jurnal?.live ?? []),

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { catalogPeriod, periodText, jurnalTitle, lastCatalog, sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine, topCatalogItems, landingBlock, urlsetXml, dealLastmod } from "./generate.mjs";
+import { catalogPeriod, periodText, jurnalTitle, lastCatalog, sharperLogo, monogramTone, esc, jsonLd, badge, spreadByStore, urlSlug, injectLanding, buildSite, slugify, campaignPath, pricePair, endedCampaignPage, campaignPage, isThinCampaign, landingDeals, dealsBlock, storesBlock, injectBetween, applyLanding, LANDING_DEALS, DEALS_START, DEALS_END, STORES_START, STORES_END, EVENTS, eventPhase, eventInSeason, eventYear, shareStubPage, shareLinkPath, storeTitle, storeDescription, redirectPage, thumb, buildJurnal, emptyJurnalPage, jurnalPath, manat, JURNAL_HUB, JURNAL_TOP, catalogLinks, clampDescription, jurnalItemListLd, OG_IMAGE, llmsTxt, answerLine, topCatalogItems, landingBlock, urlsetXml, dealLastmod, robotsTxt } from "./generate.mjs";
 
 const row = (id, store, pct, cat = "elektronika") => ({
   id,
@@ -601,4 +601,25 @@ test("SEO plan 2026-12-16: home has a «Market kataloqları» block; deal sitema
   const xml = urlsetXml(["/endirimler/", { path: "/kampaniya/x-1/", lastmod: "2026-12-01" }], "2026-12-17");
   assert.match(xml, /<loc>https:\/\/dropy\.az\/endirimler\/<\/loc><lastmod>2026-12-17<\/lastmod>/);
   assert.match(xml, /<loc>https:\/\/dropy\.az\/kampaniya\/x-1\/<\/loc><lastmod>2026-12-01<\/lastmod>/);
+});
+
+// Who may read what, as a crawler works it out: the group with its own name, or "*".
+test("robots.txt: collectors that train AI are asked to stay away, search is welcome", () => {
+  const groups = [];
+  let open = false;
+  for (const line of robotsTxt().split("\n")) {
+    const [, key, value] = /^([\w-]+):\s*(.*)$/.exec(line) ?? [];
+    if (key === "User-agent") {
+      if (!open) groups.push({ names: [], rules: [] });
+      open = true;
+      groups.at(-1).names.push(value);
+    } else if (key === "Allow" || key === "Disallow") {
+      open = false;
+      groups.at(-1).rules.push(`${key} ${value}`);
+    }
+  }
+  const rules = (bot) => (groups.find((g) => g.names.includes(bot)) ?? groups.find((g) => g.names.includes("*"))).rules;
+  for (const bot of ["GPTBot", "ClaudeBot", "CCBot", "Bytespider", "Amazonbot", "meta-externalagent", "Google-Extended", "Applebot-Extended"]) assert.deepEqual(rules(bot), ["Disallow /"], bot);
+  for (const bot of ["Googlebot", "bingbot", "YandexBot", "Applebot", "OAI-SearchBot", "PerplexityBot", "anything else"]) assert.deepEqual(rules(bot), ["Allow /", "Disallow /web/"], bot);
+  assert.match(robotsTxt(), /^Sitemap: https:\/\/dropy\.az\/sitemap\.xml$/m);
 });
