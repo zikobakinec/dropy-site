@@ -1259,23 +1259,24 @@ function azInMonth(iso) {
   return `${day}${day.endsWith("aprel") ? "də" : "da"}`;
 }
 
-/** The first day in a leaflet's own title: "17-31 Dekabr", "19 Noyabr - 2 Dekabr"; null unless its last day is `end`. */
-function startFromTitle(title, end) {
-  const m = String(title ?? "").match(/(\d{1,2})\s*(\p{L}+)?\s*[-–—]\s*(\d{1,2})\s*(\p{L}+)/u);
-  if (!m) return null;
+/** The first day in a leaflet's own words: "17-31 Dekabr", "19 Noyabr - 2 Dekabr"; null unless its last day is `end`. */
+function startFromText(text, end) {
   const month = (word) => AZ_MONTHS.indexOf(String(word).toLocaleLowerCase("az"));
   const last = bakuDate(end);
-  const [endMonth, startMonth] = [month(m[4]), month(m[2] ?? m[4])];
-  if (startMonth < 0 || endMonth !== last.getUTCMonth() || Number(m[3]) !== last.getUTCDate()) return null;
-  const year = last.getUTCFullYear() - (startMonth > endMonth ? 1 : 0);
-  return new Date(Date.UTC(year, startMonth, Number(m[1])) - 4 * 3600_000).toISOString();
+  for (const m of String(text ?? "").matchAll(/(\d{1,2})\s*(\p{L}+)?\s*[-–—]\s*(\d{1,2})\s*(\p{L}+)/gu)) {
+    const [startMonth, endMonth] = [month(m[2] ?? m[4]), month(m[4])];
+    if (startMonth < 0 || endMonth !== last.getUTCMonth() || Number(m[3]) !== last.getUTCDate()) continue;
+    const year = last.getUTCFullYear() - (startMonth > endMonth ? 1 : 0);
+    return new Date(Date.UTC(year, startMonth, Number(m[1])) - 4 * 3600_000).toISOString();
+  }
+  return null;
 }
 
 /**
  * The days printed on the market's biggest leaflet, as { start, end } (ISO or
- * null). `start` only when the market says it: in the leaflet's title, or as a
- * start_date at 00:00 Baku. Any other start_date is the hour we first read the
- * leaflet (Araz prints 17 December, we read it on the 16th).
+ * null). `start` only when the leaflet's title or description states it: the
+ * campaign's start_date is the hour we first read it (Araz prints 17 December,
+ * we read it on the 16th).
  */
 export function catalogPeriod(m) {
   const count = new Map();
@@ -1283,8 +1284,8 @@ export function catalogPeriod(m) {
   const [main] = [...count].sort((a, b) => b[1] - a[1])[0] ?? [];
   const leaflet = main && (m.catalogs ?? []).find((c) => c.id === main);
   if (!leaflet?.end_date || leaflet.estimated) return { start: null, end: null };
-  const printed = leaflet.start_date && bakuDate(leaflet.start_date).getTime() % (24 * 3600_000) === 0;
-  return { start: startFromTitle(leaflet.title, leaflet.end_date) ?? (printed ? leaflet.start_date : null), end: leaflet.end_date };
+  const end = leaflet.end_date;
+  return { start: startFromText(leaflet.title, end) ?? startFromText(leaflet.description, end), end };
 }
 
 /** "10–23 dekabr 2026", "17 dekabr 2026 – 2 yanvar 2027", "2 yanvar 2027-dək"; without the year when `year` is false. */
@@ -1405,7 +1406,7 @@ function endedText(m, now) {
 /**
  * Market pages from the RPC data: markets = [{ store: {slug, name, logo_url},
  * total, subcats: [{name, count}], items: [market_browse rows],
- * catalogs: [{id, title, source_url, start_date, end_date, estimated}] }].
+ * catalogs: [{id, title, description, source_url, end_date, estimated}] }].
  * last = seo/jurnal-last.json, for the markets that have no live catalog now.
  */
 export function buildJurnal(markets, now = new Date(), last = {}) {
@@ -1573,7 +1574,7 @@ export async function fetchMarkets(env = process.env) {
   try {
     catalogs = await call("rpc/market_catalogs", { method: "POST", body: "{}" });
     if (catalogs.length) {
-      const facts = await call(`campaigns?select=id,start_date,end_date_estimated&id=in.(${catalogs.map((c) => c.campaign_id).join(",")})`);
+      const facts = await call(`campaigns?select=id,description,end_date_estimated&id=in.(${catalogs.map((c) => c.campaign_id).join(",")})`);
       leaflets = new Map(facts.map((f) => [f.id, f]));
     }
   } catch (e) {
@@ -1599,7 +1600,7 @@ export async function fetchMarkets(env = process.env) {
       catalogs: catalogs.filter((c) => c.store_id === st.id).map((c) => {
         const fact = leaflets.get(c.campaign_id);
         // Dates we could not check are treated as a guess, so they are not printed.
-        return { id: c.campaign_id, title: c.title, source_url: c.source_url, start_date: fact?.start_date ?? null, end_date: c.end_date, estimated: fact?.end_date_estimated ?? true };
+        return { id: c.campaign_id, title: c.title, description: fact?.description ?? "", source_url: c.source_url, end_date: c.end_date, estimated: fact?.end_date_estimated ?? true };
       }),
     });
   }

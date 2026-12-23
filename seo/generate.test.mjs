@@ -304,7 +304,7 @@ const mItem = (i, pct, price, old) => ({
   id: `m${i}`, title: `Məhsul ${i}`, discount_type: "percent", discount_value: pct,
   discount_label: "", price, old_price: old, image_url: i % 2 ? `https://x.test/${i}.jpg` : null, catalog_campaign_id: "L1",
 });
-const leaflet = (over = {}) => ({ id: "L1", title: "Jurnal", source_url: null, start_date: "2026-11-19T07:12:00+00:00", end_date: "2026-12-02T19:59:59.999+00:00", estimated: false, ...over });
+const leaflet = (over = {}) => ({ id: "L1", title: "Jurnal", description: "", source_url: null, end_date: "2026-12-02T19:59:59.999+00:00", estimated: false, ...over });
 const market = (slug, name, n) => ({
   store: { slug, name, logo_url: "https://x.test/logo.png" },
   total: n,
@@ -343,14 +343,15 @@ test("market jurnal pages: title with count and end day, prices, taste only, lin
 });
 
 // SEO audit 2026-12-23, issue 14: the printed date range in the title and H1.
-test("a catalog's dates are the market's own: from the leaflet's title or a printed first day, never the hour we read it", () => {
+test("a catalog's dates are the market's own: from the leaflet's title or description, only when the last day agrees", () => {
   const period = (over) => periodText(catalogPeriod({ ...market("neptun-seed", "Neptun", 30), catalogs: [leaflet(over)] }));
   const dec31 = "2026-12-31T19:59:59.999+00:00";
   assert.equal(period({ title: "Xüsusi Endirimlər 17-31 Dekabr", end_date: dec31 }), "17–31 dekabr 2026");
   assert.equal(period({ title: "Rahat (19 Noyabr - 2 Dekabr)" }), "19 noyabr – 2 dekabr 2026");
-  assert.equal(period({ title: "Araz Baba", start_date: "2026-12-16T20:00:00+00:00", end_date: "2027-01-02T19:59:59.999+00:00" }), "17 dekabr 2026 – 2 yanvar 2027");
+  assert.equal(period({ title: "Araz Baba", description: 'Araz Market-in "Araz Baba" endirim jurnalı (17 dekabr – 2 yanvar) — PDF kataloq.', end_date: "2027-01-02T19:59:59.999+00:00" }), "17 dekabr 2026 – 2 yanvar 2027");
   assert.equal(period({ title: "25 dekabr - 5 yanvar", end_date: "2027-01-05T19:59:59.999+00:00" }), "25 dekabr 2026 – 5 yanvar 2027");
-  assert.equal(period({ start_date: "2026-12-16T15:37:38+00:00", end_date: dec31 }), "31 dekabr 2026-dək", "first read at 19:37, not a printed day");
+  assert.equal(period({ description: "2-3 ədəd alana hədiyyə, 17-31 dekabr", end_date: dec31 }), "17–31 dekabr 2026");
+  assert.equal(period({ description: "Yeni il jurnalı", end_date: dec31 }), "31 dekabr 2026-dək", "no first day is made up");
   assert.equal(period({ title: "Endirimlər 4-17 Dekabr", end_date: dec31 }), "31 dekabr 2026-dək", "a title about other dates is not this catalog's range");
   assert.equal(period({ estimated: true }), "", "a guessed end is not shown as a fact");
   assert.equal(periodText(catalogPeriod({ ...market("wolt-market-seed", "Wolt Market", 30), catalogs: [] })), "", "no leaflet, no dates");
