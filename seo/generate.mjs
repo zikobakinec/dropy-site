@@ -11,7 +11,7 @@
 //   /magaza/<slug>/              one page per store
 //   /kampaniya/<ad>-<id>/        one page per campaign (kept 30 days after it ends)
 //   /endirimler/11-11/, /endirimler/black-friday/, /endirimler/yeni-il/   shopping-event pages (EVENTS)
-//   /endirim-jurnali/, /endirim-jurnali/<market>/   market catalog pages (needs SUPABASE_URL + SUPABASE_ANON_KEY)
+//   /endirim-jurnali/, /endirim-jurnali/<market>/   market catalog pages (needs FEED_KEY)
 //   /sitemap.xml, /robots.txt
 // and a marked block of internal links + structured data in /index.html.
 //
@@ -23,7 +23,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { brandOf, checkedOn, dealTitle, dealTitles, fetchFacts, mainVariants, specRows, unseenIds } from "./facts.mjs";
+import { brandOf, checkedOn, database, dealTitle, dealTitles, fetchFacts, mainVariants, specRows, unseenIds } from "./facts.mjs";
 import { appFonts, appStylesheet, homePage } from "./home.mjs";
 import { related } from "./related.mjs";
 
@@ -1607,14 +1607,12 @@ export function emptyJurnalPage(slug, name, now = new Date()) {
   );
 }
 
-/** Reads the market catalogs through the public anon RPCs; null when not configured. */
+/** Reads the market catalogs; null in a local run. */
 export async function fetchMarkets(env = process.env) {
-  const url = env.SUPABASE_URL;
-  const key = env.SUPABASE_ANON_KEY;
-  if (!url || !key) return null;
-  const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+  const db = database(env);
+  if (!db) return null;
   const call = async (path, init) => {
-    const res = await fetch(`${url}/rest/v1/${path}`, { headers, ...init });
+    const res = await fetch(`${db.url}/${path}`, { headers: db.headers, ...init });
     if (!res.ok) throw new Error(`${path.split("?")[0]} HTTP ${res.status}`);
     return res.json();
   };
@@ -1770,7 +1768,7 @@ async function main() {
   }
   // The pages are not in git: without the catalogs and without earlier pages
   // on disk the published site would lose them, so the last one stays instead.
-  if (!markets && !existsSync(join(ROOT, JURNAL_HUB))) throw new Error("no market catalogs (SUPABASE_URL / SUPABASE_ANON_KEY, or the API) — refusing to publish without them");
+  if (!markets && !existsSync(join(ROOT, JURNAL_HUB))) throw new Error("no market catalogs (FEED_KEY, or the API) — refusing to publish without them");
 
   // The stores' own facts, photos and last check (without them nothing is published, like without the catalogs).
   const facts = await fetchFacts({ rows: rows.length });

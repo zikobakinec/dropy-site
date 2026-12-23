@@ -6,13 +6,16 @@ import { azDay, badge, manat, pricesOf } from "./generate.mjs";
 const PAGE = 500; // the most the API returns at once
 const TITLE_MAX = 60;
 
-/** id → { details, image_urls, last_verified_at, price, old_price, subcategory_id } of every live deal; null = no database address (a local run). */
+/** The database, for our own programs: through api.dropy.az, which knows them by FEED_KEY; null without it (a local run). */
+export const database = (env = process.env) => (env.FEED_KEY ? { url: "https://api.dropy.az/rest/v1", headers: { "x-dropy-key": env.FEED_KEY, "Content-Type": "application/json" } } : null);
+
+/** id → { details, image_urls, last_verified_at, price, old_price, subcategory_id } of every live deal; null = a local run. */
 export async function fetchFacts({ rows, now = new Date(), env = process.env, get = fetch }) {
-  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key } = env;
-  if (!url || !key) return null;
+  const db = database(env);
+  if (!db) return null;
   const page = async (offset) => {
     const query = new URLSearchParams({ select: "id,details,image_urls,last_verified_at,price,old_price,subcategory_id", status: "eq.approved", is_market_item: "is.false", end_date: `gt.${now.toISOString()}`, order: "id", limit: String(PAGE), offset: String(offset) });
-    const res = await get(`${url}/rest/v1/campaigns?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
+    const res = await get(`${db.url}/campaigns?${query}`, { headers: db.headers });
     if (!res.ok) throw new Error(`deal facts: HTTP ${res.status}`);
     return res.json();
   };

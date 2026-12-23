@@ -37,7 +37,10 @@ export default defineConfig(() => ({
     port: 5174,
     fs: { allow: [import.meta.dirname] },
     // Local only: api.dropy.az answers a browser that comes from dropy.az.
-    proxy: { "/__feed": { target: "https://api.dropy.az", changeOrigin: true, headers: { origin: "https://dropy.az" }, rewrite: (p) => p.replace(/^\/__feed/, "/feed") } },
+    proxy: {
+      "/__feed": { target: "https://api.dropy.az", changeOrigin: true, headers: { origin: "https://dropy.az" }, rewrite: (p) => p.replace(/^\/__feed/, "/feed") },
+      "/rest/v1": { target: "https://api.dropy.az", changeOrigin: true, headers: { origin: "https://dropy.az" } },
+    },
   },
   build: {
     outDir: resolve(import.meta.dirname, "../app"),

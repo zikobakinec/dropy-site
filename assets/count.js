@@ -1,16 +1,14 @@
 // How the plain pages are used (audit 2026-12-22, A6-08): the app's own
-// anonymous counters. What was seen, never who saw it: no cookie, no id. The
-// key is the public one the app ships with; it can only call public functions.
+// anonymous counters. What was seen, never who saw it: no cookie, no id. Sent
+// as plain text without headers, so that the browser does not ask first.
 (function () {
   if (/bot|crawl|spider|slurp|lighthouse|headless/i.test(navigator.userAgent)) return;
-  var API = "https://lzsanyxptvziidujidgi.supabase.co/rest/v1/rpc/";
-  var KEY = "sb_publishable_XeQS3qdmUqrkuvFtN9CRyQ_oaA2jM2l";
+  var API = "https://api.dropy.az/rest/v1/rpc/";
   function send(fn, body) {
     try {
       fetch(API + fn, {
         method: "POST",
         keepalive: true,
-        headers: { apikey: KEY, "Content-Type": "application/json" },
         body: JSON.stringify(body),
       }).catch(function () {});
     } catch (e) {}
