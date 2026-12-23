@@ -219,7 +219,7 @@ test("shared deal link page previews the deal's own photo and discount", () => {
   const c = { id: "6fb58678-a39e-4e51-bb22-198823071174", title: "Kukla <Barbie>", discount_type: "percent", discount_value: 40, image_url: "https://img.example/b.jpg", stores: { slug: "supertoys-seed", name: "Supertoys", logo_url: null } };
   assert.equal(shareLinkPath(c), "/a/k/6fb58678-a39e-4e51-bb22-198823071174/");
   const html = shareStubPage(c, "/kampaniya/kukla-barbie-6fb58678/");
-  assert.ok(html.includes('<meta property="og:image" content="https://wsrv.nl/?url=https%3A%2F%2Fimg.example%2Fb.jpg&amp;w=1080&amp;we&amp;output=jpg&amp;q=78&amp;default=1" />'));
+  assert.ok(html.includes('<meta property="og:image" content="https://wsrv.nl/?url=https%3A%2F%2Fimg.example%2Fb.jpg&amp;w=1080&amp;we&amp;output=jpg&amp;bg=white&amp;q=78&amp;default=1" />'));
   assert.ok(html.includes('<meta property="og:title" content="-40% · Kukla &lt;Barbie&gt;" />'));
   assert.ok(html.includes('href="/kampaniya/kukla-barbie-6fb58678/"'));
   assert.match(html, /noindex/);
@@ -457,6 +457,7 @@ test("catalog buttons: one PDF reads 'Jurnalı yükləyin (PDF)', several show t
 });
 
 test("photos go through wsrv so iPhone HEIC uploads show in every browser (2026-11-28)", () => {
+  assert.match(thumb("https://x.az/a.png", 1080, "jpg"), /&output=jpg&bg=white&/, "a see-through photo gets a white background, not black");
   assert.equal(thumb("https://x.supabase.co/a/1795-heic"), "https://wsrv.nl/?url=https%3A%2F%2Fx.supabase.co%2Fa%2F1795-heic&w=480&we&output=webp&q=78&default=1");
   assert.equal(thumb("/assets/icon.png"), "/assets/icon.png");
   const once = thumb("https://a.test/p.jpg");
@@ -566,7 +567,7 @@ test("llms.txt names the site, links hubs, categories, jurnals and stores (2026-
   const { categories, stores, campaigns, updated } = buildSite([row(1, "era", 20), row(2, "bravo", 30, "market")], new Date("2026-12-06T08:00:00Z"));
   const txt = llmsTxt({ categories, stores, campaigns, jurnal: [{ store: { slug: "araz-market-seed", name: "Araz Market" }, total: 500 }], updated });
   assert.ok(txt.startsWith("# Dropy.az\n\n> "));
-  assert.ok(txt.includes("[Bu günün endirimləri](https://dropy.az/endirimler/)"));
+  assert.ok(txt.includes("[Bu günün endirimləri](https://dropy.az/)"));
   assert.ok(txt.includes("[Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 500 məhsul"));
   assert.ok(!txt.includes("Bakı"));
 });

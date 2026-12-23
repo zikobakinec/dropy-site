@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs
+      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs seo/related.test.mjs
       - run: node seo/state.mjs
       - run: node seo/generate.mjs
         env:

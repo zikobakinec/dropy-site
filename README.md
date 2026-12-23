@@ -53,7 +53,7 @@ Publishing: `.github/workflows/app.yml` (Actions → "Build dropy.az/app" → Ru
 - `/endirimler/`: campaigns and promotions
 - `/endirimler/<kateqoriya>/`: one page per category
 - `/magazalar/` and `/magaza/<slug>/`: the store index and one page per store
-- `/kampaniya/<ad>-<id>/`: one page per campaign, with Product data when a price pair is known. The store's own short facts (table), up to six photos and the day the price was last checked come from the public API (`seo/facts.mjs`); a colour or size sold under the same name and price names the oldest one as canonical
+- `/kampaniya/<ad>-<id>/`: one page per campaign, with Product data when a price pair is known. The store's own short facts (table), up to six photos and the day the price was last checked come from the public API (`seo/facts.mjs`); a colour or size sold under the same name and price names the oldest one as canonical. Under each deal are up to 8 related ones (`seo/related.mjs`): the same kind of product at the nearest price from other stores, the store's own, and the next two of the shelf — a ring that gives every page at least two links
 - `sitemap.xml` and `robots.txt`
 - the about page's `<!-- deals:start -->` (8 deal cards) and `<!-- stores:start -->` (logo marquee) blocks, cached in `seo/landing.json` and re-applied by `seo/apply-landing.mjs` after each `web` build
 - a marked `<!-- seo:start -->` block of links and structured data in `haqqimizda/index.html`

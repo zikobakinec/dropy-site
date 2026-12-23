@@ -6,12 +6,12 @@ import { azDay, badge, manat, pricesOf } from "./generate.mjs";
 const PAGE = 500; // the most the API returns at once
 const TITLE_MAX = 60;
 
-/** id → { details, image_urls, last_verified_at, price, old_price } of every live deal; null = no database address (a local run). */
+/** id → { details, image_urls, last_verified_at, price, old_price, subcategory_id } of every live deal; null = no database address (a local run). */
 export async function fetchFacts({ rows, now = new Date(), env = process.env, get = fetch }) {
   const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key } = env;
   if (!url || !key) return null;
   const page = async (offset) => {
-    const query = new URLSearchParams({ select: "id,details,image_urls,last_verified_at,price,old_price", status: "eq.approved", is_market_item: "is.false", end_date: `gt.${now.toISOString()}`, order: "id", limit: String(PAGE), offset: String(offset) });
+    const query = new URLSearchParams({ select: "id,details,image_urls,last_verified_at,price,old_price,subcategory_id", status: "eq.approved", is_market_item: "is.false", end_date: `gt.${now.toISOString()}`, order: "id", limit: String(PAGE), offset: String(offset) });
     const res = await get(`${url}/rest/v1/campaigns?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
     if (!res.ok) throw new Error(`deal facts: HTTP ${res.status}`);
     return res.json();
