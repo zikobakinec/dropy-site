@@ -4,7 +4,7 @@
 // Accounts, saved deals, filters and the other languages stay in /app/.
 import {
   APP_STORE_URL, EVENTS, JURNAL_HUB, PLAY_URL, SITE, azDay, badge, campaignPath, catalogPeriod, esc, eventInSeason, eventYear, inEvent,
-  isHttpUrl, jsonLd, jurnalPath, percentOf, periodText, pricePair, sharperLogo, thumb, urlSlug, OG_IMAGE,
+  isHttpUrl, jsonLd, jurnalPath, manat, percentOf, periodText, pricesOf, sharperLogo, thumb, urlSlug, OG_IMAGE,
 } from "./generate.mjs";
 
 const DAY = 24 * 3600_000;
@@ -47,36 +47,7 @@ export function appStylesheet(appHtml) {
 /** Typeface files with the Azerbaijani letters, from that stylesheet: asked for early so the text does not jump. */
 export const appFonts = (css) => [...new Set(css.match(/\/app\/assets\/(?:fraunces|manrope)-latin(?:-ext)?-wght-normal-[\w-]+\.woff2/g))];
 
-/**
- * Ids of the live deals their store's last check did not find: every store is
- * read once a day, so not seen for 26 hours = gone (or never checked). When
- * most deals look unseen the check itself did not run: one more day is allowed.
- * null = no database address (a local run).
- */
-export async function fetchUnseen({ live, now = new Date(), env = process.env, get = fetch, hours = 26 }) {
-  const { SUPABASE_URL: url, SUPABASE_ANON_KEY: key } = env;
-  if (!url || !key) return null;
-  const since = new Date(now.getTime() - hours * 3600_000).toISOString();
-  const ids = new Set();
-  for (let offset = 0; ; offset += 1000) {
-    const query = new URLSearchParams({ select: "id", status: "eq.approved", end_date: `gt.${now.toISOString()}`, or: `(last_verified_at.lt.${since},last_verified_at.is.null)`, order: "id", limit: "1000", offset: String(offset) });
-    const res = await get(`${url}/rest/v1/campaigns?${query}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } });
-    if (!res.ok) throw new Error(`deals not seen at the last check: HTTP ${res.status}`);
-    const page = await res.json();
-    page.forEach((r) => ids.add(r.id));
-    if (page.length < 1000) break;
-  }
-  return ids.size > live / 2 && hours < 50 ? fetchUnseen({ live, now, env, get, hours: 50 }) : ids;
-}
-
-/** "49 ₼", "19,99 ₼", "2 300 ₼". */
-export function priceText(v) {
-  const [whole, cents] = Number(v).toFixed(2).split(".");
-  return `${whole.replace(/\B(?=(\d{3})+$)/g, " ")}${cents === "00" ? "" : `,${cents}`} ₼`;
-}
-
 const count = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
-const pricesOf = (c) => pricePair(c.discount_label) ?? pricePair(c.description);
 
 /** Up to `n` deals, one per store in turn, in the given order. */
 function takeTurns(deals, n) {
@@ -93,23 +64,23 @@ function takeTurns(deals, n) {
 
 /**
  * Today's biggest discounts that can be trusted: with both prices, still in the
- * store at its last check (`unseen` = ids it did not find) and at least two days old.
+ * store at its last check and at least two days old.
  */
-export function topDeals(deals, { unseen, now }, n = TOP) {
+export function topDeals(deals, now, n = TOP) {
   const good = deals.filter(
-    (c) => isHttpUrl(c.image_url) && pricesOf(c) && percentOf(c) > 0 && !unseen.has(c.id) && Date.parse(c.end_date) > now.getTime() && Date.parse(c.created_at) <= now.getTime() - 2 * DAY,
+    (c) => isHttpUrl(c.image_url) && pricesOf(c) && percentOf(c) > 0 && !c.unseen && Date.parse(c.end_date) > now.getTime() && Date.parse(c.created_at) <= now.getTime() - 2 * DAY,
   );
   return takeTurns(good.sort((a, b) => percentOf(b) - percentOf(a)), n);
 }
 
-function endingDeals(deals, { unseen, now }) {
+function endingDeals(deals, now) {
   const left = (c) => Date.parse(c.end_date) - now.getTime();
-  const soon = deals.filter((c) => !c.end_date_estimated && left(c) > 0 && left(c) < 7 * DAY && isHttpUrl(c.image_url) && pricesOf(c) && !unseen.has(c.id));
+  const soon = deals.filter((c) => !c.end_date_estimated && left(c) > 0 && left(c) < 7 * DAY && isHttpUrl(c.image_url) && pricesOf(c) && !c.unseen);
   return takeTurns(soon.sort((a, b) => left(a) - left(b) || percentOf(b) - percentOf(a)), ROW);
 }
 
-function newDeals(deals, { unseen, now }) {
-  const fresh = deals.filter((c) => isHttpUrl(c.image_url) && pricesOf(c) && !unseen.has(c.id) && Date.parse(c.end_date) > now.getTime());
+function newDeals(deals, now) {
+  const fresh = deals.filter((c) => isHttpUrl(c.image_url) && pricesOf(c) && !c.unseen && Date.parse(c.end_date) > now.getTime());
   return takeTurns(fresh.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)), ROW);
 }
 
@@ -128,7 +99,7 @@ function dealCard(c) {
 <div class="deal-media"><img src="${esc(thumb(c.image_url, 520))}" alt="${esc(c.title)}" width="520" height="520" loading="lazy" decoding="async" /><span class="${off.startsWith("-") ? "tag" : "tag text"}">${esc(off)}</span></div>
 <div class="deal-body"><div class="deal-store">${logo(c.stores, 20)}<span>${esc(c.stores.name)}</span></div>
 <h3 class="deal-title"><a href="${esc(campaignPath(c))}">${esc(c.title)}</a></h3>
-<div class="deal-price">${prices ? `<b class="num">${priceText(prices.newPrice)}</b><s class="num">${priceText(prices.oldPrice)}</s>` : ""}</div>
+<div class="deal-price">${prices ? `<b class="num">${manat(prices.newPrice)}</b><s class="num">${manat(prices.oldPrice)}</s>` : ""}</div>
 <div class="deal-meta">${end}</div></div></article></li>`;
 }
 
@@ -200,22 +171,20 @@ document.querySelectorAll("[data-end]").forEach(function(x){if(Date.parse(x.data
 
 /**
  * deals = the feed's live rows, categories/stores = buildSite()'s lists,
- * markets = the live catalogs, unseen = ids of deals the last check of their
- * store did not find.
+ * markets = the live catalogs.
  */
-export function homePage({ deals, categories, stores, markets, unseen = new Set(), stylesheet, fonts = [], now }) {
-  const check = { unseen, now };
-  const top = topDeals(deals, check);
+export function homePage({ deals, categories, stores, markets, stylesheet, fonts = [], now }) {
+  const top = topDeals(deals, now);
   const shown = new Set(top.map((c) => c.id));
   const rest = (list) => list.filter((c) => !shown.has(c.id));
-  const ending = endingDeals(rest(deals), check);
+  const ending = endingDeals(rest(deals), now);
   ending.forEach((c) => shown.add(c.id));
   const season = EVENTS.filter((ev) => eventInSeason(ev, now)).map((ev) => {
-    const items = topDeals(rest(deals).filter((c) => inEvent(ev, c)), check, ROW);
+    const items = topDeals(rest(deals).filter((c) => inEvent(ev, c)), now, ROW);
     items.forEach((c) => shown.add(c.id));
     return row({ id: `row-${ev.slug}`, title: `${ev.name} endirimləri ${eventYear(ev, now)}`, cards: items.map(dealCard), more: { href: `/endirimler/${ev.slug}/`, label: "Hamısına baxın" } });
   });
-  const fresh = newDeals(rest(deals), check);
+  const fresh = newDeals(rest(deals), now);
   const catalogTotal = markets.reduce((n, m) => n + m.total, 0);
   const total = deals.length + catalogTotal;
   const listed = [...top, ...ending];

@@ -92,7 +92,7 @@ test("a campaign page carries Product data with the real sale price", () => {
   const html = pages[campaignPath(c)];
   assert.match(html, /"@type":"Product"/);
   assert.match(html, /"price":"750.00","priceCurrency":"AZN"/);
-  assert.match(html, /<s>1000 ₼<\/s> <b>750 ₼<\/b>/);
+  assert.match(html, /<s>1 000 ₼<\/s> <b>750 ₼<\/b>/);
 });
 
 test("an ended campaign page is noindex and points to live alternatives", () => {
@@ -488,14 +488,15 @@ test("SEO audit 2026-11-29: descriptions are cut on a whole word at 160 chars", 
   assert.ok(long.startsWith(out.slice(0, -1)));
 });
 
-test("SEO audit 2026-11-29: jurnal ItemList lists only priced products, as Product offers", () => {
+test("SEO audit 2026-11-29: jurnal ItemList lists only priced products", () => {
   const ld = jurnalItemListLd("Araz endirim jurnalı", [
     { title: "Süd", price: 1.2, image_url: "https://x.test/s.jpg" },
     { title: "Qiymətsiz", price: null },
   ], "/endirim-jurnali/araz-market/");
   const data = JSON.parse(ld.replace(/^<script[^>]*>|<\/script>$/g, ""));
   assert.equal(data.numberOfItems, 1);
-  assert.deepEqual(data.itemListElement[0].item.offers, { "@type": "Offer", price: "1.20", priceCurrency: "AZN" });
+  // Google gives product results only to a page about one product (audit 2026-12-23, 4.7).
+  assert.deepEqual(data.itemListElement[0], { "@type": "ListItem", position: 1, name: "Süd — 1,20 ₼" });
 });
 
 test("store logos: Google favicons are requested at 256 px, other URLs untouched (redesign 2026-11-29)", () => {
@@ -557,7 +558,7 @@ test("every live deal gets its own page, list pages stay capped (2026-12-06)", (
 test("deal page opens with a one-sentence answer AI search can quote (2026-12-06)", () => {
   const c = { ...row(1, "era", 20), title: "Tefal çaydan", discount_label: "50 ₼ → 40 ₼", end_date: "2026-12-20T00:00:00Z", end_date_estimated: false };
   const line = answerLine(c, pricePair(c.discount_label), badge(c), true);
-  assert.match(line, /Tefal çaydan hazırda .+ mağazasında 50 ₼ əvəzinə <b>40 ₼<\/b>-a satılır/);
+  assert.match(line, /Tefal çaydan hazırda .+ mağazasında 50 ₼ əvəzinə <b>40 ₼<\/b> qiymətə satılır/);
   assert.match(line, /20 dekabr 2026 tarixinədək/);
 });
 
