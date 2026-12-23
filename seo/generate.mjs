@@ -90,6 +90,8 @@ export const EVENTS = [
     slug: "yeni-il",
     name: "Yeni il",
     yearOffset: 1,
+    // Nobody asks when New Year is, so the title says what the page has instead of "tarix".
+    knownDate: true,
     day: (y) => new Date(Date.UTC(y, 11, 31)),
     from: 30,
     to: 2,
@@ -494,7 +496,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
     ...(jurnalStores.size ? [{ path: JURNAL_HUB, name: "Market kataloqları və endirim jurnalları" }] : []),
     // Every page links each market's jurnal (2026-12-05): they rank 6–9 and a
     // site-wide internal link is the strongest on-site push we can give them.
-    ...[...jurnalStores.keys()].filter((slug) => jurnalNames.has(slug)).map((slug) => ({ path: jurnalPath(slug), name: `${jurnalNames.get(slug)} endirim jurnalı` })),
+    ...[...jurnalNames].map(([slug, name]) => ({ path: jurnalPath(slug), name: `${name} endirim jurnalı` })),
     ...[...stores].sort((a, b) => b.items.length - a.items.length).slice(0, 8).map((s) => ({ path: `/magaza/${urlSlug(s.slug)}/`, name: `${s.name} endirimləri` })),
     ...categories.slice(0, 5).map((c) => ({ path: `/endirimler/${c.slug}/`, name: `${c.name} endirimləri` })),
   ];
@@ -585,6 +587,8 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
       storeIntro(st.name) +
       (jurnalStores.has(st.slug)
         ? `      <p class="lead"><a href="${jurnalPath(st.slug)}">${esc(st.name)} endirim jurnalı — ${jurnalStores.get(st.slug)} məhsul →</a></p>\n`
+        : jurnalNames.has(st.slug)
+        ? `      <p class="lead"><a href="${jurnalPath(st.slug)}">${esc(st.name)} endirim jurnalı →</a></p>\n`
         : "") +
       chips(cats.map((c) => {
         const own = items.filter((o) => o.categories.slug === c.slug).length;
@@ -723,7 +727,7 @@ export function eventPage(ev, all, fallback, updated, now = new Date()) {
   const listed = [...items, ...extra];
   return (
     head({
-      title: `${ev.name} ${year} — endirimlər və tarix | Dropy.az`,
+      title: ev.knownDate && all.length ? `${ev.name} endirimləri ${year} — ${eventStores.length} mağaza, ${all.length} təklif | Dropy.az` : `${ev.name} ${year} — endirimlər və tarix | Dropy.az`,
       description: all.length
         ? `${ev.name}${alt} ${year} — ${dayText}. ${eventStores.length} mağazanın ${all.length} endirimi bir yerdə: ${eventStores.slice(0, 5).map((s) => s.name).join(", ")}${eventStores.length > 5 ? " və digərləri" : ""}. Hər gün yenilənir.`
         : `${ev.name}${alt} ${year} — ${dayText}. Endirimlər, kampaniyalar və aksiyalar bir yerdə: mağazalar elan etdikcə bu səhifəyə əlavə olunur, hər gün yenilənir.`,
@@ -1247,6 +1251,61 @@ export function azDay(iso) {
   return `${d.getUTCDate()} ${AZ_MONTHS[d.getUTCMonth()]}`;
 }
 
+const bakuDate = (iso) => new Date(Date.parse(iso) + 4 * 3600_000);
+
+/** "dekabrda", "apreldə": the month a catalog ended in. */
+function azInMonth(iso) {
+  const day = azDay(iso);
+  return `${day}${day.endsWith("aprel") ? "də" : "da"}`;
+}
+
+/** The first day in a leaflet's own title: "17-31 Dekabr", "19 Noyabr - 2 Dekabr"; null unless its last day is `end`. */
+function startFromTitle(title, end) {
+  const m = String(title ?? "").match(/(\d{1,2})\s*(\p{L}+)?\s*[-–—]\s*(\d{1,2})\s*(\p{L}+)/u);
+  if (!m) return null;
+  const month = (word) => AZ_MONTHS.indexOf(String(word).toLocaleLowerCase("az"));
+  const last = bakuDate(end);
+  const [endMonth, startMonth] = [month(m[4]), month(m[2] ?? m[4])];
+  if (startMonth < 0 || endMonth !== last.getUTCMonth() || Number(m[3]) !== last.getUTCDate()) return null;
+  const year = last.getUTCFullYear() - (startMonth > endMonth ? 1 : 0);
+  return new Date(Date.UTC(year, startMonth, Number(m[1])) - 4 * 3600_000).toISOString();
+}
+
+/**
+ * The days printed on the market's biggest leaflet, as { start, end } (ISO or
+ * null). `start` only when the market says it: in the leaflet's title, or as a
+ * start_date at 00:00 Baku. Any other start_date is the hour we first read the
+ * leaflet (Araz prints 17 December, we read it on the 16th).
+ */
+export function catalogPeriod(m) {
+  const count = new Map();
+  for (const it of m.items) count.set(it.catalog_campaign_id, (count.get(it.catalog_campaign_id) ?? 0) + 1);
+  const [main] = [...count].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const leaflet = main && (m.catalogs ?? []).find((c) => c.id === main);
+  if (!leaflet?.end_date || leaflet.estimated) return { start: null, end: null };
+  const printed = leaflet.start_date && bakuDate(leaflet.start_date).getTime() % (24 * 3600_000) === 0;
+  return { start: startFromTitle(leaflet.title, leaflet.end_date) ?? (printed ? leaflet.start_date : null), end: leaflet.end_date };
+}
+
+/** "10–23 dekabr 2026", "17 dekabr 2026 – 2 yanvar 2027", "2 yanvar 2027-dək"; without the year when `year` is false. */
+export function periodText({ start, end }, year = true) {
+  if (!end) return "";
+  const y = (iso) => (year ? ` ${bakuDate(iso).getUTCFullYear()}` : "");
+  if (!start) return year ? `${azDay(end)}${y(end)}-dək` : `${azDay(end)}${azDay(end).endsWith("aprel") ? "ədək" : "adək"}`;
+  const [a, b] = [bakuDate(start), bakuDate(end)];
+  if (a.getUTCFullYear() !== b.getUTCFullYear()) return `${azDay(start)}${y(start)} – ${azDay(end)}${y(end)}`;
+  if (a.getUTCMonth() !== b.getUTCMonth()) return `${azDay(start)} – ${azDay(end)}${y(end)}`;
+  return `${a.getUTCDate() === b.getUTCDate() ? "" : `${a.getUTCDate()}–`}${azDay(end)}${y(end)}`;
+}
+
+/** The dates matter more in a search result than "| Dropy.az", the site name Google shows anyway. */
+export function jurnalTitle(name, period, year) {
+  const base = `${name} endirim jurnalı (kataloq)`;
+  const long = `${base} ${periodText(period) || year}`;
+  const short = `${base} ${periodText(period, false) || year}`;
+  return [`${long} | Dropy.az`, long, `${short} | Dropy.az`, short].find((t) => t.length <= 60) ?? short;
+}
+
 /** "12,99 ₼" — the catalogs' own comma format. */
 export function manat(v) {
   const n = Number(v);
@@ -1320,43 +1379,67 @@ export function catalogLinks(catalogs, name) {
 `;
 }
 
+// A new catalog comes 15–32 hours after the old one ends (December 2026). In
+// between the page keeps the last one, marked as ended, instead of turning
+// empty and noindex. After this many days without a catalog the market is let go.
+const LAST_KEEP_DAYS = 60;
+const LAST_ITEM_KEYS = ["title", "price", "old_price", "discount_type", "discount_value", "discount_label", "image_url"];
+
+/** What seo/jurnal-last.json remembers of a live market until its next catalog. */
+export function lastCatalog(m, now = new Date()) {
+  return {
+    seen: now.toISOString(),
+    store: m.store,
+    total: m.total,
+    period: catalogPeriod(m),
+    subcats: m.subcats,
+    items: m.items.slice(0, JURNAL_TOP).map((it) => Object.fromEntries(LAST_ITEM_KEYS.filter((k) => it[k] != null).map((k) => [k, it[k]]))),
+  };
+}
+
+/** "Bu jurnal 23 dekabrda bitib, yenisi gözlənilir." — the day only if it has really passed. */
+function endedText(m, now) {
+  return m.period.end && Date.parse(m.period.end) < now.getTime() ? `Bu jurnal ${azInMonth(m.period.end)} bitib, yenisi gözlənilir.` : "Bu jurnal artıq yenilənmir, yenisi gözlənilir.";
+}
+
 /**
  * Market pages from the RPC data: markets = [{ store: {slug, name, logo_url},
- * total, endsAt, subcats: [{name, count}], items: [market_browse rows],
- * catalogs: [{title, source_url, end_date}] }].
+ * total, subcats: [{name, count}], items: [market_browse rows],
+ * catalogs: [{id, title, source_url, start_date, end_date, estimated}] }].
+ * last = seo/jurnal-last.json, for the markets that have no live catalog now.
  */
-export function buildJurnal(markets, now = new Date()) {
+export function buildJurnal(markets, now = new Date(), last = {}) {
   const updated = now.toISOString();
   const month = monthYear(now);
   const year = new Date(now.getTime() + 4 * 3600_000).getUTCFullYear();
   const live = markets.filter((m) => m.total > 0).sort((a, b) => b.total - a.total);
+  const isLive = new Set(live.map((m) => m.store.slug));
+  const ended = Object.entries(last)
+    .filter(([slug, m]) => !isLive.has(slug) && now.getTime() - Date.parse(m.seen) < LAST_KEEP_DAYS * 24 * 3600_000)
+    .map(([, m]) => ({ ...m, ended: true }));
   const pages = {};
   const hubCrumb = { name: "Endirim jurnalları", path: JURNAL_HUB };
 
-  for (const m of live) {
+  for (const m of [...live, ...ended]) {
     const path = jurnalPath(m.store.slug);
     const name = m.store.name;
     const shown = m.items.slice(0, JURNAL_TOP);
     const best = m.items.reduce((x, it) => Math.max(x, percentOf(it)), 0);
-    const ends = m.endsAt ? azDay(m.endsAt) : "";
+    const period = m.period ?? catalogPeriod(m);
+    const dates = periodText(period);
     const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, hubCrumb, { name, path }]);
     const examples = m.items
       .filter((it) => manat(it.price))
       .slice(0, 2)
       .map((it) => `${it.title.length > 38 ? `${it.title.slice(0, 38).replace(/\s+\S*$/, "")}…` : it.title} ${manat(it.price)}`);
     const others = live.filter((o) => o !== m);
-    pages[path] =
-      head({
-        // Searches carry the year ("araz market endirim jurnali 2026", Search Console 2026-12-05).
-        title: `${name} kataloqu və endirim jurnalı ${year} — ${m.total} məhsul${ends ? `, ${ends}dək` : ` (${month})`} | Dropy.az`,
-        description: `${name} endirim jurnalı və kataloqu: ${m.total} endirimli məhsul${best ? `, ${best}%-dək` : ""}. ${examples.join(", ")}${examples.length ? " və digərləri. " : ""}Hər gün yenilənir.`,
-        path,
-        extra: `    ${crumbs.ld}\n    ${jsonLd({ "@context": "https://schema.org", "@type": "WebPage", name: `${name} endirim jurnalı ${year}`, url: `${SITE}${path}`, dateModified: updated, inLanguage: "az" })}\n    ${jurnalItemListLd(`${name} endirim jurnalı`, shown, path)}\n`,
-      }) +
-      crumbs.html +
-      `      <h1>${esc(name)} kataloqu və endirim jurnalı ${year}</h1>
-      <p class="lead"><b>${m.total}</b> endirimli məhsul${best ? `, ${best}%-dək` : ""}${ends ? ` · ${esc(ends)} tarixinədək` : ""}.</p>
-      <p class="intro">${esc(name)}-in bu həftəki endirim jurnalındakı (kataloqundakı) məhsullar burada siyahı şəklində: jurnalı vərəqləmədən məhsulun köhnə və yeni qiymətinə baxın. Məhsullar və qiymətlər Dropy.az tətbiqindəki ilə eynidir və gün ərzində bir neçə dəfə yenilənir; jurnal bitəndə yenisi əlavə olunur. Bütün ${m.total} məhsulu, axtarışı və alış-veriş siyahısını Dropy.az tətbiqinin Market bölməsində tapa bilərsən.</p>
+    const otherChips = others.length
+      ? `      <h2>Digər marketlərin endirim jurnalları</h2>\n      <div class="chips">${others.map((o) => `<a href="${jurnalPath(o.store.slug)}">${esc(o.store.name)} <b>${o.total}</b></a>`).join("")}</div>\n`
+      : "";
+    const top = m.ended
+      ? endedIntro(m, now) + otherChips + appBanner() + `      <h2>Son jurnalın məhsulları</h2>\n`
+      : `      <p class="lead"><b>${m.total}</b> endirimli məhsul${best ? `, ${best}%-dək` : ""}${period.end ? ` · ${azDay(period.end)} tarixinədək` : ""}.</p>
+      <p class="intro">${esc(name)}-in bu həftəki endirim jurnalındakı (kataloqundakı) məhsullar burada siyahı şəklində: jurnalı vərəqləmədən məhsulun köhnə və yeni qiymətinə baxın. Məhsullar və qiymətlər Dropy.az tətbiqindəki ilə eynidir və gün ərzində bir neçə dəfə yenilənir; jurnal bitəndə yenisi əlavə olunur. Bütün ${m.total} məhsulu, axtarışı və alış-veriş siyahısını Dropy.az tətbiqinin Market bölməsində tapa bilərsiniz.</p>
 ` +
       `      <p><a class="btn" href="${appStoreLink(m.store.slug)}" rel="nofollow">Bütün ${m.total} məhsulu tətbiqdə aç</a></p>\n` +
       catalogLinks(m.catalogs, name) +
@@ -1364,15 +1447,24 @@ export function buildJurnal(markets, now = new Date()) {
         ? `      <div class="chips">${m.subcats.map((c) => `<span>${esc(c.name)} <b>${c.count}</b></span>`).join("")}</div>\n`
         : "") +
       appBanner() +
-      `      <h2>Ən böyük endirimlər</h2>\n` +
+      `      <h2>Ən böyük endirimlər</h2>\n`;
+    pages[path] =
+      head({
+        // Searches carry the year ("araz market endirim jurnali 2026", Search Console 2026-12-05).
+        title: jurnalTitle(name, period, year),
+        description: `${name} endirim jurnalı və kataloqu${dates ? `, ${dates}` : ""}: ${m.total} endirimli məhsul${best ? `, ${best}%-dək` : ""}. ${examples.join(", ")}${examples.length ? " və digərləri. " : ""}Hər gün yenilənir.`,
+        path,
+        extra: `    ${crumbs.ld}\n    ${jsonLd({ "@context": "https://schema.org", "@type": "WebPage", name: `${name} endirim jurnalı ${year}`, url: `${SITE}${path}`, dateModified: updated, inLanguage: "az" })}\n${m.ended ? "" : `    ${jurnalItemListLd(`${name} endirim jurnalı`, shown, path)}\n`}`,
+      }) +
+      crumbs.html +
+      `      <h1>${esc(name)} endirim jurnalı və kataloqu${dates ? `: ${dates}` : ` ${year}`}</h1>
+` +
+      top +
       `      <div class="grid">\n${shown.map((it) => itemCard(it, m.store.logo_url)).join("")}      </div>\n` +
-      (m.total > shown.length
+      (m.total > shown.length && !m.ended
         ? `      <p class="lead"><a href="${appStoreLink(m.store.slug)}" rel="nofollow"><b>Qalan ${m.total - shown.length} məhsul Dropy.az tətbiqində →</b></a> Yeni jurnal çıxanda tətbiq bildiriş göndərir.</p>\n`
         : "") +
-      jurnalFaq(m, ends, updated) +
-      (others.length
-        ? `      <h2>Digər marketlərin endirim jurnalları</h2>\n      <div class="chips">${others.map((o) => `<a href="${jurnalPath(o.store.slug)}">${esc(o.store.name)} <b>${o.total}</b></a>`).join("")}</div>\n`
-        : "") +
+      (m.ended ? "" : jurnalFaq(m, period.end ? azDay(period.end) : "", updated) + otherChips) +
       `      <p><a href="/magaza/${esc(urlSlug(m.store.slug))}/">${esc(name)}-in digər endirimləri →</a></p>\n` +
       foot(updated);
   }
@@ -1397,20 +1489,31 @@ export function buildJurnal(markets, now = new Date()) {
       `      <div class="grid">\n${live
         .map((m) => {
           const cover = m.items.find((it) => isHttpUrl(it.image_url))?.image_url ?? m.store.logo_url ?? "/assets/icon.png";
+          const dates = periodText(catalogPeriod(m));
           return `        <article class="card">
           <a class="card-img" href="${jurnalPath(m.store.slug)}"><img src="${esc(thumb(cover))}" alt="${esc(m.store.name)} endirim jurnalı" loading="lazy" referrerpolicy="no-referrer" /><span class="badge">${m.total} məhsul</span></a>
           <div class="card-body">
             <h3><a href="${jurnalPath(m.store.slug)}">${esc(m.store.name)} endirim jurnalı</a></h3>
-            ${m.endsAt ? `<span class="ends">${esc(azDay(m.endsAt))} tarixinədək</span>` : ""}
+            ${dates ? `<span class="ends">${dates}</span>` : ""}
           </div>
         </article>
 `;
         })
         .join("")}      </div>\n` +
+      (ended.length
+        ? `      <h2>Yeni jurnalı gözlənilən marketlər</h2>\n${ended.map((m) => `      <p><a href="${jurnalPath(m.store.slug)}">${esc(m.store.name)} endirim jurnalı</a> — ${endedText(m, now).replace("Bu jurnal", "son jurnal")}</p>\n`).join("")}`
+        : "") +
       appBanner() +
       foot(updated);
   }
-  return { pages, live };
+  return { pages, live, ended };
+}
+
+/** Top of a market page between two catalogs. */
+function endedIntro(m, now) {
+  return `      <p class="lead"><b>${endedText(m, now)}</b></p>
+      <p class="intro">Yeni jurnal çıxan kimi bu səhifədə görünəcək, səhifə gün ərzində bir neçə dəfə yoxlanılır. Aşağıda son jurnalın ${m.total} məhsulu və həmin günlərin qiymətləri var.</p>
+`;
 }
 
 /**
@@ -1428,7 +1531,7 @@ export function jurnalFaq(m, ends, updatedIso) {
   return `      <section class="faq">\n        <h2>${n} endirim jurnalı haqqında</h2>\n${qa.map(([q, a]) => `        <h3>${q}</h3>\n        <p class="intro">${a}</p>\n`).join("")}      </section>\n`;
 }
 
-/** A market with no live catalog right now keeps its URL (noindex) instead of a 404. */
+/** A market with no live catalog and none to remember keeps its URL (noindex) instead of a 404. */
 export function emptyJurnalPage(slug, name, now = new Date()) {
   const path = jurnalPath(slug);
   const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirim jurnalları", path: JURNAL_HUB }, { name, path }]);
@@ -1466,8 +1569,13 @@ export async function fetchMarkets(env = process.env) {
   const subs = await call("subcategories?select=slug,name_az");
   const subName = new Map(subs.map((s) => [s.slug, s.name_az]));
   let catalogs = [];
+  let leaflets = new Map();
   try {
     catalogs = await call("rpc/market_catalogs", { method: "POST", body: "{}" });
+    if (catalogs.length) {
+      const facts = await call(`campaigns?select=id,start_date,end_date_estimated&id=in.(${catalogs.map((c) => c.campaign_id).join(",")})`);
+      leaflets = new Map(facts.map((f) => [f.id, f]));
+    }
   } catch (e) {
     console.error(`market catalog files skipped: ${e.message}`);
   }
@@ -1483,13 +1591,16 @@ export async function fetchMarkets(env = process.env) {
     out.push({
       store: { slug: st.slug, name: st.name, logo_url: st.logo_url },
       total: rows.reduce((n, r) => n + Number(r.items), 0),
-      endsAt: rows.map((r) => r.ends_at).filter(Boolean).sort().at(-1) ?? null,
       subcats: rows
         .filter((r) => r.subcategory_slug && r.subcategory_slug !== "market-diger")
         .map((r) => ({ name: subName.get(r.subcategory_slug) ?? r.subcategory_slug, count: Number(r.items) }))
         .sort((a, b) => b.count - a.count),
       items,
-      catalogs: catalogs.filter((c) => c.store_id === st.id).map((c) => ({ title: c.title, source_url: c.source_url, end_date: c.end_date })),
+      catalogs: catalogs.filter((c) => c.store_id === st.id).map((c) => {
+        const fact = leaflets.get(c.campaign_id);
+        // Dates we could not check are treated as a guess, so they are not printed.
+        return { id: c.campaign_id, title: c.title, source_url: c.source_url, start_date: fact?.start_date ?? null, end_date: c.end_date, estimated: fact?.end_date_estimated ?? true };
+      }),
     });
   }
   return out;
@@ -1572,14 +1683,17 @@ async function main() {
 
   // Built once for the list of live markets, and again after buildSite() so the
   // jurnal pages' footers carry the site-wide popular links too.
-  let jurnal = markets ? buildJurnal(markets) : null;
+  const lastFile = join(ROOT, "seo", "jurnal-last.json");
+  const lastCatalogs = existsSync(lastFile) ? JSON.parse(readFileSync(lastFile, "utf8")) : {};
+  const startedAt = new Date();
+  let jurnal = markets ? buildJurnal(markets, startedAt, lastCatalogs) : null;
   const jurnalStores = new Map((jurnal?.live ?? []).map((m) => [m.store.slug, m.total]));
 
-  const jurnalNames = new Map((jurnal?.live ?? []).map((m) => [m.store.slug, m.store.name]));
+  const jurnalNames = new Map([...(jurnal?.live ?? []), ...(jurnal?.ended ?? [])].map((m) => [m.store.slug, m.store.name]));
   const jurnalTop = topCatalogItems(jurnal?.live ?? []);
   const { pages, categories, stores, storeCats, campaigns, updated } = buildSite(rows, new Date(), { jurnalStores, jurnalNames, jurnalTop });
 
-  if (markets) jurnal = buildJurnal(markets);
+  if (markets) jurnal = buildJurnal(markets, startedAt, lastCatalogs);
 
   // Regenerated wholesale, so a category that disappears doesn't linger.
   rmSync(join(ROOT, "endirimler"), { recursive: true, force: true });
@@ -1595,14 +1709,18 @@ async function main() {
   if (jurnal) {
     rmSync(join(ROOT, JURNAL_HUB), { recursive: true, force: true });
     for (const [path, html] of Object.entries(jurnal.pages)) write(path, html);
-    for (const m of jurnal.live) jurnalRegistry[m.store.slug] = m.store.name;
+    for (const m of jurnal.live) {
+      jurnalRegistry[m.store.slug] = m.store.name;
+      lastCatalogs[m.store.slug] = lastCatalog(m, startedAt);
+    }
+    writeFileSync(lastFile, JSON.stringify(lastCatalogs) + "\n");
     for (const [slug, name] of Object.entries(jurnalRegistry)) {
-      if (!jurnalStores.has(slug)) write(jurnalPath(slug), emptyJurnalPage(slug, name));
+      if (!jurnalNames.has(slug)) write(jurnalPath(slug), emptyJurnalPage(slug, name));
     }
     writeFileSync(jurnalFile, JSON.stringify(Object.fromEntries(Object.entries(jurnalRegistry).sort()), null, 2) + "\n");
   }
   const jurnalUrls = existsSync(join(ROOT, JURNAL_HUB, "index.html"))
-    ? [JURNAL_HUB, ...Object.keys(jurnalRegistry).filter((s) => !jurnal || jurnalStores.has(s)).map((s) => jurnalPath(s))]
+    ? [JURNAL_HUB, ...Object.keys(jurnalRegistry).filter((s) => !jurnal || jurnalNames.has(s)).map((s) => jurnalPath(s))]
     : [];
 
   // Stores keep their URL forever (see header comment).
