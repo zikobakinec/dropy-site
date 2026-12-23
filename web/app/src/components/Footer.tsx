@@ -35,7 +35,7 @@ export function Footer() {
           <nav aria-labelledby="f-site">
             <h3 id="f-site">Dropy.az</h3>
             <ul>
-              <li><a href="/?haqqimizda">{t("footer.aboutUs")}</a></li>
+              <li><a href="/haqqimizda/">{t("footer.aboutUs")}</a></li>
               <li><Link to={paths.stores}>{t("nav.stores")}</Link></li>
               <li><a href="/endirimler/">{t("footer.allList")}</a></li>
               <li><a href="/yukle/">{t("app.download")}</a></li>

@@ -108,3 +108,23 @@ test("the invite card stops promising the gift after the last draw", async () =>
   assert.match(after, /<meta property="og:description" content="Mağazaların bütün endirimləri bir tətbiqdə\." \/>/);
   assert.match(after, /content="https:\/\/dropy\.az\/assets\/og-image\.png"/);
 });
+
+// SEO audit 2026-12-23, issue 1: the 3D page about the app has its own address,
+// "/" is written by the generator on every run.
+test("the about page lives at /haqqimizda/ and sends nobody away", () => {
+  for (const f of ["../haqqimizda/index.html", "../web/haqqimizda/index.html"]) {
+    const html = readFileSync(new URL(f, import.meta.url), "utf8");
+    assert.match(html, /<link rel="canonical" href="https:\/\/dropy\.az\/haqqimizda\/" \/>/, f);
+    assert.match(html, /property="og:url" content="https:\/\/dropy\.az\/haqqimizda\/"/, f);
+    assert.doesNotMatch(html, /location\.replace/, f);
+    for (const mark of ["seo", "deals", "stores"]) if (mark !== "seo") assert.ok(html.includes(`<!-- ${mark}:start -->`), `${f}: ${mark}`);
+  }
+});
+
+test("the site is not published without its home page, and the weekly copy does not ask git for it", () => {
+  const yml = readFileSync(new URL("../.github/workflows/seo.yml", import.meta.url), "utf8");
+  assert.match(yml, /for f in index\.html haqqimizda\/index\.html app\/index\.html/);
+  assert.match(yml, /git add seo\/\*\.json seo\/saved-on\.txt haqqimizda\/index\.html\n/);
+  assert.match(yml, /node --test .*seo\/home\.test\.mjs/);
+  assert.match(readFileSync(new URL("../.gitignore", import.meta.url), "utf8"), /^\/index\.html$/m);
+});

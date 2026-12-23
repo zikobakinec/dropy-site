@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs
+      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs
       - run: node seo/state.mjs
       - run: node seo/generate.mjs
         env:
@@ -49,7 +49,7 @@ jobs:
           mkdir _site
           tar -c --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./web --exclude=./docs --exclude=./README.md --exclude='./seo/*.mjs' . | tar -x -C _site
           test "$(find _site/kampaniya -name index.html | wc -l)" -gt 1000
-          for f in app/index.html CNAME .nojekyll .well-known/assetlinks.json .well-known/apple-app-site-association endirim-jurnali/index.html sitemap.xml; do
+          for f in index.html haqqimizda/index.html app/index.html CNAME .nojekyll .well-known/assetlinks.json .well-known/apple-app-site-association endirim-jurnali/index.html sitemap.xml; do
             test -f "_site/$f" || { echo "missing $f"; exit 1; }
           done
           du -sm _site
@@ -64,7 +64,7 @@ jobs:
           echo "$today" > seo/saved-on.txt
           git config user.name "dropy-bot"
           git config user.email "support@dropy.az"
-          git add seo/*.json seo/saved-on.txt index.html
+          git add seo/*.json seo/saved-on.txt haqqimizda/index.html
           git commit -m "Weekly copy of the page list ($today)"
           for i in 1 2 3; do
             git pull --rebase && git push && exit 0
