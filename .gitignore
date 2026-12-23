@@ -16,3 +16,12 @@ web/e2e/.results/
 /sitemap*.xml
 /robots.txt
 /llms.txt
+
+# What the generator remembers, unpacked. Never in git or on the site: both are
+# public. seo/state.bin is the locked copy (seo/state.mjs).
+/seo/campaigns.json
+/seo/stores.json
+/seo/store-cats.json
+/seo/jurnal.json
+/seo/jurnal-last.json
+/seo/last-run.json

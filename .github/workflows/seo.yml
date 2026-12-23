@@ -4,7 +4,8 @@ name: Refresh discount pages
 # sitemaps from the live feed (seo/generate.mjs) and publishes the whole site.
 # The generated pages are not kept in git (audit 2026-12-22, A6-06): they made
 # the repository grow by 6 MB a day. What the generator must remember is read
-# back from the live site (seo/state.mjs); git keeps a weekly copy.
+# back from the live site (seo/state.mjs), where it lies as one locked file; git
+# keeps a weekly copy of that.
 # Needs Settings → Pages → Source: GitHub Actions.
 on:
   push:
@@ -37,19 +38,26 @@ jobs:
         with:
           node-version: 22
       - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs seo/related.test.mjs
-      - run: node seo/state.mjs
+      - run: node seo/state.mjs load
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
       - run: node seo/generate.mjs
         env:
+          # Opens the full deal list at api.dropy.az.
+          FEED_KEY: ${{ secrets.FEED_KEY }}
           # Market catalog pages (/endirim-jurnali/) read the public anon RPCs;
           # without these two secrets the step still runs and skips them.
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - run: node seo/state.mjs save
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}
       - name: Collect the site
         run: |
           mkdir _site
-          tar -c --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./web --exclude=./docs --exclude=./README.md --exclude='./seo/*.mjs' . | tar -x -C _site
+          tar -c --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./web --exclude=./docs --exclude=./README.md --exclude='./seo/*.mjs' --exclude='./seo/*.json' . | tar -x -C _site
           test "$(find _site/kampaniya -name index.html | wc -l)" -gt 1000
-          for f in index.html haqqimizda/index.html app/index.html CNAME .nojekyll .well-known/assetlinks.json .well-known/apple-app-site-association endirim-jurnali/index.html sitemap.xml; do
+          for f in index.html haqqimizda/index.html app/index.html CNAME .nojekyll .well-known/assetlinks.json .well-known/apple-app-site-association endirim-jurnali/index.html sitemap.xml seo/state.bin; do
             test -f "_site/$f" || { echo "missing $f"; exit 1; }
           done
           du -sm _site
@@ -64,10 +72,11 @@ jobs:
           echo "$today" > seo/saved-on.txt
           git config user.name "dropy-bot"
           git config user.email "support@dropy.az"
-          git add seo/*.json seo/saved-on.txt haqqimizda/index.html
+          git add seo/state.bin seo/landing.json seo/saved-on.txt haqqimizda/index.html
           git commit -m "Weekly copy of the page list ($today)"
           for i in 1 2 3; do
-            git pull --rebase && git push && exit 0
+            # autostash: a run also writes a/index.html, which is not part of the copy.
+            git pull --rebase --autostash && git push && exit 0
             sleep $((i * 5))
           done
           exit 1
@@ -79,9 +88,19 @@ jobs:
     permissions:
       pages: write
       id-token: write
+      actions: write   # deletes the archive below
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+      # GitHub keeps what was published as an archive, and in a public repository
+      # any GitHub user can download it: the whole site in one file (2026-12-23).
+      - name: Delete the archive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq '.artifacts[] | select(.expired | not) | .id')
+          for id in $ids; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done

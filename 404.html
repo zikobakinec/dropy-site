@@ -29,7 +29,7 @@
       (function () {
         var m = location.pathname.match(/^\/kampaniya\/(?:.*-)?([0-9a-f]{8})\/?$/);
         if (!m) return;
-        fetch("/kampaniya/ids.json")
+        fetch("/kampaniya/ids/" + m[1].slice(0, 2) + ".json")
           .then(function (r) { return r.ok ? r.json() : {}; })
           .then(function (ids) { if (ids[m[1]] && ids[m[1]] !== location.pathname) location.replace(ids[m[1]]); })
           .catch(function () {});

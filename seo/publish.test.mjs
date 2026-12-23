@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { feedLooksCut } from "./generate.mjs";
-import { loadState, STATE_FILES } from "./state.mjs";
+import { loadState, saveState, seal, STATE_FILES, unseal } from "./state.mjs";
 
 const HOUR = 3600_000;
 const at = "2026-12-22T08:00:00.000Z";
@@ -22,23 +22,42 @@ test("a drop that stays for two days is real", () => {
 });
 
 // Audit A6-06: what the generator remembers is read from the site itself, so
-// it no longer has to be written into git eight times a day.
-const folder = () => {
-  const dir = mkdtempSync(join(tmpdir(), "seo-"));
-  for (const f of STATE_FILES) writeFileSync(join(dir, f), '{"from":"git"}');
-  return dir;
-};
+// it no longer has to be written into git eight times a day. Since 2026-12-23
+// it is one locked file: 19,689 deal titles and the markets' whole price lists
+// lay open at dropy.az/seo/ for anybody to take.
+const SECRET = "test-secret";
+const folder = () => mkdtempSync(join(tmpdir(), "seo-"));
+const memory = (from) => Object.fromEntries(STATE_FILES.map((f) => [f, JSON.stringify({ from })]));
 const read = (dir, f) => JSON.parse(readFileSync(join(dir, f), "utf8"));
+const answer = (body, status = 200) => async () => new Response(body, { status });
+const load = (dir, fetchImpl, secret = SECRET) => loadState(dir, { secret, fetchImpl, pauseMs: 0 });
+
+test("the memory is written as one file nobody can read without the key", async () => {
+  const dir = folder();
+  for (const [f, text] of Object.entries(memory("this run"))) writeFileSync(join(dir, f), text);
+  saveState(dir, SECRET);
+  const locked = readFileSync(join(dir, "state.bin"));
+  for (const word of ["this run", "campaigns.json", "from"]) assert.equal(locked.includes(word), false, word);
+  assert.throws(() => unseal(locked, "another key"));
+  assert.deepEqual(unseal(locked, SECRET), memory("this run"));
+  // The same memory never looks the same twice.
+  assert.equal(seal(memory("x"), SECRET).equals(seal(memory("x"), SECRET)), false);
+});
 
 test("the newest memory comes from the live site", async () => {
   const dir = folder();
-  await loadState(dir, async (url) => new Response(JSON.stringify({ from: url.split("/").at(-1).split("?")[0] })), 0);
-  for (const f of STATE_FILES) assert.equal(read(dir, f).from, f);
+  writeFileSync(join(dir, "state.bin"), seal(memory("git"), SECRET));
+  const asked = [];
+  await load(dir, async (url) => { asked.push(url.split("?")[0]); return new Response(seal(memory("live"), SECRET)); });
+  assert.deepEqual(asked, ["https://dropy.az/seo/state.bin"]);
+  for (const f of STATE_FILES) assert.equal(read(dir, f).from, "live");
 });
 
-test("a file the site does not have yet stays as in git", async () => {
+test("a site without the file gets the weekly copy in git, and without that nothing runs", async () => {
   const dir = folder();
-  await loadState(dir, async () => new Response("no", { status: 404 }), 0);
+  await assert.rejects(load(dir, answer("no", 404)), /state\.bin/);
+  writeFileSync(join(dir, "state.bin"), seal(memory("git"), SECRET));
+  await load(dir, answer("no", 404));
   assert.equal(read(dir, "campaigns.json").from, "git");
 });
 
@@ -46,12 +65,84 @@ test("the last catalogs are remembered between runs", () => {
   assert.ok(STATE_FILES.includes("jurnal-last.json"));
 });
 
-test("no answer or a broken file stops the run, nothing is half replaced", async () => {
-  for (const answer of [async () => { throw new Error("offline"); }, async () => new Response("", { status: 503 }), async (u) => new Response(u.includes("stores.json") ? '{"cut":' : '{"ok":1}')]) {
+test("no answer, a broken file, a wrong or missing key stops the run and touches nothing", async () => {
+  const good = seal(memory("live"), SECRET);
+  const cut = good.subarray(0, good.length - 5);
+  const cases = [
+    [async () => { throw new Error("offline"); }, SECRET],
+    [answer("", 503), SECRET],
+    [answer(cut), SECRET],
+    [answer("<html>"), SECRET],
+    [answer(good), "another key"],
+    [answer(good), ""],
+    [answer(good), undefined],
+  ];
+  for (const [fetchImpl, secret] of cases) {
     const dir = folder();
-    await assert.rejects(loadState(dir, answer, 0));
-    for (const f of STATE_FILES) assert.equal(read(dir, f).from, "git");
+    writeFileSync(join(dir, "state.bin"), seal(memory("git"), SECRET));
+    await assert.rejects(loadState(dir, { secret, fetchImpl, pauseMs: 0 }));
+    for (const f of STATE_FILES) assert.equal(existsSync(join(dir, f)), false);
   }
+});
+
+test("a run that lost a part of the memory does not save the rest over it", () => {
+  const dir = folder();
+  for (const [f, text] of Object.entries(memory("x")).slice(1)) writeFileSync(join(dir, f), text);
+  assert.throws(() => saveState(dir, SECRET), /campaigns\.json/);
+  assert.equal(existsSync(join(dir, "state.bin")), false);
+});
+
+// The whole site is one download for whoever finds a ready copy of it.
+test("no list of ours is published in a readable form, and no archive of the site stays behind", () => {
+  const yml = readFileSync(new URL("../.github/workflows/seo.yml", import.meta.url), "utf8");
+  assert.match(yml, /--exclude='\.\/seo\/\*\.json'/);
+  assert.match(yml, /node seo\/state\.mjs load[\s\S]*node seo\/generate\.mjs[\s\S]*node seo\/state\.mjs save[\s\S]*Collect the site/);
+  assert.match(yml, /deploy-pages@v4[\s\S]*artifacts\?name=github-pages[\s\S]*-X DELETE/);
+  const ignored = readFileSync(new URL("../.gitignore", import.meta.url), "utf8").split(/\r?\n/);
+  for (const f of STATE_FILES) assert.ok(ignored.includes(`/seo/${f}`), f);
+});
+
+test("the generator shows the feed our key; a refusal or a stump of a list stops it", async () => {
+  const { readFeed } = await import("./generate.mjs");
+  const before = process.env.FEED_KEY;
+  process.env.FEED_KEY = "our-key";
+  try {
+    const deals = Array.from({ length: 60 }, (_, i) => ({ id: String(i) }));
+    let sent;
+    assert.equal((await readFeed(async (url, init) => { sent = [url, new Headers(init.headers).get("x-dropy-key")]; return Response.json(deals); })).length, 60);
+    assert.match(sent[0], /^https:\/\/api\.dropy\.az\/feed\?select=/);
+    assert.equal(sent[1], "our-key");
+    await assert.rejects(readFeed(answer("no", 403)), /403/);
+    await assert.rejects(readFeed(answer("[]")), /refusing/);
+    await assert.rejects(readFeed(answer('{"ok":true}')), /refusing/);
+  } finally {
+    if (before === undefined) delete process.env.FEED_KEY; else process.env.FEED_KEY = before;
+  }
+});
+
+// /404.html sends an old address to the deal's page of today. It used to load
+// one file with all 19,000 addresses for that.
+test("the not-found page loads only the few addresses that begin like the one asked for", async () => {
+  const { idFiles } = await import("./generate.mjs");
+  const files = idFiles({ "3fa1b2c3": "/kampaniya/a-3fa1b2c3/", "3f000000": "/kampaniya/b-3f000000/", "00aa11bb": "/kampaniya/c-00aa11bb/" });
+  assert.deepEqual(files, {
+    "3f": { "3fa1b2c3": "/kampaniya/a-3fa1b2c3/", "3f000000": "/kampaniya/b-3f000000/" },
+    "00": { "00aa11bb": "/kampaniya/c-00aa11bb/" },
+  });
+  const html = readFileSync(new URL("../404.html", import.meta.url), "utf8");
+  const vm = await import("node:vm");
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((x) => x.includes("/kampaniya/ids"));
+  const went = [];
+  const asked = [];
+  const context = {
+    location: { pathname: "/kampaniya/kohne-ad-3fa1b2c3/", replace: (to) => went.push(to) },
+    dropyGo: () => {},
+    fetch: async (url) => { asked.push(url); return { ok: true, json: async () => files["3f"] }; },
+  };
+  vm.runInNewContext(script, context);
+  await new Promise((done) => setTimeout(done, 5));
+  assert.deepEqual(asked, ["/kampaniya/ids/3f.json"]);
+  assert.deepEqual(went, ["/kampaniya/a-3fa1b2c3/"]);
 });
 
 // Audit A6-08: the same anonymous counters as in the app, on the plain pages.
@@ -124,7 +215,7 @@ test("the about page lives at /haqqimizda/ and sends nobody away", () => {
 test("the site is not published without its home page, and the weekly copy does not ask git for it", () => {
   const yml = readFileSync(new URL("../.github/workflows/seo.yml", import.meta.url), "utf8");
   assert.match(yml, /for f in index\.html haqqimizda\/index\.html app\/index\.html/);
-  assert.match(yml, /git add seo\/\*\.json seo\/saved-on\.txt haqqimizda\/index\.html\n/);
+  assert.match(yml, /git add seo\/state\.bin seo\/landing\.json seo\/saved-on\.txt haqqimizda\/index\.html\n/);
   assert.match(yml, /node --test .*seo\/home\.test\.mjs/);
   assert.match(readFileSync(new URL("../.gitignore", import.meta.url), "utf8"), /^\/index\.html$/m);
 });

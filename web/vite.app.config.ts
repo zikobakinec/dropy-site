@@ -36,9 +36,8 @@ export default defineConfig(() => ({
   server: {
     port: 5174,
     fs: { allow: [import.meta.dirname] },
-    // Local only: api.dropy.az answers without CORS headers until the
-    // feed-cache CORS change (dropy-aqreqator PR #506) is deployed.
-    proxy: { "/__feed": { target: "https://api.dropy.az", changeOrigin: true, rewrite: (p) => p.replace(/^\/__feed/, "/feed") } },
+    // Local only: api.dropy.az answers a browser that comes from dropy.az.
+    proxy: { "/__feed": { target: "https://api.dropy.az", changeOrigin: true, headers: { origin: "https://dropy.az" }, rewrite: (p) => p.replace(/^\/__feed/, "/feed") } },
   },
   build: {
     outDir: resolve(import.meta.dirname, "../app"),
