@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appFonts, appStylesheet, fetchUnseen, homePage, priceText, topDeals } from "./home.mjs";
-import { buildSite } from "./generate.mjs";
+import { appFonts, appStylesheet, homePage, topDeals } from "./home.mjs";
+import { buildSite, manat } from "./generate.mjs";
 
 // SEO audit 2026-12-23, issue 1: "/" sent everyone, Google too, to the /app/
 // script page: 22 words, one link, no H1. It is a ready page now, drawn with
@@ -87,7 +87,7 @@ test("the store row shows each store's logo, or coloured initials", () => {
 // Issue 21: the first deal of the site was a cable the store no longer sells.
 test("a deal the store's last check did not find is never on top", () => {
   const gone = deal("ispace", 89);
-  const picked = topDeals([gone, deal("era", 40), deal("jysk", 30)], { unseen: new Set([gone.id]), now: NOW });
+  const picked = topDeals([{ ...gone, unseen: true }, deal("era", 40), deal("jysk", 30)], NOW);
   assert.deepEqual(picked.map((d) => d.stores.name), ["ERA", "JYSK"]);
 });
 
@@ -101,14 +101,14 @@ test("top deals have a price and a photo, are at least two days old, and stores 
     deal("c", 80, { created_at: "2026-12-22T08:00:00Z" }),
     deal("d", 80, { end_date: "2026-12-22T19:59:59Z" }),
   ];
-  assert.deepEqual(topDeals(list, { unseen: new Set(), now: NOW }).map((d) => `${d.stores.name} ${d.discount_value}`), ["ERA 50", "JYSK 30", "ERA 45"]);
+  assert.deepEqual(topDeals(list, NOW).map((d) => `${d.stores.name} ${d.discount_value}`), ["ERA 50", "JYSK 30", "ERA 45"]);
 });
 
 test("prices read like the app's", () => {
-  assert.equal(priceText(49), "49 ₼");
-  assert.equal(priceText(19.99), "19,99 ₼");
-  assert.equal(priceText(2300), "2 300 ₼");
-  assert.equal(priceText(3999.9), "3 999,90 ₼");
+  assert.equal(manat(49), "49 ₼");
+  assert.equal(manat(19.99), "19,99 ₼");
+  assert.equal(manat(2300), "2 300 ₼");
+  assert.equal(manat(3999.9), "3 999,90 ₼");
 });
 
 test("structured data names the company once, with its real accounts, and lists only the deals shown", () => {
@@ -158,28 +158,6 @@ test("a Russian browser on its first visit gets an offer to read the site in Rus
   assert.equal(shown(null, "ru-RU"), true);
   assert.equal(shown("az", "ru-RU"), false);
   assert.equal(shown(null, "az-AZ"), false);
-});
-
-// The list comes from the public API: what a store's own last check did not find.
-test("unseen deals are read page by page; a day without checks looks further back", async () => {
-  const asked = [];
-  const answer = (total) => async (url) => {
-    asked.push(new URL(url));
-    const from = Number(new URL(url).searchParams.get("offset"));
-    return { ok: true, json: async () => Array.from({ length: Math.max(0, Math.min(1000, total - from)) }, (_, i) => ({ id: `x${from + i}` })) };
-  };
-  const env = { SUPABASE_URL: "https://db.test", SUPABASE_ANON_KEY: "k" };
-  const ids = await fetchUnseen({ live: 13000, now: NOW, env, get: answer(1300) });
-  assert.equal(ids.size, 1300);
-  assert.equal(asked.length, 2);
-  assert.match(asked[0].searchParams.get("or"), /^\(last_verified_at\.lt\.2026-12-22T05:15:00\.000Z,last_verified_at\.is\.null\)$/);
-
-  asked.length = 0;
-  await fetchUnseen({ live: 2000, now: NOW, env, get: answer(1900) });
-  assert.match(asked.at(-1).searchParams.get("or"), /2026-12-21T05:15:00/, "most deals unseen: the check itself did not run");
-
-  await assert.rejects(fetchUnseen({ live: 10, now: NOW, env, get: async () => ({ ok: false, status: 500 }) }), /500/);
-  assert.equal(await fetchUnseen({ live: 10, now: NOW, env: {} }), null);
 });
 
 test("an empty section is left out, and text from stores is escaped", () => {

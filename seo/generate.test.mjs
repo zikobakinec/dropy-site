@@ -92,7 +92,7 @@ test("a campaign page carries Product data with the real sale price", () => {
   const html = pages[campaignPath(c)];
   assert.match(html, /"@type":"Product"/);
   assert.match(html, /"price":"750.00","priceCurrency":"AZN"/);
-  assert.match(html, /<s>1000 ₼<\/s> <b>750 ₼<\/b>/);
+  assert.match(html, /<s>1 000 ₼<\/s> <b>750 ₼<\/b>/);
 });
 
 test("an ended campaign page is noindex and points to live alternatives", () => {
@@ -219,7 +219,7 @@ test("shared deal link page previews the deal's own photo and discount", () => {
   const c = { id: "6fb58678-a39e-4e51-bb22-198823071174", title: "Kukla <Barbie>", discount_type: "percent", discount_value: 40, image_url: "https://img.example/b.jpg", stores: { slug: "supertoys-seed", name: "Supertoys", logo_url: null } };
   assert.equal(shareLinkPath(c), "/a/k/6fb58678-a39e-4e51-bb22-198823071174/");
   const html = shareStubPage(c, "/kampaniya/kukla-barbie-6fb58678/");
-  assert.ok(html.includes('<meta property="og:image" content="https://wsrv.nl/?url=https%3A%2F%2Fimg.example%2Fb.jpg&amp;w=1080&amp;we&amp;output=jpg&amp;q=78&amp;default=1" />'));
+  assert.ok(html.includes('<meta property="og:image" content="https://wsrv.nl/?url=https%3A%2F%2Fimg.example%2Fb.jpg&amp;w=1080&amp;we&amp;output=jpg&amp;bg=white&amp;q=78&amp;default=1" />'));
   assert.ok(html.includes('<meta property="og:title" content="-40% · Kukla &lt;Barbie&gt;" />'));
   assert.ok(html.includes('href="/kampaniya/kukla-barbie-6fb58678/"'));
   assert.match(html, /noindex/);
@@ -457,6 +457,7 @@ test("catalog buttons: one PDF reads 'Jurnalı yükləyin (PDF)', several show t
 });
 
 test("photos go through wsrv so iPhone HEIC uploads show in every browser (2026-11-28)", () => {
+  assert.match(thumb("https://x.az/a.png", 1080, "jpg"), /&output=jpg&bg=white&/, "a see-through photo gets a white background, not black");
   assert.equal(thumb("https://x.supabase.co/a/1795-heic"), "https://wsrv.nl/?url=https%3A%2F%2Fx.supabase.co%2Fa%2F1795-heic&w=480&we&output=webp&q=78&default=1");
   assert.equal(thumb("/assets/icon.png"), "/assets/icon.png");
   const once = thumb("https://a.test/p.jpg");
@@ -488,14 +489,15 @@ test("SEO audit 2026-11-29: descriptions are cut on a whole word at 160 chars", 
   assert.ok(long.startsWith(out.slice(0, -1)));
 });
 
-test("SEO audit 2026-11-29: jurnal ItemList lists only priced products, as Product offers", () => {
+test("SEO audit 2026-11-29: jurnal ItemList lists only priced products", () => {
   const ld = jurnalItemListLd("Araz endirim jurnalı", [
     { title: "Süd", price: 1.2, image_url: "https://x.test/s.jpg" },
     { title: "Qiymətsiz", price: null },
   ], "/endirim-jurnali/araz-market/");
   const data = JSON.parse(ld.replace(/^<script[^>]*>|<\/script>$/g, ""));
   assert.equal(data.numberOfItems, 1);
-  assert.deepEqual(data.itemListElement[0].item.offers, { "@type": "Offer", price: "1.20", priceCurrency: "AZN" });
+  // Google gives product results only to a page about one product (audit 2026-12-23, 4.7).
+  assert.deepEqual(data.itemListElement[0], { "@type": "ListItem", position: 1, name: "Süd — 1,20 ₼" });
 });
 
 test("store logos: Google favicons are requested at 256 px, other URLs untouched (redesign 2026-11-29)", () => {
@@ -557,7 +559,7 @@ test("every live deal gets its own page, list pages stay capped (2026-12-06)", (
 test("deal page opens with a one-sentence answer AI search can quote (2026-12-06)", () => {
   const c = { ...row(1, "era", 20), title: "Tefal çaydan", discount_label: "50 ₼ → 40 ₼", end_date: "2026-12-20T00:00:00Z", end_date_estimated: false };
   const line = answerLine(c, pricePair(c.discount_label), badge(c), true);
-  assert.match(line, /Tefal çaydan hazırda .+ mağazasında 50 ₼ əvəzinə <b>40 ₼<\/b>-a satılır/);
+  assert.match(line, /Tefal çaydan hazırda .+ mağazasında 50 ₼ əvəzinə <b>40 ₼<\/b> qiymətə satılır/);
   assert.match(line, /20 dekabr 2026 tarixinədək/);
 });
 
@@ -565,7 +567,7 @@ test("llms.txt names the site, links hubs, categories, jurnals and stores (2026-
   const { categories, stores, campaigns, updated } = buildSite([row(1, "era", 20), row(2, "bravo", 30, "market")], new Date("2026-12-06T08:00:00Z"));
   const txt = llmsTxt({ categories, stores, campaigns, jurnal: [{ store: { slug: "araz-market-seed", name: "Araz Market" }, total: 500 }], updated });
   assert.ok(txt.startsWith("# Dropy.az\n\n> "));
-  assert.ok(txt.includes("[Bu günün endirimləri](https://dropy.az/endirimler/)"));
+  assert.ok(txt.includes("[Bu günün endirimləri](https://dropy.az/)"));
   assert.ok(txt.includes("[Araz Market endirim jurnalı](https://dropy.az/endirim-jurnali/araz-market/): 500 məhsul"));
   assert.ok(!txt.includes("Bakı"));
 });

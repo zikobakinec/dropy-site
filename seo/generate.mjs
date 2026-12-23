@@ -23,7 +23,9 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { appFonts, appStylesheet, fetchUnseen, homePage } from "./home.mjs";
+import { brandOf, checkedOn, dealTitle, dealTitles, fetchFacts, mainVariants, specRows, unseenIds } from "./facts.mjs";
+import { appFonts, appStylesheet, homePage } from "./home.mjs";
+import { related } from "./related.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SITE = "https://dropy.az";
@@ -215,7 +217,12 @@ export function spreadByStore(items) {
       if (next) out.push(next);
     }
   }
-  return out;
+  return seenFirst(out);
+}
+
+/** Deals the store's last check did not find go last (`unseen`, set in main()). */
+function seenFirst(items) {
+  return [...items.filter((c) => !c.unseen), ...items.filter((c) => c.unseen)];
 }
 
 /** Public URL segment for a store: internal "-seed" suffixes stay out of the address. */
@@ -259,6 +266,16 @@ export function pricePair(text) {
   return Number.isFinite(oldPrice) && Number.isFinite(newPrice) && newPrice > 0 && newPrice < oldPrice ? { oldPrice, newPrice } : undefined;
 }
 
+/** { oldPrice, newPrice } of a deal: as the store wrote it, else the two price columns. */
+export function pricesOf(c) {
+  const written = pricePair(c.discount_label) ?? pricePair(c.description);
+  if (written) return written;
+  const [oldPrice, newPrice] = [Number(c.old_price), Number(c.price)];
+  return newPrice > 0 && newPrice < oldPrice ? { oldPrice, newPrice } : undefined;
+}
+
+const priceHtml = (prices) => `<s>${manat(prices.oldPrice)}</s> <b>${manat(prices.newPrice)}</b>`;
+
 // Photos go through wsrv.nl, like the app (apps/mobile/src/lib/image-url.ts):
 // store owners upload straight from iPhones, and a HEIC original (~1 MB) shows
 // as a broken image in every browser except Safari (A'Fandy cards, user
@@ -269,7 +286,7 @@ const IMAGE_PROXY = "https://wsrv.nl/";
 /** Resized, browser-safe URL for a remote photo; local paths pass through. */
 export function thumb(url, w = 480, format = "webp") {
   if (!isHttpUrl(url) || url.startsWith(IMAGE_PROXY)) return url;
-  return `${IMAGE_PROXY}?url=${encodeURIComponent(url)}&w=${w}&we&output=${format}&q=78&default=1`;
+  return `${IMAGE_PROXY}?url=${encodeURIComponent(url)}&w=${w}&we&output=${format}${format === "jpg" ? "&bg=white" : ""}&q=78&default=1`;
 }
 
 export function isHttpUrl(u) {
@@ -311,7 +328,15 @@ export function fitTitle(title, max = 60) {
   return body + end;
 }
 
-function head({ title: rawTitle, description: rawDescription, path, extra = "", image = OG_IMAGE, dealId = "" }) {
+// Each word has one page (audit 2026-12-23, 6.6): "endirimlər" is always "/".
+const MENU = [
+  { name: "Endirimlər", path: "/" },
+  { name: "Kataloqlar", path: "/endirim-jurnali/" },
+  { name: "Kampaniyalar", path: "/endirimler/" },
+  { name: "Mağazalar", path: "/magazalar/" },
+];
+
+function head({ title: rawTitle, description: rawDescription, path, canonical = path, extra = "", image = OG_IMAGE, dealId = "" }) {
   const title = fitTitle(rawTitle);
   const description = clampDescription(rawDescription);
   return `<!DOCTYPE html>
@@ -321,7 +346,7 @@ function head({ title: rawTitle, description: rawDescription, path, extra = "", 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
-    <link rel="canonical" href="${SITE}${path}" />
+    <link rel="canonical" href="${SITE}${canonical}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${SITE}${path}" />
@@ -343,11 +368,8 @@ ${extra}  </head>
     <header class="top">
       <div class="wrap top-row">
         <a class="brand" href="/"><img src="/assets/icon.png" alt="" width="32" height="32" /><span>Dropy.az</span></a>
-        <nav class="nav">
-          <a href="/endirimler/">Endirimlər</a>
-          <a href="/magazalar/">Mağazalar</a>
-          <a class="btn btn-sm" href="/yukle/">Tətbiqi yükləyin</a>
-        </nav>
+        <nav class="nav" aria-label="Əsas menyu">${MENU.filter((m) => m.path !== "/endirim-jurnali/" || popularLinks.some((l) => l.path === m.path)).map((m) => `<a href="${m.path}"${m.path === path ? ' aria-current="page"' : ""}>${m.name}</a>`).join("")}</nav>
+        <a class="btn btn-sm" href="/yukle/">Tətbiqi yükləyin</a>
       </div>
     </header>
     <main class="wrap">
@@ -374,7 +396,7 @@ function foot(updatedIso) {
     <footer class="foot">
       <div class="wrap">
         <p>Dropy.az mağazaların öz saytlarındakı aktual endirimləri toplayır. Endirimin şərtləri və qiyməti mağazanın öz səhifəsindədir. Yenilənib: ${esc(azDate(updatedIso))}.</p>
-${popularLinks.length ? `        <p class="popular">${popularLinks.map((l) => `<a href="${l.path}">${esc(l.name)}</a>`).join(" · ")}</p>\n` : ""}        <p><a href="/">Ana səhifə</a> · <a href="/endirimler/">Endirimlər</a> · <a href="/magazalar/">Mağazalar</a> · <a href="/destek/">Dəstək</a> · <a href="https://legal.dropy.az">Məxfilik</a></p>
+${popularLinks.length ? `        <p class="popular">${popularLinks.map((l) => `<a href="${l.path}">${esc(l.name)}</a>`).join(" · ")}</p>\n` : ""}        <p><a href="/">Endirimlər</a> · <a href="/endirimler/">Kampaniyalar</a> · <a href="/magazalar/">Mağazalar</a> · <a href="/destek/">Dəstək</a> · <a href="https://legal.dropy.az">Məxfilik</a></p>
       </div>
     </footer>
   </body>
@@ -398,13 +420,15 @@ function card(c, { showStore = true } = {}) {
   const store = c.stores ?? {};
   const img = isHttpUrl(c.image_url) ? c.image_url : isHttpUrl(store.logo_url) ? store.logo_url : "/assets/icon.png";
   const href = campaignPath(c);
-  const ends = c.end_date && !c.end_date_estimated ? `<span class="ends">Son tarix: ${esc(azDate(c.end_date))}</span>` : "";
+  const prices = pricesOf(c);
+  const ends = c.end_date && !c.end_date_estimated ? `Son tarix: ${esc(azDate(c.end_date))}` : c.last_verified_at ? `Yoxlanılıb: ${azDay(c.last_verified_at)}` : "";
   return `        <article class="card">
           <a class="card-img" href="${esc(href)}"><img src="${esc(thumb(img))}" alt="${esc(c.title)}" loading="lazy" referrerpolicy="no-referrer" /><span class="badge">${esc(badge(c))}</span></a>
           <div class="card-body">
             ${showStore ? `<a class="store" href="/magaza/${esc(urlSlug(store.slug))}/">${esc(store.name)}</a>` : ""}
             <h3><a href="${esc(href)}">${esc(c.title)}</a></h3>
-            ${ends}
+            ${prices ? `<span class="price">${priceHtml(prices)}</span>` : ""}
+            ${ends ? `<span class="ends">${ends}</span>` : ""}
           </div>
         </article>
 `;
@@ -503,6 +527,8 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
   ];
 
   const shown = FULL_CATALOG ? campaigns : [...shownById.values()];
+  const variants = mainVariants(shown);
+  const titles = dealTitles(shown.filter((c) => !variants.has(c.id)));
   pageIds = FULL_CATALOG ? null : new Set(shownById.keys());
   const inApp = (total, listed) =>
     total > listed
@@ -513,7 +539,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
   {
     const path = "/endirimler/";
     const top = hubDeals;
-    const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirimlər", path }]);
+    const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Kampaniyalar", path }]);
     pages[path] =
       head({
         title: `Endirim kampaniyaları və aksiyalar, ${monthYear(now).toLocaleLowerCase("az")} | Dropy.az`,
@@ -543,7 +569,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
     const all = spreadByStore(cat.items);
     const items = all.slice(0, FULL_CATALOG ? LIST_CAP : PAGE_TOP);
     const catStores = [...new Map(all.map((c) => [c.stores.slug, c.stores])).values()];
-    const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirimlər", path: "/endirimler/" }, { name: cat.name, path }]);
+    const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: cat.name, path }]);
     const storeNames = catStores.slice(0, 6).map((s) => s.name).join(", ");
     const catBest = all.reduce((m, c) => Math.max(m, percentOf(c)), 0);
     pages[path] =
@@ -570,10 +596,10 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
   // Stores
   for (const st of stores) {
     const path = `/magaza/${urlSlug(st.slug)}/`;
-    const items = [...st.items].sort((a, b) => percentOf(b) - percentOf(a));
+    const items = seenFirst([...st.items].sort((a, b) => percentOf(b) - percentOf(a)));
     const cats = [...new Map(items.map((c) => [c.categories.slug, c.categories])).values()];
     const best = items.reduce((m, c) => Math.max(m, percentOf(c)), 0);
-    const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Mağazalar", path: "/magazalar/" }, { name: st.name, path }]);
+    const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Mağazalar", path: "/magazalar/" }, { name: st.name, path }]);
     pages[path] =
       head({
         title: storeTitle(st.name, items.length, best, month),
@@ -585,7 +611,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
       `      <h1>${esc(st.name)} endirimləri və kataloqu</h1>
       <p class="lead"><b>${items.length}</b> aktiv endirim və kampaniya${best ? `, ${best}%-dək` : ""}.</p>
 ` +
-      storeIntro(st.name) +
+      storeIntro(st.name, items) +
       (jurnalStores.has(st.slug)
         ? `      <p class="lead"><a href="${jurnalPath(st.slug)}">${esc(st.name)} endirim jurnalı — ${jurnalStores.get(st.slug)} məhsul →</a></p>\n`
         : jurnalNames.has(st.slug)
@@ -599,7 +625,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
           : { path: `/endirimler/${c.slug}/`, name: c.name_az ?? c.slug, count: byCategory.get(c.slug).items.length };
       })) +
       appBanner() +
-      `      <h2>${esc(st.name)}-in ən böyük endirimləri</h2>\n` +
+      `      <h2>Ən böyük ${esc(st.name)} endirimləri</h2>\n` +
       grid(items.slice(0, FULL_CATALOG ? LIST_CAP : PAGE_TOP), { showStore: false }) +
       inApp(items.length, Math.min(items.length, FULL_CATALOG ? LIST_CAP : PAGE_TOP)) +
       foot(updated);
@@ -613,7 +639,7 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
   // Store index
   {
     const path = "/magazalar/";
-    const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Mağazalar", path }]);
+    const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Mağazalar", path }]);
     pages[path] =
       head({
         title: `Endirim olan mağazalar — ${stores.length} mağaza | Dropy.az`,
@@ -636,13 +662,10 @@ export function buildSite(rows, now = new Date(), { jurnalStores = new Map(), ju
   }
 
   // Campaigns
-  for (const c of shown) {
-    const pool = FULL_CATALOG ? byCategory.get(c.categories.slug).items : shown;
-    const similar = spreadByStore(pool.filter((o) => o.id !== c.id && o.stores.slug !== c.stores.slug)).slice(0, 4);
-    pages[campaignPath(c)] = campaignPage(c, similar, updated);
-  }
+  const similarTo = related(shown);
+  for (const c of shown) pages[campaignPath(c)] = campaignPage(c, similarTo(c), updated, { main: variants.get(c.id), title: titles.get(c.id) });
 
-  return { pages, categories, stores, storeCats, campaigns: shown, updated };
+  return { pages, categories, stores, storeCats, campaigns: shown, variants, updated };
 }
 
 export function storeCatPage({ store, cat, items, path }, month, updated, inApp) {
@@ -651,7 +674,7 @@ export function storeCatPage({ store, cat, items, path }, month, updated, inApp)
   const best = items.reduce((m, c) => Math.max(m, percentOf(c)), 0);
   const listed = items.slice(0, FULL_CATALOG ? LIST_CAP : PAGE_TOP);
   const crumbs = breadcrumbs([
-    { name: "Dropy.az", path: "/" },
+    { name: "Endirimlər", path: "/" },
     { name: "Mağazalar", path: "/magazalar/" },
     { name: store.name, path: `/magaza/${urlSlug(store.slug)}/` },
     { name: catName, path },
@@ -666,12 +689,12 @@ export function storeCatPage({ store, cat, items, path }, month, updated, inApp)
     crumbs.html +
     `      <h1>${esc(store.name)} ${esc(lower)} endirimləri</h1>
       <p class="lead"><b>${items.length}</b> aktiv ${esc(lower)} endirimi${best ? `, ${best}%-dək` : ""}.</p>
-      <p class="intro">Bu səhifədə ${esc(store.name)}-in ${esc(lower)} kateqoriyasındakı bu həftəki endirim və aksiyaları toplanıb. Siyahı hər gün mağazanın öz saytından yenilənir, bitmiş aksiyalar avtomatik çıxarılır.</p>
+      <p class="intro">Bu səhifədə ${esc(store.name)} mağazasının ${esc(lower)} kateqoriyasındakı bu həftəki endirim və aksiyaları toplanıb. Siyahı hər gün mağazanın öz saytından yenilənir, bitmiş aksiyalar avtomatik çıxarılır.</p>
 ` +
     appBanner() +
     grid(listed, { showStore: false }) +
     inApp(items.length, listed.length) +
-    `      <p><a href="/magaza/${esc(urlSlug(store.slug))}/">${esc(store.name)}-in bütün endirimləri →</a> · <a href="/endirimler/${esc(cat.slug)}/">Bütün ${esc(lower)} endirimləri →</a></p>
+    `      <p><a href="/magaza/${esc(urlSlug(store.slug))}/">Bütün ${esc(store.name)} endirimləri →</a> · <a href="/endirimler/${esc(cat.slug)}/">Bütün ${esc(lower)} endirimləri →</a></p>
 ` +
     foot(updated)
   );
@@ -696,7 +719,7 @@ export function eventPage(ev, all, fallback, updated, now = new Date()) {
   const follow = ev.followUp ? new Date(day.getTime() + ev.followUp.days * 24 * 3600_000) : null;
   const after = eventPhase(ev, now) === "after";
   const alt = ev.alt ? ` (${ev.alt})` : "";
-  const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirimlər", path: "/endirimler/" }, { name: `${ev.name} endirimləri`, path }]);
+  const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Kampaniyalar", path: "/endirimler/" }, { name: `${ev.name} endirimləri`, path }]);
   const lead = all.length
     ? `      <p class="lead">${eventStores.length} mağazada <b>${all.length}</b> ${esc(ev.name)} endirimi və kampaniyası. Siyahı hər gün yenilənir.</p>
 `
@@ -756,7 +779,7 @@ ${listed.length ? `    ${itemListLd(`${ev.name} endirimləri`, listed)}
       : "") +
     when +
     storesBlock +
-    `      <p><a href="/endirimler/">Bu günün bütün endirimləri →</a> · <a href="/magazalar/">Bütün mağazalar →</a></p>
+    `      <p><a href="/">Bu günün bütün endirimləri →</a> · <a href="/magazalar/">Bütün mağazalar →</a></p>
 ` +
     foot(updated)
   );
@@ -782,29 +805,38 @@ export function storeDescription(name, items, month) {
 // A few lines of real text: store pages are what people find on Google
 // ("rahat market endirim jurnalı", "era electronics"), and a page that is only
 // a grid of cards reads as thin (Search Console, 2026-10-31).
-export function storeIntro(name) {
-  const n = esc(name);
-  return `      <p class="intro">Bu səhifədə ${n}-in bu həftəki endirimləri, aksiyaları və kampaniyaları bir yerə toplanıb — ayrıca endirim jurnalı və ya kataloq axtarmağa ehtiyac yoxdur. Siyahı hər gün yenilənir, bitmiş aksiyalar avtomatik çıxarılır. ${n}-in bütün endirimlərini görmək və yeni aksiya çıxanda bildiriş almaq üçün Dropy.az tətbiqində mağazanı izləyin.</p>
+export function storeIntro(name, items) {
+  const cats = new Map();
+  for (const c of items) cats.set(c.categories.name_az ?? c.categories.slug, (cats.get(c.categories.name_az ?? c.categories.slug) ?? 0) + 1);
+  const shelves = [...cats].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([cat, n]) => `${esc(cat)} (${n})`).join(", ");
+  const percents = items.map(percentOf).filter(Boolean);
+  const prices = items.map((c) => pricesOf(c)?.newPrice).filter(Boolean).sort((a, b) => a - b);
+  const facts = [
+    percents.length > 1 ? `orta endirim ${Math.round(percents.reduce((a, b) => a + b, 0) / percents.length)}%` : "",
+    prices.length > 1 && prices[0] < prices.at(-1) ? `ən aşağı qiymət ${manat(prices[0])}, ən yüksək ${manat(prices.at(-1))}` : "",
+  ].filter(Boolean).join(", ");
+  const checked = items.map((c) => c.last_verified_at).filter(Boolean).sort().at(-1);
+  return `      <p class="intro">${esc(name)} mağazasının endirimləri bölmələr üzrə: ${shelves}.${facts ? ` ${facts[0].toLocaleUpperCase("az")}${facts.slice(1)}.` : ""}${checked ? ` Qiymətlər son dəfə ${checkedOn(checked)} yoxlanılıb.` : ""} Bitmiş aksiyalar siyahıdan çıxarılır. Yeni endirim çıxanda bildiriş almaq üçün Dropy.az tətbiqində mağazanı izləyin.</p>
 `;
 }
 
 function emptyStorePage(slug, name, updated) {
   const path = `/magaza/${urlSlug(slug)}/`;
-  const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Mağazalar", path: "/magazalar/" }, { name, path }]);
+  const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Mağazalar", path: "/magazalar/" }, { name, path }]);
   return (
     head({
       title: `${name} endirimləri, aksiyaları və kataloqu | Dropy.az`,
-      description: `${name}-in hazırda aktiv endirimi yoxdur. Yeni endirim çıxanda Dropy.az tətbiqi bildiriş göndərir.`,
+      description: `${name} mağazasının hazırda aktiv endirimi yoxdur. Yeni endirim çıxanda Dropy.az tətbiqi bildiriş göndərir.`,
       path,
       // No deals = a thin page: kept for visitors, but out of the index and the sitemap (SEO audit 2026-11-29).
       extra: `    <meta name="robots" content="noindex, follow" />\n    ${crumbs.ld}\n`,
     }) +
     crumbs.html +
     `      <h1>${esc(name)} endirimləri və kataloqu</h1>
-      <p class="lead">Hazırda ${esc(name)}-in aktiv endirimi yoxdur. Mağazanı tətbiqdə izləyin — yeni endirim çıxanda bildiriş alacaqsınız.</p>
+      <p class="lead">Hazırda ${esc(name)} mağazasının aktiv endirimi yoxdur. Mağazanı tətbiqdə izləyin — yeni endirim çıxanda bildiriş alacaqsınız.</p>
 ` +
     appBanner() +
-    `      <p><a href="/endirimler/">Bu günün bütün endirimlərinə baxın →</a></p>\n` +
+    `      <p><a href="/">Bu günün bütün endirimlərinə baxın →</a></p>\n` +
     foot(updated)
   );
 }
@@ -823,7 +855,7 @@ function cleanDescription(text, title) {
 // 2026-10-31: 171 such pages). Those stay reachable for visitors but carry
 // noindex and stay out of the sitemap.
 export function isThinCampaign(c) {
-  if (pricePair(c.discount_label) ?? pricePair(c.description)) return false;
+  if (pricesOf(c)) return false;
   return cleanDescription(c.description, c.title).length < 80;
 }
 
@@ -834,38 +866,50 @@ export function isThinCampaign(c) {
 export function answerLine(c, prices, b, realEnd) {
   const store = esc(c.stores.name);
   const what = esc(c.title);
-  const price = prices ? `${prices.oldPrice} ₼ əvəzinə <b>${prices.newPrice} ₼</b>-a satılır (${esc(b)} endirim)` : `${esc(b)} endirimlə satılır`;
+  const price = prices ? `${manat(prices.oldPrice)} əvəzinə <b>${manat(prices.newPrice)}</b> qiymətə satılır (${esc(b.replace(/^-/, ""))} endirim)` : `${b === "Endirim" ? "" : `${esc(b.replace(/^-/, ""))} `}endirimlə satılır`;
   const until = realEnd ? ` Endirim ${esc(azDate(c.end_date))} tarixinədək keçərlidir.` : "";
-  return `${what} hazırda ${store} mağazasında ${price}.${until} Məlumat ${store}-in öz saytından götürülüb və Dropy.az-da hər gün yenilənir.`;
+  return `${what} hazırda ${store} mağazasında ${price}.${until} Məlumat mağazanın öz saytından götürülüb və Dropy.az-da hər gün yenilənir.`;
 }
 
-export function campaignPage(c, similar, updated) {
+const PHOTOS_MAX = 6;
+
+/** `main` = the page of the same product in another colour or size, when this one is a variant (facts.mjs). */
+export function campaignPage(c, similar, updated, { main = c, title = dealTitle(c) } = {}) {
   const path = campaignPath(c);
   const store = c.stores;
   const cat = c.categories;
   const b = badge(c);
-  const img = thumb(isHttpUrl(c.image_url) ? c.image_url : isHttpUrl(store.logo_url) ? store.logo_url : `${SITE}/assets/icon.png`, 1080, "jpg");
+  const cover = isHttpUrl(c.image_url) ? c.image_url : isHttpUrl(store.logo_url) ? store.logo_url : `${SITE}/assets/icon.png`;
+  // The gallery starts with the cover again, only larger.
+  const gallery = [...new Set((c.image_urls ?? []).filter(isHttpUrl))].slice(0, PHOTOS_MAX);
+  const photos = gallery.length ? gallery : [cover];
+  const img = thumb(photos[0], 1080, "jpg");
   const realEnd = c.end_date && !c.end_date_estimated;
-  const prices = pricePair(c.discount_label) ?? pricePair(c.description);
-  const desc = cleanDescription(c.description, c.title);
+  const prices = pricesOf(c);
+  // Most notes only repeat the name and the price.
+  const note = cleanDescription(c.description, c.title);
+  const desc = note.includes(c.title) && note.length < c.title.length + 90 ? "" : note;
+  const specs = specRows(c.details);
+  const brand = brandOf(c.details);
+  const checked = c.unseen ? "" : checkedOn(c.last_verified_at);
   const crumbs = breadcrumbs([
-    { name: "Dropy.az", path: "/" },
-    { name: "Endirimlər", path: "/endirimler/" },
+    { name: "Endirimlər", path: "/" },
     { name: cat.name_az ?? cat.slug, path: `/endirimler/${cat.slug}/` },
     { name: c.title.length > 50 ? `${c.title.slice(0, 50)}…` : c.title, path },
   ]);
+  // Only what we know: the store's name is not a brand, and nobody checks the stock.
   const productLd = prices
     ? jsonLd({
         "@context": "https://schema.org",
         "@type": "Product",
         name: c.title,
-        image: img,
-        brand: { "@type": "Brand", name: store.name },
+        image: photos.length > 1 ? photos.map((u) => thumb(u, 1080, "jpg")) : img,
+        ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
+        ...(specs.length ? { additionalProperty: specs.map(([name, value]) => ({ "@type": "PropertyValue", name, value })) } : {}),
         offers: {
           "@type": "Offer",
           price: prices.newPrice.toFixed(2),
           priceCurrency: "AZN",
-          availability: "https://schema.org/InStock",
           url: isHttpUrl(c.source_url) ? c.source_url : `${SITE}${path}`,
           seller: { "@type": "Organization", name: store.name },
           ...((c.start_date ?? c.created_at) ? { validFrom: String(c.start_date ?? c.created_at).slice(0, 10) } : {}),
@@ -873,16 +917,22 @@ export function campaignPage(c, similar, updated) {
         },
       })
     : "";
-  const priceLine = prices
-    ? `<p class="price"><s>${prices.oldPrice} ₼</s> <b>${prices.newPrice} ₼</b></p>`
-    : "";
+  // The snippet: price first, then as many of the store's facts as fit.
+  const lead = `${c.title}${prices ? ` ${manat(prices.oldPrice)} əvəzinə ${manat(prices.newPrice)} (${b})` : ` — ${b}`}, ${store.name}.`;
+  const last = `${realEnd ? ` Son tarix: ${azDate(c.end_date)}.` : ""}${checked ? ` Yoxlanılıb: ${azDay(c.last_verified_at)}.` : ""}`;
+  let told = "";
+  for (const [name, value] of specs) {
+    if (value === brand || /kod/i.test(name)) continue;
+    const more = `${told ? `${told}, ` : " "}${name}: ${value}`;
+    if (lead.length + more.length + 1 + last.length > 160) break;
+    told = more;
+  }
   return (
     head({
-      title: prices
-        ? `${c.title} — ${prices.newPrice} ₼ (${b}) | ${store.name} endirim | Dropy.az`
-        : `${c.title} — ${b} endirim | ${store.name} | Dropy.az`,
-      description: `${store.name}: ${c.title}${prices ? ` — ${prices.oldPrice} ₼ əvəzinə ${prices.newPrice} ₼` : ` — ${b}`}.${realEnd ? ` Son tarix: ${azDate(c.end_date)}.` : ""} Endirimə mağazanın öz saytında baxın.`,
+      title,
+      description: `${lead}${told ? `${told}.` : ""}${last}`,
       path,
+      canonical: campaignPath(main),
       dealId: c.id,
       image: img,
       extra: `${isThinCampaign(c) ? `    <meta name="robots" content="noindex, follow" />
@@ -892,18 +942,26 @@ ${productLd ? `    ${productLd}
     }) +
     crumbs.html +
     `      <article class="deal">
-        <div class="deal-img"><img src="${esc(img)}" alt="${esc(c.title)}" referrerpolicy="no-referrer" /><span class="badge">${esc(b)}</span></div>
+        <div class="deal-photos">
+          <div class="deal-img"><img src="${esc(img)}" alt="${esc(c.title)}" referrerpolicy="no-referrer" /><span class="badge">${esc(b)}</span></div>
+${photos.length > 1 ? `          <div class="photos">${photos.map((u, i) => `<a class="photo" href="${esc(thumb(u, 1080, "jpg"))}"><img src="${esc(thumb(u, 160))}" alt="${esc(c.title)}, şəkil ${i + 1}" width="72" height="72" loading="lazy" referrerpolicy="no-referrer" /></a>`).join("")}</div>
+` : ""}        </div>
         <div class="deal-body">
           <a class="store" href="/magaza/${esc(urlSlug(store.slug))}/">${esc(store.name)}</a>
           <h1>${esc(c.title)}</h1>
-          ${priceLine}
+          ${prices ? `<p class="price">${priceHtml(prices)}</p>` : ""}
           <p class="intro">${answerLine(c, prices, b, realEnd)}</p>
-          <p class="meta">${realEnd ? `Son tarix: <b>${esc(azDate(c.end_date))}</b> · ` : ""}Kateqoriya: <a href="/endirimler/${esc(cat.slug)}/">${esc(cat.name_az ?? cat.slug)}</a></p>
+          <p class="meta">${realEnd ? `Son tarix: <b>${esc(azDate(c.end_date))}</b> · ` : ""}${checked ? `Qiymət ${checked} yoxlanılıb · ` : ""}Kateqoriya: <a href="/endirimler/${esc(cat.slug)}/">${esc(cat.name_az ?? cat.slug)}</a></p>
           ${isHttpUrl(c.source_url) ? `<a class="btn" href="${esc(c.source_url)}" rel="nofollow noopener" target="_blank">${esc(store.name)} saytında baxın →</a>` : ""}
           ${desc ? `<div class="desc">${esc(desc)}</div>` : ""}
         </div>
       </article>
-` +
+${specs.length ? `      <section class="specs">
+        <h2>Xüsusiyyətləri</h2>
+        <table>${specs.map(([name, value]) => `<tr><th scope="row">${esc(name)}</th><td>${esc(value)}</td></tr>`).join("")}</table>
+      </section>
+` : ""}` +
+    (photos.length > 1 ? `      <script>document.querySelector(".photos").addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;e.preventDefault();document.querySelector(".deal-img img").src=a.href})</script>\n` : "") +
     appBanner() +
     (similar.length ? `      <h2>Oxşar endirimlər</h2>
 ${grid(similar)}` : "") +
@@ -963,7 +1021,7 @@ export function shareStubPage(c, webPath) {
         <a class="btn" id="play" href="${PLAY_URL}">Google Play-dən yükləyin</a>
         <a class="btn" href="${APP_STORE_URL}">App Store-dan yükləyin</a>
       </p>
-      <p><a href="${webPath ?? "/endirimler/"}">${webPath ? "Endirimə saytda baxın →" : "Bu günün endirimlərinə baxın →"}</a></p>
+      <p><a href="${webPath ?? "/"}">${webPath ? "Endirimə saytda baxın →" : "Bu günün endirimlərinə baxın →"}</a></p>
     </main>
   </body>
 </html>
@@ -989,16 +1047,15 @@ export function redirectPage(target) {
 
 export function endedCampaignPage(entry, similar, updated, { inApp = false } = {}) {
   const crumbs = breadcrumbs([
-    { name: "Dropy.az", path: "/" },
-    { name: "Endirimlər", path: "/endirimler/" },
+    { name: "Endirimlər", path: "/" },
     { name: entry.title.length > 50 ? `${entry.title.slice(0, 50)}…` : entry.title, path: entry.path },
   ]);
   return (
     head({
       title: inApp ? `${entry.title} | ${entry.storeName} | Dropy.az` : `${entry.title} — endirim bitib | ${entry.storeName} | Dropy.az`,
       description: inApp
-        ? `${entry.storeName}-in bu endirimi Dropy.az tətbiqində. ${entry.catName ?? ""} üzrə digər endirimlərə də baxın.`
-        : `${entry.storeName}-in bu endirimi artıq bitib. ${entry.catName ?? ""} üzrə aktiv endirimlərə Dropy.az-da baxın.`,
+        ? `${entry.storeName} mağazasının bu endirimi Dropy.az tətbiqində. ${entry.catName ?? ""} üzrə digər endirimlərə də baxın.`
+        : `${entry.storeName} mağazasının bu endirimi artıq bitib. ${entry.catName ?? ""} üzrə aktiv endirimlərə Dropy.az-da baxın.`,
       path: entry.path,
       extra: `    <meta name="robots" content="noindex, follow" />
     ${crumbs.ld}
@@ -1006,7 +1063,7 @@ export function endedCampaignPage(entry, similar, updated, { inApp = false } = {
     }) +
     crumbs.html +
     `      <h1>${esc(entry.title)}</h1>
-      <p class="lead">${inApp ? "Bu endirimə Dropy.az tətbiqində baxın." : "Bu endirim artıq bitib."} <a href="/magaza/${esc(urlSlug(entry.storeSlug))}/">${esc(entry.storeName)}-in digər endirimlərinə</a> və aşağıdakı oxşar təkliflərə baxın.</p>
+      <p class="lead">${inApp ? "Bu endirimə Dropy.az tətbiqində baxın." : "Bu endirim artıq bitib."} <a href="/magaza/${esc(urlSlug(entry.storeSlug))}/">Digər ${esc(entry.storeName)} endirimlərinə</a> və aşağıdakı oxşar təkliflərə baxın.</p>
 ` +
     appBanner() +
     (similar.length ? `      <h2>Oxşar aktiv endirimlər</h2>
@@ -1038,7 +1095,7 @@ export function landingBlock(categories, stores, _total, jurnal = []) {
       <section style="max-width:72rem;margin:0 auto;padding:2.5rem 1rem;font-family:'Manrope Variable',Manrope,-apple-system,Segoe UI,Roboto,Arial,sans-serif">
         <h2 style="font-family:'Fraunces Variable',Fraunces,Georgia,serif;font-size:1.6rem;margin:0 0 .4rem;color:#14213d">Kateqoriyalar üzrə endirimlər</h2>
         <p style="margin:0 0 .8rem;color:#5c6479;line-height:1.6">Dropy.az Azərbaycandakı mağazaların endirim, kampaniya və aksiyalarını bir yerdə toplayır: elektronika, məişət texnikası, geyim, market, kosmetika, uşaq məhsulları və daha çox. Endirimlər hər gün mağazaların öz saytlarından yenilənir, hamısı ödənişsiz Dropy.az tətbiqində.</p>
-        <p style="margin:0 0 1rem;color:#5c6479"><a href="/endirimler/" style="color:#c4451f;font-weight:700">Hamısına baxın →</a> · <a href="/magazalar/" style="color:#c4451f;font-weight:700">Mağazalar</a></p>
+        <p style="margin:0 0 1rem;color:#5c6479"><a href="/" style="color:#c4451f;font-weight:700">Hamısına baxın →</a> · <a href="/magazalar/" style="color:#c4451f;font-weight:700">Mağazalar</a></p>
         <div style="display:flex;flex-wrap:wrap;gap:.5rem">${links.replace(/<a /g, '<a style="padding:.45rem .8rem;border:1px solid #e8dfd1;border-radius:999px;background:#fff;color:#14213d;text-decoration:none;font-size:.85rem" ')}</div>
 ${jurnal.length ? `        <h2 style="font-family:'Fraunces Variable',Fraunces,Georgia,serif;font-size:1.3rem;margin:1.6rem 0 .6rem;color:#14213d">Market kataloqları</h2>
         <p style="margin:0 0 .8rem;color:#5c6479;line-height:1.6">Marketlərin bu həftəki kataloqları və endirim jurnalları: məhsullar köhnə və yeni qiyməti ilə, vərəqləmədən. <a href="${JURNAL_HUB}" style="color:#c4451f;font-weight:700">Bütün kataloqlar →</a></p>
@@ -1148,7 +1205,7 @@ export function sitemapIndexXml(files, day) {
 function emptyStoreCatPage(path, e, updated) {
   const lower = String(e.cat).toLocaleLowerCase("az");
   const storePath = `/magaza/${urlSlug(e.storeSlug)}/`;
-  const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Mağazalar", path: "/magazalar/" }, { name: e.store, path: storePath }, { name: e.cat, path }]);
+  const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Mağazalar", path: "/magazalar/" }, { name: e.store, path: storePath }, { name: e.cat, path }]);
   return (
     head({
       title: `${e.store} ${lower} endirimləri | Dropy.az`,
@@ -1158,7 +1215,7 @@ function emptyStoreCatPage(path, e, updated) {
     }) +
     crumbs.html +
     `      <h1>${esc(e.store)} ${esc(lower)} endirimləri</h1>
-      <p class="lead">Hazırda bu kateqoriyada az endirim var. <a href="${storePath}">${esc(e.store)}-in bütün endirimlərinə</a> və ya <a href="/endirimler/${esc(e.catSlug)}/">bütün ${esc(lower)} endirimlərinə</a> baxın.</p>
+      <p class="lead">Hazırda bu kateqoriyada az endirim var. <a href="${storePath}">Bütün ${esc(e.store)} endirimlərinə</a> və ya <a href="/endirimler/${esc(e.catSlug)}/">bütün ${esc(lower)} endirimlərinə</a> baxın.</p>
 ` +
     appBanner() +
     foot(updated)
@@ -1307,10 +1364,12 @@ export function jurnalTitle(name, period, year) {
   return [`${long} | Dropy.az`, long, `${short} | Dropy.az`, short].find((t) => t.length <= 60) ?? short;
 }
 
-/** "12,99 ₼" — the catalogs' own comma format. */
+/** "49 ₼", "19,99 ₼", "2 300 ₼". */
 export function manat(v) {
   const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? `${n.toFixed(2).replace(".", ",")} ₼` : "";
+  if (!Number.isFinite(n) || n <= 0) return "";
+  const [whole, cents] = n.toFixed(2).split(".");
+  return `${whole.replace(/\B(?=(\d{3})+$)/g, " ")}${cents === "00" ? "" : `,${cents}`} ₼`;
 }
 
 function itemPrice(it) {
@@ -1345,12 +1404,7 @@ export function jurnalItemListLd(name, items, path) {
     itemListElement: priced.map((it, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      item: {
-        "@type": "Product",
-        name: it.title,
-        ...(isHttpUrl(it.image_url) ? { image: thumb(it.image_url, 1080, "jpg") } : {}),
-        offers: { "@type": "Offer", price: Number(it.price).toFixed(2), priceCurrency: "AZN" },
-      },
+      name: `${it.title} — ${manat(it.price)}`,
     })),
   });
 }
@@ -1375,7 +1429,7 @@ export function catalogLinks(catalogs, name) {
             return `<a class="btn" href="${esc(c.source_url)}" target="_blank" rel="nofollow noopener">${esc(label)}${many && pdf ? " (PDF)" : ""}</a>`;
           })
           .join("")}</div>
-        <p class="note">Jurnal ${esc(name)}-in öz saytında açılır.</p>
+        <p class="note">Jurnal mağazanın öz saytında açılır.</p>
       </section>
 `;
 }
@@ -1409,7 +1463,8 @@ function endedText(m, now) {
  * catalogs: [{id, title, description, source_url, end_date, estimated}] }].
  * last = seo/jurnal-last.json, for the markets that have no live catalog now.
  */
-export function buildJurnal(markets, now = new Date(), last = {}) {
+/** `storePages`: slugs of the stores that have a /magaza/ page (null = all). */
+export function buildJurnal(markets, now = new Date(), last = {}, storePages = null) {
   const updated = now.toISOString();
   const month = monthYear(now);
   const year = new Date(now.getTime() + 4 * 3600_000).getUTCFullYear();
@@ -1428,7 +1483,7 @@ export function buildJurnal(markets, now = new Date(), last = {}) {
     const best = m.items.reduce((x, it) => Math.max(x, percentOf(it)), 0);
     const period = m.period ?? catalogPeriod(m);
     const dates = periodText(period);
-    const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, hubCrumb, { name, path }]);
+    const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, hubCrumb, { name, path }]);
     const examples = m.items
       .filter((it) => manat(it.price))
       .slice(0, 2)
@@ -1440,7 +1495,7 @@ export function buildJurnal(markets, now = new Date(), last = {}) {
     const top = m.ended
       ? endedIntro(m, now) + otherChips + appBanner() + `      <h2>Son jurnalın məhsulları</h2>\n`
       : `      <p class="lead"><b>${m.total}</b> endirimli məhsul${best ? `, ${best}%-dək` : ""}${period.end ? ` · ${azDay(period.end)} tarixinədək` : ""}.</p>
-      <p class="intro">${esc(name)}-in bu həftəki endirim jurnalındakı (kataloqundakı) məhsullar burada siyahı şəklində: jurnalı vərəqləmədən məhsulun köhnə və yeni qiymətinə baxın. Məhsullar və qiymətlər Dropy.az tətbiqindəki ilə eynidir və gün ərzində bir neçə dəfə yenilənir; jurnal bitəndə yenisi əlavə olunur. Bütün ${m.total} məhsulu, axtarışı və alış-veriş siyahısını Dropy.az tətbiqinin Market bölməsində tapa bilərsiniz.</p>
+      <p class="intro">${esc(name)} mağazasının bu həftəki endirim jurnalındakı (kataloqundakı) məhsullar burada siyahı şəklində: jurnalı vərəqləmədən məhsulun köhnə və yeni qiymətinə baxın. Məhsullar və qiymətlər Dropy.az tətbiqindəki ilə eynidir və gün ərzində bir neçə dəfə yenilənir; jurnal bitəndə yenisi əlavə olunur. Bütün ${m.total} məhsulu, axtarışı və alış-veriş siyahısını Dropy.az tətbiqinin Market bölməsində tapa bilərsiniz.</p>
 ` +
       `      <p><a class="btn" href="${appStoreLink(m.store.slug)}" rel="nofollow">Bütün ${m.total} məhsulu tətbiqdə aç</a></p>\n` +
       catalogLinks(m.catalogs, name) +
@@ -1466,13 +1521,13 @@ export function buildJurnal(markets, now = new Date(), last = {}) {
         ? `      <p class="lead"><a href="${appStoreLink(m.store.slug)}" rel="nofollow"><b>Qalan ${m.total - shown.length} məhsul Dropy.az tətbiqində →</b></a> Yeni jurnal çıxanda tətbiq bildiriş göndərir.</p>\n`
         : "") +
       (m.ended ? "" : jurnalFaq(m, period.end ? azDay(period.end) : "", updated) + otherChips) +
-      `      <p><a href="/magaza/${esc(urlSlug(m.store.slug))}/">${esc(name)}-in digər endirimləri →</a></p>\n` +
+      `      <p>${!storePages || storePages.has(m.store.slug) ? `<a href="/magaza/${esc(urlSlug(m.store.slug))}/">Digər ${esc(name)} endirimləri →</a> · ` : ""}<a href="/endirimler/${MARKET_CAT}/">Bütün market endirimləri →</a></p>\n` +
       foot(updated);
   }
 
   {
     const path = JURNAL_HUB;
-    const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, hubCrumb]);
+    const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, hubCrumb]);
     const names = live.map((m) => m.store.name);
     const total = live.reduce((n, m) => n + m.total, 0);
     pages[path] =
@@ -1527,7 +1582,7 @@ export function jurnalFaq(m, ends, updatedIso) {
   const qa = [
     [`${n} endirim jurnalı nə vaxta qədər keçərlidir?`, ends ? `Hazırkı jurnal <b>${esc(ends)}</b> tarixinədək keçərlidir. Yeni jurnal çıxanda bu səhifə avtomatik yenilənir (son yenilənmə: ${esc(azDate(updatedIso))}).` : `Jurnal mağaza yenisini çıxarana qədər keçərlidir; bu səhifə gün ərzində bir neçə dəfə yenilənir (son yenilənmə: ${esc(azDate(updatedIso))}).`],
     [`${n} jurnalında neçə endirimli məhsul var?`, `Hazırda <b>${m.total}</b> məhsul.${m.subcats.length ? ` Ən çox: ${m.subcats.slice(0, 3).map((c) => `${esc(c.name)} (${c.count})`).join(", ")}.` : ""}`],
-    [`${n} kataloqunu PDF kimi harada tapım?`, pdf ? `Yuxarıdakı «jurnalını vərəqləyin» düyməsi jurnalı ${n}-in öz saytında açır. Bu səhifədə isə məhsullar vərəqləmədən, köhnə və yeni qiyməti ilə siyahıdadır.` : `Bu səhifədə jurnalın məhsulları vərəqləmədən, köhnə və yeni qiyməti ilə siyahıdadır; tam siyahı Dropy.az tətbiqindədir.`],
+    [`${n} kataloqunu PDF kimi harada tapım?`, pdf ? `Yuxarıdakı «jurnalını vərəqləyin» düyməsi jurnalı mağazanın öz saytında açır. Bu səhifədə isə məhsullar vərəqləmədən, köhnə və yeni qiyməti ilə siyahıdadır.` : `Bu səhifədə jurnalın məhsulları vərəqləmədən, köhnə və yeni qiyməti ilə siyahıdadır; tam siyahı Dropy.az tətbiqindədir.`],
   ];
   return `      <section class="faq">\n        <h2>${n} endirim jurnalı haqqında</h2>\n${qa.map(([q, a]) => `        <h3>${q}</h3>\n        <p class="intro">${a}</p>\n`).join("")}      </section>\n`;
 }
@@ -1535,17 +1590,17 @@ export function jurnalFaq(m, ends, updatedIso) {
 /** A market with no live catalog and none to remember keeps its URL (noindex) instead of a 404. */
 export function emptyJurnalPage(slug, name, now = new Date()) {
   const path = jurnalPath(slug);
-  const crumbs = breadcrumbs([{ name: "Dropy.az", path: "/" }, { name: "Endirim jurnalları", path: JURNAL_HUB }, { name, path }]);
+  const crumbs = breadcrumbs([{ name: "Endirimlər", path: "/" }, { name: "Endirim jurnalları", path: JURNAL_HUB }, { name, path }]);
   return (
     head({
       title: `${name} endirim jurnalı | Dropy.az`,
-      description: `${name}-in yeni endirim jurnalı tezliklə. Jurnal çıxanda Dropy.az tətbiqi bildiriş göndərir.`,
+      description: `Yeni ${name} endirim jurnalı tezliklə. Jurnal çıxanda Dropy.az tətbiqi bildiriş göndərir.`,
       path,
       extra: `    <meta name="robots" content="noindex, follow" />\n    ${crumbs.ld}\n`,
     }) +
     crumbs.html +
     `      <h1>${esc(name)} endirim jurnalı</h1>
-      <p class="lead">${esc(name)}-in yeni jurnalı hələ çıxmayıb. <a href="${JURNAL_HUB}">Digər marketlərin jurnallarına baxın →</a></p>
+      <p class="lead">Yeni ${esc(name)} jurnalı hələ çıxmayıb. <a href="${JURNAL_HUB}">Digər marketlərin jurnallarına baxın →</a></p>
 ` +
     appBanner() +
     foot(now.toISOString())
@@ -1620,7 +1675,8 @@ export function llmsTxt({ categories, stores, campaigns, jurnal, updated }) {
 Dropy.az — "Azərbaycanda endirim harada var?" sualının cavabı: elektronika, geyim, market, kosmetika, ev əşyaları və digər kateqoriyalarda bu günün endirimləri, marketlərin endirim jurnalları (kataloqları) və alış-veriş günləri (Black Friday, 11.11, Yeni il). Tətbiq Google Play və App Store-dadır.
 
 ## Əsas səhifələr
-- [Bu günün endirimləri](${SITE}/endirimler/): bütün aktiv endirimlər
+- [Bu günün endirimləri](${SITE}/): ən böyük endirimlər, bitmək üzrə olanlar və market kataloqları
+- [Endirim kampaniyaları və aksiyalar](${SITE}/endirimler/): mağazaların kampaniyaları
 - [Market endirim jurnalları](${SITE}${JURNAL_HUB}): marketlərin kataloqundakı məhsullar köhnə və yeni qiymətlə
 - [Mağazalar](${SITE}/magazalar/): endirimi olan bütün mağazalar
 - [Dəstək](${SITE}/destek/)
@@ -1682,8 +1738,13 @@ async function main() {
   // on disk the published site would lose them, so the last one stays instead.
   if (!markets && !existsSync(join(ROOT, JURNAL_HUB))) throw new Error("no market catalogs (SUPABASE_URL / SUPABASE_ANON_KEY, or the API) — refusing to publish without them");
 
-  // Which deals the stores no longer show, for the home page's first rows.
-  const unseen = (await fetchUnseen({ live: rows.length })) ?? new Set();
+  // The stores' own facts, photos and last check (without them nothing is published, like without the catalogs).
+  const facts = await fetchFacts({ rows: rows.length });
+  if (facts) {
+    for (const r of rows) Object.assign(r, facts.get(r.id));
+    const unseen = unseenIds(rows, new Date());
+    for (const r of rows) r.unseen = unseen.has(r.id);
+  }
 
   // Built once for the list of live markets, and again after buildSite() so the
   // jurnal pages' footers carry the site-wide popular links too.
@@ -1695,9 +1756,14 @@ async function main() {
 
   const jurnalNames = new Map([...(jurnal?.live ?? []), ...(jurnal?.ended ?? [])].map((m) => [m.store.slug, m.store.name]));
   const jurnalTop = topCatalogItems(jurnal?.live ?? []);
-  const { pages, categories, stores, storeCats, campaigns, updated } = buildSite(rows, new Date(), { jurnalStores, jurnalNames, jurnalTop });
+  const { pages, categories, stores, storeCats, campaigns, variants, updated } = buildSite(rows, new Date(), { jurnalStores, jurnalNames, jurnalTop });
 
-  if (markets) jurnal = buildJurnal(markets, startedAt, lastCatalogs);
+  // Stores keep their URL forever (see header comment).
+  const registryFile = join(ROOT, "seo", "stores.json");
+  const registry = existsSync(registryFile) ? JSON.parse(readFileSync(registryFile, "utf8")) : {};
+  for (const s of stores) registry[s.slug] = s.name;
+
+  if (markets) jurnal = buildJurnal(markets, startedAt, lastCatalogs, new Set(Object.keys(registry)));
 
   // Regenerated wholesale, so a category that disappears doesn't linger.
   rmSync(join(ROOT, "endirimler"), { recursive: true, force: true });
@@ -1727,10 +1793,6 @@ async function main() {
     ? [JURNAL_HUB, ...Object.keys(jurnalRegistry).filter((s) => !jurnal || jurnalNames.has(s)).map((s) => jurnalPath(s))]
     : [];
 
-  // Stores keep their URL forever (see header comment).
-  const registryFile = join(ROOT, "seo", "stores.json");
-  const registry = existsSync(registryFile) ? JSON.parse(readFileSync(registryFile, "utf8")) : {};
-  for (const s of stores) registry[s.slug] = s.name;
   const active = new Set(stores.map((s) => s.slug));
   for (const [slug, name] of Object.entries(registry)) {
     if (!active.has(slug)) write(`/magaza/${urlSlug(slug)}/`, emptyStorePage(slug, name, updated));
@@ -1771,14 +1833,14 @@ async function main() {
   }
   const activeIds = new Set(campaigns.map((c) => c.id));
   const liveInFeed = new Set(rows.map((r) => r.id));
+  const catTop = new Map(categories.map((c) => [c.slug, spreadByStore(c.items).slice(0, 8)]));
   for (const [id, entry] of Object.entries(seen)) {
     if (activeIds.has(id)) continue;
     if (nowMs - Date.parse(entry.lastSeen) > ENDED_KEEP_DAYS * 24 * 3600_000) {
       delete seen[id];
       continue;
     }
-    const similar = spreadByStore(campaigns.filter((o) => o.categories.slug === entry.catSlug)).slice(0, 8);
-    write(entry.path, endedCampaignPage(entry, similar, updated, { inApp: liveInFeed.has(id) }));
+    write(entry.path, endedCampaignPage(entry, catTop.get(entry.catSlug) ?? [], updated, { inApp: liveInFeed.has(id) }));
   }
   writeFileSync(campaignFile, JSON.stringify(seen, null, 1) + "\n");
   // A deal whose title (so its slug) changed keeps its old addresses as real
@@ -1809,7 +1871,7 @@ async function main() {
   const sitemaps = {
     "sitemap-stores.xml": ["/", "/haqqimizda/", "/destek/", "/endirimler/", ...EVENTS.map((ev) => `/endirimler/${ev.slug}/`), ...jurnalUrls, "/magazalar/", ...Object.keys(registry).filter((s) => active.has(s)).map((s) => `/magaza/${urlSlug(s)}/`), ...storeCats.map((sc) => sc.path)],
     "sitemap-categories.xml": categories.map((c) => `/endirimler/${c.slug}/`),
-    "sitemap-deals.xml": campaigns.filter((c) => !isThinCampaign(c)).map((c) => ({ path: campaignPath(c), lastmod: dealLastmod(c, day) })),
+    "sitemap-deals.xml": campaigns.filter((c) => !isThinCampaign(c) && !variants.has(c.id)).map((c) => ({ path: campaignPath(c), lastmod: dealLastmod(c, day) })),
   };
   for (const [file, list] of Object.entries(sitemaps)) {
     writeFileSync(join(ROOT, file), urlsetXml(list, day));
@@ -1833,7 +1895,7 @@ async function main() {
   if (jurnal || !existsSync(homeFile)) {
     const stylesheet = appStylesheet(readFileSync(join(ROOT, "app", "index.html"), "utf8"));
     writeFileSync(homeFile, homePage({
-      deals: campaigns, categories, stores, markets: jurnal?.live ?? [], unseen,
+      deals: campaigns, categories, stores, markets: jurnal?.live ?? [],
       stylesheet, fonts: appFonts(readFileSync(join(ROOT, stylesheet), "utf8")), now: startedAt,
     }));
   }

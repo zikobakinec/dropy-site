@@ -7,7 +7,7 @@ import { fitTitle } from "./generate.mjs";
 // and people are addressed with "siz".
 const root = new URL("../", import.meta.url);
 const read = (f) => readFileSync(new URL(f, root), "utf8");
-const FILES = ["seo/generate.mjs", "404.html", "a/index.html", "yukle/index.html", "destek/index.html", "s/index.html", "hesabat/index.html", "seo/home.mjs", "haqqimizda/index.html", "web/haqqimizda/index.html", "web/destek/index.html", "web/app/index.html", "assets/go.js"].filter((f) => existsSync(new URL(f, root)));
+const FILES = ["seo/generate.mjs", "404.html", "a/index.html", "yukle/index.html", "destek/index.html", "s/index.html", "hesabat/index.html", "seo/home.mjs", "seo/facts.mjs", "haqqimizda/index.html", "web/haqqimizda/index.html", "web/destek/index.html", "web/app/index.html", "assets/go.js"].filter((f) => existsSync(new URL(f, root)));
 const noComments = (s) => s.replace(/<!--(?! (?:seo|deals|stores):)[\s\S]*?-->/g, "").replace(/^\s*(?:\/\/|\/?\*).*$/gm, "");
 const found = (re) =>
   FILES.flatMap((f) => [...noComments(read(f)).matchAll(re)].map((m) => `${f}: …${m.input.slice(Math.max(0, m.index - 30), m.index + 30).replace(/\s+/g, " ")}…`));
