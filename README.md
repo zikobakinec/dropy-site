@@ -62,11 +62,11 @@ Cards link to the campaign page, and that page links out to the store. Every pag
 
 A store keeps its URL after its discounts end (`seo/stores.json`), showing an empty state rather than a 404. An ended campaign keeps its page for 30 days (`seo/campaigns.json`), marked noindex and showing live alternatives, before it is dropped.
 
-`.github/workflows/seo.yml` runs the generator 8 times a day and on every push to `main`, and publishes the whole site (Settings → Pages → Source must be **GitHub Actions**; from a branch the site would lose these pages, because they are not in git). What the generator must remember (`seo/*.json`) is read back from the live site by `seo/state.mjs`; git gets a copy on Sundays.
+`.github/workflows/seo.yml` runs the generator 8 times a day and on every push to `main`, and publishes the whole site (Settings → Pages → Source must be **GitHub Actions**; from a branch the site would lose these pages, because they are not in git). What the generator must remember (`seo/*.json`) is published as one locked file, `seo/state.bin`, and read back from the live site by `seo/state.mjs`; git gets a copy on Sundays. The archive GitHub keeps of every publish is deleted right after it.
 
 It stops, and the last published site stays, when the feed is more than 30% smaller than at the last run (for up to two days), or when the market catalogs cannot be read.
 
 `assets/count.js` counts the plain pages the way the app counts itself: what was seen, no cookie, no id (admin panel → Sayt).
 
-Run locally: `node seo/generate.mjs`. Tests: `node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs`.
+Run locally: `node seo/state.mjs load`, then `node seo/generate.mjs`. They need `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `FEED_KEY` (the full deal list) and `STATE_KEY` (the locked file) in the environment. Tests: `node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs`.
 

@@ -1716,11 +1716,24 @@ export function feedLooksCut(rows, last, nowMs) {
   return !!last && rows < last.rows * 0.7 && nowMs - Date.parse(last.at) < 48 * 3600_000;
 }
 
-async function main() {
-  const res = await fetch(`https://api.dropy.az/feed?select=${encodeURIComponent(FEED_SELECT)}`);
+/** Every live deal with its text; api.dropy.az gives that only to our own programs (FEED_KEY). */
+export async function readFeed(fetchImpl = fetch) {
+  const res = await fetchImpl(`https://api.dropy.az/feed?select=${encodeURIComponent(FEED_SELECT)}`, { headers: { "x-dropy-key": process.env.FEED_KEY ?? "" } });
   if (!res.ok) throw new Error(`feed HTTP ${res.status}`);
   const rows = await res.json();
   if (!Array.isArray(rows) || rows.length < 50) throw new Error(`feed looks wrong (${Array.isArray(rows) ? rows.length : typeof rows} rows) — refusing to overwrite the site`);
+  return rows;
+}
+
+/** The addresses for /404.html, by the first two characters of the deal's id: one small file each. */
+export function idFiles(idMap) {
+  const files = {};
+  for (const [id, path] of Object.entries(idMap)) (files[id.slice(0, 2)] ??= {})[id] = path;
+  return files;
+}
+
+async function main() {
+  const rows = await readFeed();
 
   const lastRunFile = join(ROOT, "seo", "last-run.json");
   const lastRun = existsSync(lastRunFile) ? JSON.parse(readFileSync(lastRunFile, "utf8")) : null;
@@ -1852,12 +1865,13 @@ async function main() {
     }
   }
   // A deal's title can change after Google indexed it, which changes its slug
-  // (…-coox-… → …-cooox-…) while the trailing id stays. /404.html uses this map
+  // (…-coox-… → …-cooox-…) while the trailing id stays. /404.html uses these
   // to send such old URLs to the current page (Search Console, 2026-10-31).
   const idMap = {};
   for (const c of campaigns) idMap[c.id.slice(0, 8)] = campaignPath(c);
   for (const [id, entry] of Object.entries(seen)) if (!idMap[id.slice(0, 8)]) idMap[id.slice(0, 8)] = entry.path;
-  writeFileSync(join(ROOT, "kampaniya", "ids.json"), JSON.stringify(idMap) + "\n");
+  mkdirSync(join(ROOT, "kampaniya", "ids"), { recursive: true });
+  for (const [start, ids] of Object.entries(idFiles(idMap))) writeFileSync(join(ROOT, "kampaniya", "ids", `${start}.json`), JSON.stringify(ids) + "\n");
 
   // Preview pages for links shared from the app, one per live deal (every
   // feed row, not only the ones with an SEO page). Regenerated wholesale.
