@@ -1,7 +1,7 @@
 import { Clock, ImageOff } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useMarketBrowse, useMarketOverview, useStores, useSubcategories } from "../data/queries";
+import { useMarketBrowse, useMarketOverview, useMarketSearch, useStores, useSubcategories } from "../data/queries";
 import type { MarketItem, MarketSort } from "../data/market";
 import { useT } from "../i18n";
 import { timeLeft } from "../lib/campaign";
@@ -52,6 +52,36 @@ function MarketCard({ item, store }: { item: MarketItem; store?: { name: string;
         </div>
       </div>
     </article>
+  );
+}
+
+function MarketGrid({ items }: { items: MarketItem[] }) {
+  const { data: stores } = useStores();
+  const storeById = useMemo(() => new Map((stores ?? []).map((s) => [s.id, s])), [stores]);
+  return (
+    <ul className="deal-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      {items.map((it) => (
+        <li key={it.id}>
+          <MarketCard item={it} store={storeById.get(it.storeId)} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Market products that match the search; nothing when there are none. */
+export function MarketResults({ search }: { search: ReturnType<typeof useMarketSearch> }) {
+  const { t } = useT();
+  const items = search.data?.pages.flat() ?? [];
+  if (items.length === 0) return null;
+  return (
+    <section className="section" aria-labelledby="market-results" style={{ paddingTop: 0 }}>
+      <div className="section-head">
+        <h2 id="market-results">{t("market.products")}</h2>
+      </div>
+      <MarketGrid items={items} />
+      {search.hasNextPage && <LoadMore busy={search.isFetchingNextPage} onMore={() => search.fetchNextPage()} />}
+    </section>
   );
 }
 
@@ -151,13 +181,7 @@ export function MarketBrowse() {
         </div>
       ) : (
         <>
-          <ul className="deal-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {items.map((it) => (
-              <li key={it.id}>
-                <MarketCard item={it} store={storeById.get(it.storeId)} />
-              </li>
-            ))}
-          </ul>
+          <MarketGrid items={items} />
           {browse.hasNextPage && <LoadMore busy={browse.isFetchingNextPage} onMore={() => browse.fetchNextPage()} />}
         </>
       )}

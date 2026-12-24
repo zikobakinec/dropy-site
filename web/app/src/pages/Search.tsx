@@ -2,9 +2,10 @@ import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Browse } from "../components/Browse";
 import { Crumbs } from "../components/Crumbs";
-import { EmptyState } from "../components/States";
+import { MarketResults } from "../components/MarketBrowse";
+import { EmptyState, SkeletonGrid } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
-import { useFeed, useSearch } from "../data/queries";
+import { useFeed, useMarketSearch, useSearch } from "../data/queries";
 import { mergeStoreDeals } from "../lib/search-ranking";
 import { matchStoresByName } from "../lib/search-match";
 import { usePaths, useT } from "../i18n";
@@ -12,12 +13,16 @@ import { usePageTitle } from "../lib/use-page-title";
 import { useDebounced } from "../lib/use-debounced";
 import { SORTS, parseFilters } from "../lib/browse";
 
+/** Fewer deals than this: the market products come first, as in the app. */
+const FEW_DEALS = 5;
+
 export function SearchPage() {
   const [params] = useSearchParams();
   const q = (params.get("q") ?? "").trim();
   const term = useDebounced(q, 200);
   const feed = useFeed();
   const search = useSearch(term);
+  const market = useMarketSearch(term);
   const paths = usePaths();
   const { t } = useT();
   usePageTitle(q ? t("search.title", { q }) : t("search.all"));
@@ -40,7 +45,9 @@ export function SearchPage() {
 
   const sort = parseFilters(params).sort;
   const sortLabel = SORTS.some((s) => s.key === sort) ? t(`sort.${sort}`) : undefined;
-  const corrected = q && search.data?.items.length === 0 ? search.data.corrected : null;
+  const few = !!q && !!items && items.length < FEW_DEALS;
+  const marketFound = !!q && !!market.data?.pages.some((p) => p.length > 0);
+  const corrected = q && search.data?.items.length === 0 && !marketFound ? search.data.corrected : null;
 
   return (
     <div className="shell">
@@ -67,24 +74,34 @@ export function SearchPage() {
           </div>
         )}
       </header>
-      <Browse
-        items={items}
-        isError={q ? search.isError : feed.isError}
-        onRetry={() => (q ? search.refetch() : feed.refetch())}
-        searching={!!q}
-        empty={
-          <EmptyState
-            art="new"
-            title={q ? t("search.noneQ", { q }) : t("search.none")}
-            text={q ? t("search.noneText") : undefined}
-            action={
-              <Link className="btn btn-dark" to={paths.home}>
-                {t("search.browseCats")}
-              </Link>
-            }
-          />
-        }
-      />
+      {few && market.isPending ? (
+        <SkeletonGrid count={8} />
+      ) : (
+        <>
+          {few && <MarketResults search={market} />}
+          {!(marketFound && items?.length === 0) && (
+            <Browse
+              items={items}
+              isError={q ? search.isError : feed.isError}
+              onRetry={() => (q ? search.refetch() : feed.refetch())}
+              searching={!!q}
+              empty={
+                <EmptyState
+                  art="new"
+                  title={q ? t("search.noneQ", { q }) : t("search.none")}
+                  text={q ? t("search.noneText") : undefined}
+                  action={
+                    <Link className="btn btn-dark" to={paths.home}>
+                      {t("search.browseCats")}
+                    </Link>
+                  }
+                />
+              }
+            />
+          )}
+          {q && !few && items && <MarketResults search={market} />}
+        </>
+      )}
     </div>
   );
 }

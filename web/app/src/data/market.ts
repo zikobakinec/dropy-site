@@ -94,13 +94,13 @@ export async function marketOverview(): Promise<MarketOverview> {
   return summarize(await rpc<CountRow[]>("market_overview", {}));
 }
 
-export async function marketBrowse(p: { storeId: string | null; subcategoryId: string | null; sort: MarketSort; page: number }): Promise<MarketItem[]> {
+export async function marketBrowse(p: { storeId: string | null; subcategoryId: string | null; sort: MarketSort; page: number; query?: string }): Promise<MarketItem[]> {
   if (OFF) return [];
   const rows = await rpc<MarketItemRow[]>("market_browse", {
     p_store_id: p.storeId,
     p_subcategory_id: p.subcategoryId,
     p_sort: p.sort,
-    p_query: null,
+    p_query: p.query || null,
     p_page: p.page,
     p_page_size: MARKET_PAGE_SIZE,
   });
