@@ -30,6 +30,8 @@ import { related } from "./related.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SITE = "https://dropy.az";
 export const PLAY_URL = "https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru";
+// The same for a button on the site: Play's report then names the site (2026-12-25).
+export const PLAY_LINK = `${PLAY_URL}&amp;referrer=utm_source%3Ddropy.az%26utm_medium%3Dweb`;
 // The app is Azerbaijan-only on the App Store: without /az/ the link shows "not found" elsewhere.
 export const APP_STORE_URL = "https://apps.apple.com/az/app/id6819821532";
 const FEED_SELECT =
@@ -384,7 +386,7 @@ function appBanner() {
           <p>Sevdiyiniz mağazaları izləyin, yeni endirim çıxanda bildiriş alın. Pulsuz.</p>
         </div>
         <div class="stores">
-          <a class="btn" href="${PLAY_URL}" rel="noopener">Google Play-dən yükləyin</a>
+          <a class="btn" href="${PLAY_LINK}" rel="noopener">Google Play-dən yükləyin</a>
           <a class="btn" href="${APP_STORE_URL}" rel="noopener">App Store-dan yükləyin</a>
         </div>
       </section>

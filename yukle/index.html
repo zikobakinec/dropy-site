@@ -15,18 +15,32 @@
       (function () {
         var PLAY = "https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru";
         var APP_STORE = "https://apps.apple.com/az/app/id6819821532";
-        var query = location.search.replace(/^\?/, "");
+        // Pressed on dropy.az itself (2026-12-25): Play hears that it was the
+        // site, and the press is counted like on the plain pages (assets/count.js).
+        var ua = navigator.userAgent || "";
+        var fromSite = /^https:\/\/dropy\.az\//.test(document.referrer);
+        var query = location.search.replace(/^\?/, "") || (fromSite ? "utm_source=dropy.az&utm_medium=web" : "");
+        function count(system) {
+          if (!fromSite || /bot|crawl|spider|slurp|lighthouse|headless/i.test(ua)) return;
+          try {
+            fetch("https://api.dropy.az/rest/v1/rpc/log_usage", {
+              method: "POST",
+              keepalive: true,
+              body: JSON.stringify({ p_platform: "web", p_events: [{ type: "web", key: "download_" + system }] }),
+            }).catch(function () {});
+          } catch (e) {}
+        }
         // Google Play reads campaign data only from the `referrer` parameter
         // (URL-encoded utm_* string), not from loose utm_* params (2026-11-04).
         var ref = query ? "&referrer=" + encodeURIComponent(query) : "";
         var play = PLAY + ref;
-        var ua = navigator.userAgent || "";
         // iPadOS reports itself as a Mac; touch support tells them apart.
         var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
         // Instagram/Facebook in-app browsers open https store links as a web
         // page inside the app; the store schemes open the store app itself.
         var inApp = /Instagram|FBAN|FBAV|FB_IAB/i.test(ua);
-        window.__dropyLinks = { play: play, appStore: APP_STORE };
+        window.__dropyLinks = { play: play, appStore: APP_STORE, count: count, sent: ios || /Android/i.test(ua) };
+        if (window.__dropyLinks.sent) count(ios ? "ios" : "android");
         function go(appUrl, webUrl) {
           location.href = appUrl;
           // Store app missing or scheme refused: fall back to the web store.
@@ -65,7 +79,15 @@
       <a class="btn" id="appstore" href="https://apps.apple.com/az/app/id6819821532">App Store</a>
     </main>
     <script>
-      document.getElementById("play").href = window.__dropyLinks.play;
+      (function () {
+        var links = window.__dropyLinks;
+        var play = document.getElementById("play");
+        play.href = links.play;
+        // A phone was counted when it was sent on; a computer when it chooses.
+        if (links.sent) return;
+        play.addEventListener("click", function () { links.count("android"); });
+        document.getElementById("appstore").addEventListener("click", function () { links.count("ios"); });
+      })();
     </script>
   </body>
 </html>

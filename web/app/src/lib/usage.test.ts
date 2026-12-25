@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PLAY_URL } from "./links";
 import { createCounter } from "./usage";
 
 const DEAL = "0f8fad5b-d9cb-469f-a165-70867728950e";
@@ -33,6 +34,10 @@ describe("the site's anonymous counter", () => {
     c.download("ios");
     c.download("android");
     expect(send.mock.calls.map((x) => (x[1] as { p_events: { key: string }[] }).p_events[0]!.key)).toEqual(["download_ios", "download_android"]);
+  });
+
+  it("tells Google Play that the visitor came from the site", () => {
+    expect(new URLSearchParams(new URL(PLAY_URL).searchParams.get("referrer")!).get("utm_source")).toBe("dropy.az");
   });
 
   it("counts no robots and no test pages, and never throws", async () => {
