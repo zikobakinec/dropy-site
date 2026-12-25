@@ -66,7 +66,7 @@ A store keeps its URL after its discounts end (`seo/stores.json`), showing an em
 
 It stops, and the last published site stays, when the feed is more than 30% smaller than at the last run (for up to two days), or when the market catalogs cannot be read.
 
-`assets/count.js` counts the plain pages the way the app counts itself: what was seen, no cookie, no id (admin panel → Sayt).
+`assets/count.js` counts the plain pages the way the app counts itself: what was seen, no cookie, no id (admin panel → Sayt). `/yukle/` counts only a visitor who comes from dropy.az: the ads and the posts use the same link. Google Play buttons on the site carry `utm_source=dropy.az` (Play Console → Store listings → UTM source).
 
 Run locally: `node seo/state.mjs load`, then `node seo/generate.mjs`. They need `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `FEED_KEY` (the full deal list) and `STATE_KEY` (the locked file) in the environment. Tests: `node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs`.
 

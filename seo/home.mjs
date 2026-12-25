@@ -3,7 +3,7 @@
 // redirect to /app/ and search engines saw an empty page (SEO audit, issue 1).
 // Accounts, saved deals, filters and the other languages stay in /app/.
 import {
-  APP_STORE_URL, EVENTS, JURNAL_HUB, PLAY_URL, SITE, azDay, badge, campaignPath, catalogPeriod, esc, eventInSeason, eventYear, inEvent,
+  APP_STORE_URL, EVENTS, JURNAL_HUB, PLAY_LINK, SITE, azDay, badge, campaignPath, catalogPeriod, esc, eventInSeason, eventYear, inEvent,
   isHttpUrl, jsonLd, jurnalPath, manat, percentOf, periodText, pricesOf, sharperLogo, thumb, urlSlug, OG_IMAGE,
 } from "./generate.mjs";
 
@@ -129,7 +129,7 @@ const BADGE = {
 };
 const storeBadges = (cls) =>
   `<a class="${cls}" href="${APP_STORE_URL}" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BADGE.ios}</svg><span><small>Yükləyin</small>App Store</span></a>` +
-  `<a class="${cls}" href="${PLAY_URL}" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BADGE.android}</svg><span><small>Yükləyin</small>Google Play</span></a>`;
+  `<a class="${cls}" href="${PLAY_LINK}" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BADGE.android}</svg><span><small>Yükləyin</small>Google Play</span></a>`;
 
 // What differs from the app: rows scroll by themselves (no carousel script), the whole card is one text link.
 const CSS = `ul{list-style:none;margin:0;padding:0}

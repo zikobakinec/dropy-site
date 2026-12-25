@@ -179,10 +179,78 @@ test("a plain page counts itself, the way to the store and the downloads", async
   assert.deepEqual((await countPage({ path: "/endirimler/", deal: null })).sent, [web("page_list")]);
 });
 
+// Owner, 2026-12-25: how many come to the app from the site. /yukle/ is also
+// the link of the ads and the posts, so only a visitor from dropy.az counts here.
+const openYukle = async ({ ua, referrer = "https://dropy.az/endirimler/", search = "" }) => {
+  const vm = await import("node:vm");
+  const html = readFileSync(new URL("../yukle/index.html", import.meta.url), "utf8");
+  const sent = [];
+  const went = [];
+  const buttons = { play: { on: {} }, appstore: { on: {} } };
+  for (const b of Object.values(buttons)) b.addEventListener = (type, fn) => void (b.on[type] = fn);
+  const location = { search, replace: (to) => went.push(to), set href(to) { went.push(to); } };
+  const document = { referrer, hidden: true, getElementById: (id) => buttons[id] };
+  const context = { document, location, navigator: { userAgent: ua, maxTouchPoints: 0 }, setTimeout: () => {}, fetch: async (url, init) => {
+    assert.deepEqual([url, init.headers, init.keepalive], ["https://api.dropy.az/rest/v1/rpc/log_usage", undefined, true]);
+    sent.push(["log_usage", JSON.parse(init.body)]);
+  } };
+  context.window = context;
+  vm.createContext(context);
+  for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) vm.runInContext(script, context);
+  return { sent, went, buttons };
+};
+const ANDROID = "Mozilla/5.0 (Linux; Android 14; SM-A546E) Chrome/143 Mobile";
+const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari";
+const FROM_SITE = "&referrer=utm_source%3Ddropy.az%26utm_medium%3Dweb";
+
+test("/yukle/ counts a visitor from the site and tells Google Play where they come from", async () => {
+  const android = await openYukle({ ua: ANDROID });
+  assert.deepEqual(android.sent, [web("download_android")]);
+  assert.deepEqual(android.went, [`market://details?id=az.endirim.aqreqatoru${FROM_SITE}`]);
+  const ios = await openYukle({ ua: IPHONE });
+  assert.deepEqual(ios.sent, [web("download_ios")]);
+  assert.deepEqual(ios.went, ["https://apps.apple.com/az/app/id6819821532"]);
+});
+
+test("/yukle/ on a computer counts the button that is pressed, not the page", async () => {
+  const { sent, went, buttons } = await openYukle({ ua: "Mozilla/5.0 (Windows NT 10.0) Chrome/143" });
+  assert.deepEqual([sent, went], [[], []]);
+  assert.equal(buttons.play.href, `https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru${FROM_SITE}`);
+  buttons.play.on.click();
+  buttons.appstore.on.click();
+  assert.deepEqual(sent, [web("download_android"), web("download_ios")]);
+});
+
+test("/yukle/ leaves ads, posts and robots as they were", async () => {
+  const ad = await openYukle({ ua: `${ANDROID} Instagram 400`, referrer: "https://l.instagram.com/", search: "?utm_source=ig&utm_campaign=x" });
+  assert.deepEqual([ad.sent, ad.went], [[], ["market://details?id=az.endirim.aqreqatoru&referrer=utm_source%3Dig%26utm_campaign%3Dx"]]);
+  const plain = await openYukle({ ua: ANDROID, referrer: "" });
+  assert.deepEqual([plain.sent, plain.went], [[], ["market://details?id=az.endirim.aqreqatoru"]]);
+  // A name that only begins like ours is not our site.
+  assert.deepEqual((await openYukle({ ua: ANDROID, referrer: "https://dropy.az.example.com/" })).sent, []);
+  assert.deepEqual((await openYukle({ ua: `${ANDROID} (compatible; Googlebot/2.1)` })).sent, []);
+});
+
+test("the site's Google Play buttons carry its name", async () => {
+  const { buildSite } = await import("./generate.mjs");
+  const deal = { id: "0f8fad5b-d9cb-469f-a165-70867728950e", title: "Ütü", discount_type: "percent", discount_value: "20", end_date: "2026-12-31T00:00:00Z", source_url: "https://shop.az/1", stores: { slug: "era-seed", name: "ERA" }, categories: { slug: "elektronika", name_az: "Elektronika" } };
+  const { pages } = buildSite([deal], new Date("2026-12-22T08:00:00Z"));
+  const read = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+  const all = { ...pages, about: read("../haqqimizda/index.html"), "about source": read("../web/haqqimizda/index.html") };
+  let seen = 0;
+  for (const [path, html] of Object.entries(all)) {
+    for (const [, href] of html.matchAll(/href="(https:\/\/play\.google\.com\/[^"]*)"/g)) {
+      seen++;
+      assert.equal(href, `https://play.google.com/store/apps/details?id=az.endirim.aqreqatoru${FROM_SITE.replace("&", "&amp;")}`, path);
+    }
+  }
+  assert.ok(seen > 5, `${seen} buttons`);
+});
+
 // Owner, 2026-12-23: nobody should be able to pull our database. It answers
 // only what comes through api.dropy.az, so no page may go past it.
 test("no page asks the database directly", () => {
-  for (const file of ["assets/count.js", "assets/go.js", "s/index.html", "hesabat/index.html", "404.html", "seo/generate.mjs", "seo/facts.mjs", "seo/home.mjs"]) {
+  for (const file of ["assets/count.js", "assets/go.js", "yukle/index.html", "s/index.html", "hesabat/index.html", "404.html", "seo/generate.mjs", "seo/facts.mjs", "seo/home.mjs"]) {
     const text = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
     assert.doesNotMatch(text, /supabase\.co\/rest|sb_publishable_|SUPABASE_ANON_KEY/, file);
   }
