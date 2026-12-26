@@ -13,7 +13,7 @@ for (const [name, path] of pages) {
     if (name.startsWith("yaddas")) {
       // A few saved deals and stores (fixture ids), as if saved earlier in this browser.
       await page.addInitScript(() => {
-        const ids = [2, 5, 9, 14, 21, 33].map((n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`);
+        const ids = [2, 5, 9, 14, 21, 33].map((n) => `${String(n).padStart(8, "0")}-0000-4000-8000-${String(n).padStart(12, "0")}`);
         localStorage.setItem("dropy-web-saved", JSON.stringify({ favorites: ids, follows: ["gilas-kosmetika", "nar-texno"] }));
       });
     }

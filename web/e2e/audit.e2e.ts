@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const DEAL = "00000000-0000-4000-8000-000000000003";
+const DEAL = "00000003-0000-4000-8000-000000000003";
 const PAGES = ["./", "./yaddas", "./axtaris?q=palto", "./kateqoriya/market", `./kampaniya/${DEAL}`, "./magazalar", "./profil"];
 
 // Audit A6-01: the header was 445 px wide on every phone.

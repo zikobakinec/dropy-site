@@ -34,7 +34,7 @@ test("category: filters live in the URL and narrow the grid", async ({ page }, i
 });
 
 test("deep links open directly", async ({ page }) => {
-  await page.goto("./kampaniya/00000000-0000-4000-8000-000000000003");
+  await page.goto("./kampaniya/00000003-0000-4000-8000-000000000003");
   await expect(page.getByRole("link", { name: "Mağazaya get" })).toBeVisible();
   await page.goto("./magaza/xezer-elektronika");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Xəzər Elektronika");

@@ -62,7 +62,8 @@ function rng(seed: number) {
   };
 }
 
-const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+// The first digits differ too, as in real ids: other stores' counts are keyed by them (lib/compare-list.ts).
+const uuid = (n: number) => `${String(n).padStart(8, "0")}-0000-4000-8000-${String(n).padStart(12, "0")}`;
 
 export const fixtureCategories: CategoryRow[] = CATS.map((c, i) => ({ id: uuid(9000 + i), slug: c.slug, name_az: c.name, icon: c.icon }));
 
