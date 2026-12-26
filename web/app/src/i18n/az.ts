@@ -217,7 +217,7 @@ export const az = {
   "profile.loginText": "Tətbiqdəki hesabınızla daxil olun: yadda saxladıqlarınız və izlədiyiniz mağazalar burada da görünəcək.",
   "profile.noName": "Adınız tətbiqdə dəyişdirilə bilər",
   "profile.savedDeals": "Yadda saxlanılan endirimlər",
-  "profile.appOnly": "Qiymət və söz alarmları, ailə siyahısı, Klub və dəvətlər",
+  "profile.appOnly": "Qiymət və söz alarmları, ailə siyahısı və dəvətlər",
 
   "market.products": "Market məhsulları",
   "market.hint": "Supermarket kataloqlarından oxunan endirimli məhsullar",
