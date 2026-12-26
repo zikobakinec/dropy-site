@@ -9,6 +9,9 @@ import { SearchPage } from "./pages/Search";
 import { DealPage } from "./pages/Deal";
 import { StorePage } from "./pages/Store";
 import { StoresPage } from "./pages/Stores";
+import { CompareListPage } from "./pages/CompareList";
+import { PriceComparePage } from "./pages/PriceCompare";
+import { ProductPage } from "./pages/Product";
 
 // Deep links (/app/kampaniya/<id> …) reach index.html through the 404.html
 // redirect on GitHub Pages (stage 4) and the Vite dev/preview server's SPA fallback.
@@ -19,6 +22,9 @@ const pages = () => [
       { path: "kampaniya/:id", element: <DealPage /> },
       { path: "magaza/:slug", element: <StorePage /> },
       { path: "magazalar", element: <StoresPage /> },
+      { path: "muqayise", element: <CompareListPage /> },
+      { path: "harada-ucuzdur", element: <PriceComparePage /> },
+      { path: "mehsul", element: <ProductPage /> },
       { path: "yaddas", element: <SavedPage /> },
       { path: "profil", element: <ProfilePage /> },
       { path: "*", element: <NotFound /> },

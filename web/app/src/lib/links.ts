@@ -1,4 +1,11 @@
 // Site paths (under the router's /app basename) and the outside links.
+function withQuery(path: string, params: Record<string, string | null | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+  const text = q.toString();
+  return text ? `${path}?${text}` : path;
+}
+
 export const paths = {
   home: "/",
   search: (q?: string) => (q ? `/axtaris?q=${encodeURIComponent(q)}` : "/axtaris"),
@@ -8,6 +15,12 @@ export const paths = {
   stores: "/magazalar",
   saved: "/yaddas",
   profile: "/profil",
+  /** The products several stores sell: all, or a shelf's, or by a word. The names are the app's. */
+  compareList: (p: { shelf?: string | null; sub?: string | null; q?: string } = {}) => withQuery("/muqayise", p),
+  /** One product at every store: by its key, or a phone by the text it was found with (v = its version). */
+  compare: (p: { k?: string; q?: string; v?: string }) => withQuery("/harada-ucuzdur", p),
+  /** One store's product that has no deal page: "deal:<id>" of a market's catalog, or its address. */
+  product: (url: string) => withQuery("/mehsul", { u: url }),
 } as const;
 
 /** The deal's small page made for chats: a picture and a title, and it opens in the app too (audit A6-02). */

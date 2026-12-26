@@ -37,6 +37,7 @@ export function Footer() {
             <ul>
               <li><a href="/haqqimizda/">{t("footer.aboutUs")}</a></li>
               <li><Link to={paths.stores}>{t("nav.stores")}</Link></li>
+              <li><Link to={paths.compareList()}>{t("compare.title")}</Link></li>
               <li><a href="/endirimler/">{t("footer.allList")}</a></li>
               <li><a href="/yukle/">{t("app.download")}</a></li>
               <li><a href="https://www.instagram.com/dropy.az/" target="_blank" rel="noopener">Instagram</a></li>

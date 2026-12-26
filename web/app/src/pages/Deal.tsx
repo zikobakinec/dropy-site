@@ -1,17 +1,17 @@
-import useEmblaCarousel from "embla-carousel-react";
-import { Dialog } from "radix-ui";
-import { ChevronLeft, ChevronRight, ExternalLink, Share2, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ExternalLink, Share2 } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
+import { OtherStores } from "../components/Compare";
 import { Crumbs } from "../components/Crumbs";
 import { DealRow } from "../components/DealRow";
 import { DiscountTag } from "../components/DealCard";
+import { Gallery } from "../components/Gallery";
 import { EmptyState, ErrorState } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
 import { FollowButton, SaveButton } from "../components/SaveButtons";
 import { useCategories, useDeal, useFeed, useSubcategories } from "../data/queries";
 import { discountPercent, endingSoon, formatDate, isExpired, timeLeft, type Campaign } from "../lib/campaign";
-import { thumbUrl } from "../lib/image-url";
+import { isComparedDeal } from "../lib/device-compare";
 import { usePaths, useT } from "../i18n";
 import { pickAcrossStores } from "../lib/store-diversity";
 import { usePageTitle } from "../lib/use-page-title";
@@ -21,88 +21,6 @@ import { withUtm } from "../lib/utm";
 
 function siteLabel(url: string): string {
   return url.trim().replace(/^https?:\/\//i, "").replace(/^www\./i, "").replace(/[/?#].*$/, "");
-}
-
-function Gallery({ deal }: { deal: Campaign }) {
-  const photos = useMemo(() => {
-    const list = deal.imageUrls?.length ? deal.imageUrls : deal.imageUrl ? [deal.imageUrl] : [];
-    return [...new Set(list)];
-  }, [deal.imageUrls, deal.imageUrl]);
-  const [ref, api] = useEmblaCarousel({ loop: false });
-  const [index, setIndex] = useState(0);
-  const [zoom, setZoom] = useState<string | null>(null);
-  const { t } = useT();
-  const onSelect = useCallback(() => api && setIndex(api.selectedScrollSnap()), [api]);
-  useEffect(() => {
-    if (!api) return;
-    api.on("select", onSelect);
-    return () => void api.off("select", onSelect);
-  }, [api, onSelect]);
-
-  return (
-    <div className="gallery">
-      <div className="gallery-main">
-        <DiscountTag deal={deal} />
-        {photos.length === 0 ? (
-          <div className="noimg" style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", background: "var(--muted)" }}>
-            <span className="muted">{t("deal.noPhoto")}</span>
-          </div>
-        ) : (
-          <div className="embla-vp" ref={ref}>
-            <div className="embla-track">
-              {photos.map((p, i) => (
-                <div className="embla-slide" key={p}>
-                  <img
-                    src={thumbUrl(p, "full")}
-                    alt={i === 0 ? deal.title : t("deal.photoOf", { title: deal.title, n: i + 1 })}
-                    width={1200}
-                    height={1200}
-                    loading={i === 0 ? "eager" : "lazy"}
-                    fetchPriority={i === 0 ? "high" : "auto"}
-                    onClick={() => setZoom(p)}
-                    onError={(e) => {
-                      if (e.currentTarget.src !== p) e.currentTarget.src = p;
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {photos.length > 1 && (
-          <>
-            <button type="button" className="icon-btn gallery-nav prev" onClick={() => api?.scrollPrev()} disabled={index === 0} aria-label={t("deal.prevPhoto")}>
-              <ChevronLeft aria-hidden="true" />
-            </button>
-            <button type="button" className="icon-btn gallery-nav next" onClick={() => api?.scrollNext()} disabled={index === photos.length - 1} aria-label={t("deal.nextPhoto")}>
-              <ChevronRight aria-hidden="true" />
-            </button>
-          </>
-        )}
-      </div>
-      {photos.length > 1 && (
-        <div className="thumbs" role="tablist" aria-label={t("deal.photos")}>
-          {photos.map((p, i) => (
-            <button key={p} type="button" role="tab" aria-selected={i === index} aria-current={i === index} aria-label={t("deal.photoN", { n: i + 1 })} onClick={() => api?.scrollTo(i)}>
-              <img src={thumbUrl(p, "logo")} alt="" loading="lazy" width={72} height={72} />
-            </button>
-          ))}
-        </div>
-      )}
-      <Dialog.Root open={zoom != null} onOpenChange={(o) => !o && setZoom(null)}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="overlay" style={{ background: "rgba(20,33,61,.85)" }} />
-          <Dialog.Content className="zoom" aria-describedby={undefined}>
-            <Dialog.Title className="sr-only">{deal.title}</Dialog.Title>
-            {zoom && <img src={thumbUrl(zoom, "full")} alt={deal.title} />}
-            <Dialog.Close className="icon-btn" aria-label={t("close")}>
-              <X aria-hidden="true" />
-            </Dialog.Close>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-    </div>
-  );
 }
 
 function ShareButton({ deal }: { deal: Campaign }) {
@@ -197,6 +115,7 @@ export function DealPage() {
   const left = timeLeft(deal, Date.now(), lang);
   const pct = discountPercent(deal);
   const outbound = deal.source ? withUtm(deal.source, deal.storeSlug) : null;
+  const photos = [...new Set(deal.imageUrls?.length ? deal.imageUrls : deal.imageUrl ? [deal.imageUrl] : [])];
 
   return (
     <div className="shell">
@@ -211,7 +130,7 @@ export function DealPage() {
         />
       </div>
       <article className="deal-page">
-        <Gallery deal={deal} />
+        <Gallery title={deal.title} photos={photos} tag={<DiscountTag deal={deal} />} />
         <div className="deal-info">
           {deal.store && (
             <div className="store-line">
@@ -270,6 +189,14 @@ export function DealPage() {
             <ShareButton deal={deal} />
           </div>
           <p className="fine">{t("deal.fine")}</p>
+          <OtherStores
+            title={deal.title}
+            priceValue={deal.priceValue}
+            source={deal.source}
+            storeName={deal.store?.name}
+            shelf={deal.subcategorySlug}
+            campaignId={isComparedDeal(deal.category, deal.subcategorySlug, deal.title) ? deal.id : undefined}
+          />
           {deal.description && (
             <section className="desc" aria-labelledby="deal-desc">
               <h2 id="deal-desc">{t("deal.desc")}</h2>

@@ -21,6 +21,7 @@ type MarketItemRow = {
   end_date: string;
   image_url: string | null;
   source_url: string | null;
+  catalog_page?: number | null;
   conditions: string | null;
 };
 
@@ -30,6 +31,7 @@ export type MarketItem = {
   subcategorySlug?: string;
   title: string;
   price?: string;
+  priceValue?: number;
   oldPrice?: string;
   discountPct?: number;
   /** "20%-dək endirim" for a whole-range promo with no single price. */
@@ -38,6 +40,8 @@ export type MarketItem = {
   imageUrl?: string;
   /** The catalog PDF at this product's page, or the product page. */
   sourceUrl?: string;
+  /** The leaflet's page it was read from; none for a product of the store's own site. */
+  catalogPage?: number;
   endsAt: string;
 };
 
@@ -50,12 +54,14 @@ export function mapMarketItem(row: MarketItemRow): MarketItem {
     subcategorySlug: row.subcategory_slug ?? undefined,
     title: row.title,
     price,
+    priceValue: Number(row.price) > 0 ? Number(row.price) : undefined,
     oldPrice: formatPrice(row.old_price),
     discountPct: Number.isFinite(pct) && pct > 0 ? pct : undefined,
     rangeLabel: !price && row.discount_label && !row.discount_label.includes("→") ? row.discount_label : undefined,
     conditions: row.conditions?.trim() || undefined,
     imageUrl: row.image_url ?? undefined,
     sourceUrl: row.source_url ?? undefined,
+    catalogPage: row.catalog_page ?? undefined,
     endsAt: row.end_date,
   };
 }

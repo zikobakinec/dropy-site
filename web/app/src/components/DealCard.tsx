@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { discountText, endingSoon, timeLeft, type Campaign } from "../lib/campaign";
 import { thumbUrl } from "../lib/image-url";
 import { usePaths, useT } from "../i18n";
+import { CompareLine } from "./CompareLine";
 import { StoreLogo } from "./StoreLogo";
 import { CardSave } from "./SaveButtons";
 
@@ -62,12 +63,13 @@ export const DealCard = memo(function DealCard({ deal, variant = "card", eager, 
           {deal.price && <b className="num">{deal.price}</b>}
           {deal.oldPrice && deal.oldPrice !== deal.price && <s className="num">{deal.oldPrice}</s>}
         </div>
-        <div className={urgent ? "deal-meta urgent" : "deal-meta"}>
+        <div className="deal-foot">
+          <CompareLine dealId={deal.id} />
           {left && (
-            <>
+            <div className={urgent ? "deal-meta urgent" : "deal-meta"}>
               <Clock aria-hidden="true" />
               {left}
-            </>
+            </div>
           )}
         </div>
       </div>
