@@ -218,7 +218,7 @@ export const en: Record<Key, string> = {
   "profile.loginText": "Sign in with your app account: your saved deals and followed stores will show up here too.",
   "profile.noName": "You can change your name in the app",
   "profile.savedDeals": "Saved deals",
-  "profile.appOnly": "Price and keyword alerts, family list, Club and invites",
+  "profile.appOnly": "Price and keyword alerts, family list and invites",
 
   "market.products": "Supermarket products",
   "market.hint": "Discounted products read from supermarket catalogs",

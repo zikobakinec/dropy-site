@@ -22,7 +22,7 @@ export function AppPromo() {
   );
 }
 
-/** Shown where the app has a feature the site does not (price alerts, family list, Klub, invites). */
+/** Shown where the app has a feature the site does not (price alerts, family list, invites). */
 export function AppOnlyNote({ feature }: { feature: string }) {
   const { t } = useT();
   return (
