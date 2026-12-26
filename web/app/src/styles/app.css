@@ -171,7 +171,7 @@ p { margin: 0; }
 .deal-store { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; color: var(--accent); min-width: 0; }
 .deal-store span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deal-title { font-family: var(--font-sans); letter-spacing: -.005em; font-size: .95rem; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.7em; }
-.deal-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem; margin-top: auto; padding-top: .35rem; }
+.deal-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .5rem; padding-top: .35rem; }
 .deal-price b { font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; color: var(--foreground); }
 .deal-price s { font-size: .86rem; color: var(--muted-foreground); }
 .deal-meta { min-height: 1.2rem; display: flex; align-items: center; gap: .35rem; font-size: .8rem; color: var(--muted-foreground); }
@@ -183,6 +183,7 @@ p { margin: 0; }
 .feature-card:hover { box-shadow: var(--lift); transform: translateY(-2px); }
 .feature-card .deal-media { aspect-ratio: 16 / 10; }
 .feature-card .deal-body { padding: 1.1rem 1.2rem 1.25rem; }
+.feature-card .deal-price { margin-top: auto; }
 .feature-card .deal-title { font: 600 1.25rem/1.25 var(--font-heading); -webkit-line-clamp: 2; min-height: 0; }
 
 /* stores band */
@@ -348,7 +349,7 @@ p { margin: 0; }
 .gallery-main { position: relative; aspect-ratio: 1; border-radius: var(--r-lg); background: #fff; border: 1px solid var(--border); overflow: hidden; }
 .gallery-main .embla-vp { overflow: hidden; height: 100%; }
 .gallery-main .embla-track { display: flex; height: 100%; }
-.gallery-main .embla-slide { flex: 0 0 100%; min-width: 0; height: 100%; display: grid; place-items: center; }
+.gallery-main .embla-slide { flex: 0 0 100%; min-width: 0; height: 100%; display: grid; grid-template-rows: 100%; place-items: center; }
 .gallery-main img { width: 100%; height: 100%; object-fit: contain; padding: 5%; cursor: zoom-in; }
 .gallery-main .tag { left: 1rem; top: 1rem; height: 2.3rem; font-size: 1.05rem; padding: 0 1.55rem 0 .85rem; }
 .gallery-nav { position: absolute; top: 50%; translate: 0 -50%; z-index: 3; }
@@ -462,3 +463,88 @@ p { margin: 0; }
 @media (max-width: 384px) {
   .site-header .brand-name { display: none; }
 }
+
+/* ── «Harada ucuzdur»: other stores' prices ─────────── */
+:root { --good: #15703f; }
+/* The foot of a card: how many stores have the product, and the days left. */
+.deal-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .1rem .6rem; margin-top: auto; min-height: 1.2rem; }
+.compare-line { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
+.compare-line svg { width: .9rem; height: .9rem; flex: none; }
+.compare-line.good, .offer-text small.good { color: var(--good); }
+.compare-shelf { padding-top: .75rem; }
+
+/* a store's price as a line */
+.offers { display: grid; }
+.offers.boxed { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.offer-row { display: flex; align-items: center; gap: .85rem; padding: .75rem 0; border-top: 1px solid var(--border); transition: background-color .15s; }
+.offers > .offer-row:first-child { border-top: 0; }
+.offers.boxed .offer-row { padding: .85rem 1.1rem; }
+.offer-row:hover { background: color-mix(in srgb, var(--muted) 35%, transparent); }
+.offer-row:focus-visible { box-shadow: inset var(--ring); }
+.offer-text { flex: 1; min-width: 0; display: grid; gap: .1rem; }
+.offer-text b { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .5rem; font-weight: 700; font-size: .97rem; line-height: 1.3; }
+.offer-text b.two-lines { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 650; }
+.offer-text small { font-size: .82rem; color: var(--muted-foreground); }
+.offer-text small.offer-store { display: flex; align-items: center; gap: .35rem; }
+.offer-price { text-align: right; white-space: nowrap; display: grid; }
+.offer-price b { font-weight: 800; font-size: 1.05rem; }
+.offer-price s { font-size: .82rem; color: var(--muted-foreground); }
+.offer-row .go { flex: none; width: 1.05rem; height: 1.05rem; color: var(--muted-foreground); }
+.offer-row .best { padding: .12rem .5rem; border-radius: 999px; background: var(--primary-ink); color: #fff; font-size: .72rem; font-weight: 750; }
+.offer-photo { flex: none; width: 3.5rem; height: 3.5rem; border-radius: var(--r-sm); background: #fff; border: 1px solid var(--border); overflow: hidden; }
+.offer-photo img { width: 100%; height: 100%; object-fit: contain; padding: 6%; }
+.muted-row .offer-text, .muted-row .offer-price, .muted-row .logo { opacity: .62; }
+
+/* deal page: «Başqa mağazalarda» / «Oxşar məhsullar» */
+.offers-card { padding: 1.1rem 1.3rem .6rem; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); }
+.offers-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.offers-head h2 { font-size: 1.25rem; }
+.offers-head .link { white-space: nowrap; font-size: .93rem; }
+.offers-card > .fine { margin-top: .3rem; }
+.offers-card .offers { margin-top: .4rem; }
+
+/* search: the one product the words name */
+.compare-block { margin-bottom: 2rem; padding: clamp(1.1rem, 2.5vw, 1.6rem); border-radius: calc(var(--r-lg) + 4px); background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--primary) 35%, var(--border)); }
+.compare-block-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.compare-block-head h2 { font-size: 1.45rem; }
+.compare-block-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem 2.5rem; align-items: center; }
+.compare-block .offers { margin-bottom: 1rem; }
+.compare-what { display: flex; align-items: center; gap: 1.25rem; }
+.compare-what h3 { font-size: 1.3rem; }
+.compare-what .small { font-size: .85rem; margin-top: .6rem; }
+.compare-photo { flex: none; width: 10rem; aspect-ratio: 1; border-radius: var(--r-md); background: #fff; border: 1px solid var(--border); overflow: hidden; }
+.compare-photo img { width: 100%; height: 100%; object-fit: contain; padding: 7%; }
+.compare-photo.large { width: 100%; border-radius: var(--r-lg); }
+.compare-best { font-size: 1.9rem; font-weight: 800; letter-spacing: -.02em; color: var(--primary-ink); line-height: 1.15; }
+
+/* one product at every store */
+.compare-page { display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; padding-top: 1rem; }
+.compare-side { position: sticky; top: calc(var(--header-h) + 1rem); display: grid; gap: .9rem; }
+.compare-side h1 { font-size: clamp(1.5rem, 2.3vw, 1.95rem); line-height: 1.18; overflow-wrap: anywhere; }
+.compare-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; }
+.figure { padding: .85rem 1rem; border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border); display: grid; align-content: space-between; gap: .2rem; }
+.figure span { font-size: .82rem; font-weight: 650; color: var(--muted-foreground); }
+.figure b { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
+.figure.best { background: #fdebe4; border-color: #f7d9cc; }
+.figure.best span { color: #9a3412; }
+.figure.best b { color: #b93c17; }
+.compare-offers { display: grid; gap: 1.25rem; justify-items: stretch; }
+.compare-offers > .chip { justify-self: start; }
+.offers-section h2 { font: 750 1.05rem var(--font-sans); letter-spacing: 0; }
+.offers-section .fine { margin-top: .15rem; }
+.offers-section .offers { margin-top: .6rem; }
+.compare-count { margin-bottom: 1rem; }
+@media (max-width: 960px) {
+  .compare-page { grid-template-columns: 1fr; }
+  .compare-side { position: static; }
+  .compare-photo.large { width: min(100%, 20rem); justify-self: center; }
+  .compare-block-body { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .compare-line { font-size: .76rem; }
+  .compare-photo { width: 6.5rem; }
+  .offers-card { padding: 1rem 1rem .4rem; }
+  .offers.boxed .offer-row { padding: .8rem .85rem; }
+}
+/* A photo cut out of a leaflet is small: not blown up to the whole frame. */
+.deal-page.leaflet .gallery-main img { padding: 15%; }

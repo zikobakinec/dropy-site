@@ -130,6 +130,20 @@ export function useMarketSearch(q: string) {
   });
 }
 
+/**
+ * One market product with its leaflet's page and conditions. No call gives one
+ * by its id, so it is looked up by its own name in its own market (as in the
+ * app); null when it is not among the answers.
+ */
+export function useMarketItem(id: string | null, storeId: string | undefined, title: string | undefined) {
+  return useQuery({
+    queryKey: ["market-item", id],
+    enabled: !!id && !!storeId && !!title,
+    staleTime: MARKET_STALE_MS,
+    queryFn: async () => (await marketBrowse({ storeId: storeId!, subcategoryId: null, sort: "discount", page: 0, query: title })).find((it) => it.id === id) ?? null,
+  });
+}
+
 /** Active deals per category: the feed, plus the market catalog products (never in the feed) under "market". */
 export function useCategoryCounts(): Map<string, number> | null {
   const { data: feed } = useFeed();

@@ -35,6 +35,9 @@ function prefixed(lang: Lang): Paths {
     stores: p + paths.stores,
     saved: p + paths.saved,
     profile: p + paths.profile,
+    compareList: (q) => p + paths.compareList(q),
+    compare: (q) => p + paths.compare(q),
+    product: (url: string) => p + paths.product(url),
   } as Paths;
 }
 

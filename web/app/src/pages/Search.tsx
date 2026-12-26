@@ -1,10 +1,12 @@
 import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Browse } from "../components/Browse";
+import { SearchCompare } from "../components/Compare";
 import { Crumbs } from "../components/Crumbs";
 import { MarketResults } from "../components/MarketBrowse";
 import { EmptyState, SkeletonGrid } from "../components/States";
 import { StoreLogo } from "../components/StoreLogo";
+import { useSearchCompare } from "../data/compare-queries";
 import { useFeed, useMarketSearch, useSearch } from "../data/queries";
 import { mergeStoreDeals } from "../lib/search-ranking";
 import { matchStoresByName } from "../lib/search-match";
@@ -23,6 +25,7 @@ export function SearchPage() {
   const feed = useFeed();
   const search = useSearch(term);
   const market = useMarketSearch(term);
+  const compare = useSearchCompare(term);
   const paths = usePaths();
   const { t } = useT();
   usePageTitle(q ? t("search.title", { q }) : t("search.all"));
@@ -47,7 +50,7 @@ export function SearchPage() {
   const sortLabel = SORTS.some((s) => s.key === sort) ? t(`sort.${sort}`) : undefined;
   const few = !!q && !!items && items.length < FEW_DEALS;
   const marketFound = !!q && !!market.data?.pages.some((p) => p.length > 0);
-  const corrected = q && search.data?.items.length === 0 && !marketFound ? search.data.corrected : null;
+  const corrected = q && search.data?.items.length === 0 && !marketFound && !compare ? search.data.corrected : null;
 
   return (
     <div className="shell">
@@ -74,12 +77,13 @@ export function SearchPage() {
           </div>
         )}
       </header>
+      {q && compare && <SearchCompare q={term} found={compare} />}
       {few && market.isPending ? (
         <SkeletonGrid count={8} />
       ) : (
         <>
           {few && <MarketResults search={market} />}
-          {!(marketFound && items?.length === 0) && (
+          {!((marketFound || compare) && items?.length === 0) && (
             <Browse
               items={items}
               isError={q ? search.isError : feed.isError}

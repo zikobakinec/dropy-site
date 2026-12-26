@@ -1,11 +1,12 @@
 import { Clock, ImageOff } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useMarketBrowse, useMarketOverview, useMarketSearch, useStores, useSubcategories } from "../data/queries";
 import type { MarketItem, MarketSort } from "../data/market";
-import { useT } from "../i18n";
+import { usePaths, useT } from "../i18n";
 import { timeLeft } from "../lib/campaign";
 import { thumbUrl } from "../lib/image-url";
+import { CompareLine } from "./CompareLine";
 import { LoadMore } from "./LoadMore";
 import { StoreLogo } from "./StoreLogo";
 import { ErrorState, SkeletonGrid } from "./States";
@@ -13,13 +14,14 @@ import { ErrorState, SkeletonGrid } from "./States";
 const SORTS: MarketSort[] = ["discount", "price", "ending"];
 
 function MarketCard({ item, store }: { item: MarketItem; store?: { name: string; logoUrl?: string } }) {
-  const { t, lang } = useT();
+  const { lang } = useT();
+  const paths = usePaths();
   const [src, setSrc] = useState(() => thumbUrl(item.imageUrl, "card"));
   const left = timeLeft({ endsAt: item.endsAt, endDateEstimated: false }, Date.now(), lang);
   const tag = item.discountPct ? `-${item.discountPct}%` : item.rangeLabel;
   return (
     <article className="deal-card" title={item.conditions}>
-      {item.sourceUrl && <a className="cover" href={item.sourceUrl} target="_blank" rel="noopener nofollow" aria-label={t("market.openAria", { title: item.title })} />}
+      <Link className="cover" to={paths.product(`deal:${item.id}`)} aria-label={`${item.title}${store ? `, ${store.name}` : ""}`} />
       <div className="deal-media">
         {src ? (
           <img src={src} alt="" loading="lazy" decoding="async" width={520} height={520} onError={() => setSrc((cur) => (cur && cur !== item.imageUrl ? item.imageUrl : undefined))} />
@@ -42,12 +44,13 @@ function MarketCard({ item, store }: { item: MarketItem; store?: { name: string;
           {item.price && <b className="num">{item.price}</b>}
           {item.oldPrice && item.oldPrice !== item.price && <s className="num">{item.oldPrice}</s>}
         </div>
-        <div className="deal-meta">
+        <div className="deal-foot">
+          <CompareLine dealId={item.id} />
           {left && (
-            <>
+            <div className="deal-meta">
               <Clock aria-hidden="true" />
               {left}
-            </>
+            </div>
           )}
         </div>
       </div>
