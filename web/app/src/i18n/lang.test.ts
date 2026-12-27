@@ -45,7 +45,7 @@ describe("dictionaries", () => {
     }
   });
   it("fills placeholders", () => {
-    expect(translate("ru", "f.show", { n: 5 })).toBe("Показать скидки: 5");
+    expect(translate("ru", "b.show", { count: 5 })).toBe("Показать товары: 5");
     expect(translate("en", "left.days", { n: 3 })).toBe("3 days left");
   });
 });

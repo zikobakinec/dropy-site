@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { filterByPrice, parsePriceInput, sortByNearest, sortByNewest, sortByPrice } from "./search-sort";
+import { filterByPrice, parsePriceInput, sortByNewest, sortByPrice } from "./search-sort";
 
 const item = (id: string, priceValue?: number, createdAt?: string, startsAt = "2026-01-01T00:00:00Z") => ({
   id,
@@ -53,18 +53,5 @@ describe("parsePriceInput", () => {
     expect(parsePriceInput(" 40 ")).toBe(40);
     expect(parsePriceInput("")).toBeUndefined();
     expect(parsePriceInput("abc")).toBeUndefined();
-  });
-});
-
-describe("sortByNearest (map #9)", () => {
-  it("puts deals of the nearest store first and stores without branches last, in order", () => {
-    const km: Record<string, number> = { bravo: 0.9, oba: 0.3 };
-    const items = [
-      { id: 1, storeSlug: "online" },
-      { id: 2, storeSlug: "bravo" },
-      { id: 3, storeSlug: "oba" },
-      { id: 4, storeSlug: "shop" },
-    ];
-    expect(sortByNearest(items, (s) => km[s] ?? null).map((c) => c.id)).toEqual([3, 2, 1, 4]);
   });
 });

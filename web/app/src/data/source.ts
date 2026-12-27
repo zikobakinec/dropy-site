@@ -2,11 +2,8 @@
 // fixtures when VITE_DATA=fixtures. Every screen goes through this one object.
 import { detailSelect, feedSelect, mapCampaignRow, type Campaign, type CampaignRow } from "../lib/campaign";
 import { FEED_URL } from "./config";
-import { ApiError, restGet, rpc } from "./rest";
+import { ApiError, restGet } from "./rest";
 import { mapCategory, mapStore, mapSubcategory, sortCategories, type Category, type CategoryRow, type Store, type StoreRow, type Subcategory, type SubcategoryRow } from "./types";
-
-export type RankedHit = { campaign_id: string; rank: number; corrected?: string | null };
-export type SearchAnswer = { items: (Campaign & { searchTier?: number })[]; corrected: string | null };
 
 export interface DataSource {
   feed(): Promise<Campaign[]>;
@@ -15,16 +12,11 @@ export interface DataSource {
   stores(): Promise<Store[]>;
   store(slug: string): Promise<Store | null>;
   deal(id: string): Promise<Campaign | null>;
-  search(terms: string[], feed: Campaign[] | undefined): Promise<SearchAnswer>;
-  storeDeals(storeId: string): Promise<Campaign[]>;
   /** Deals by id whether or not they have ended (the saved list shows ended ones too). */
   byIds(ids: string[]): Promise<Campaign[]>;
 }
 
 const STORE_SELECT = "id,slug,name,short_name,description,is_partner,followers_count,logo_url,website_url,online_only,address,categories(slug)";
-const PAGE = 500;
-// The RPC needs a number; the app passes one far above the live catalog (no cap).
-const SEARCH_LIMIT = 100_000;
 const ID_CHUNK = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,32 +54,16 @@ function mapShared(rows: CampaignRow[]): Campaign[] {
   return m;
 }
 
-async function campaignsByIds(ids: string[], approvedOnly = true): Promise<CampaignRow[]> {
+/** Ended deals too: the saved list shows them. */
+async function campaignsByIds(ids: string[]): Promise<CampaignRow[]> {
   const chunks: string[][] = [];
   for (let i = 0; i < ids.length; i += ID_CHUNK) chunks.push(ids.slice(i, i + ID_CHUNK));
   const pages = await Promise.all(
     chunks.map((chunk) =>
-      restGet<CampaignRow[]>("campaigns", { select: restSelect(feedSelect()), id: `in.(${chunk.join(",")})`, ...(approvedOnly ? { status: "eq.approved" } : {}) }),
+      restGet<CampaignRow[]>("campaigns", { select: restSelect(feedSelect()), id: `in.(${chunk.join(",")})` }),
     ),
   );
   return pages.flat();
-}
-
-/** Server-ranked search (the app's search_campaigns_corrected): cards from the feed, missing ones by id. */
-export async function liveSearch(terms: string[], feed: Campaign[] | undefined): Promise<SearchAnswer> {
-  const hits = (await rpc<RankedHit[] | null>("search_campaigns_corrected", { p_queries: terms, p_limit: SEARCH_LIMIT })) ?? [];
-  const corrected = hits[0]?.corrected || null;
-  if (hits.length === 0) return { items: [], corrected };
-  const tiers = new Map(hits.map((h) => [h.campaign_id, Math.floor(h.rank)]));
-  const byId = new Map<string, Campaign>();
-  for (const c of feed ?? []) if (tiers.has(c.id)) byId.set(c.id, c);
-  const missing = hits.map((h) => h.campaign_id).filter((id) => !byId.has(id));
-  if (missing.length) for (const row of await campaignsByIds(missing)) byId.set(row.id, mapCampaignRow(row));
-  const items = hits
-    .map((h) => byId.get(h.campaign_id))
-    .filter((c): c is Campaign => c != null)
-    .map((c) => ({ ...c, searchTier: tiers.get(c.id) }));
-  return { items, corrected };
 }
 
 const live: DataSource = {
@@ -115,28 +91,9 @@ const live: DataSource = {
     const rows = await restGet<CampaignRow[]>("campaigns", { select: restSelect(detailSelect()), id: `eq.${id}`, limit: "1" });
     return rows[0] ? mapCampaignRow(rows[0]) : null;
   },
-  search: liveSearch,
-  async storeDeals(storeId) {
-    const rows: CampaignRow[] = [];
-    const nowIso = new Date().toISOString();
-    for (let offset = 0; ; offset += PAGE) {
-      const page = await restGet<CampaignRow[]>("campaigns", {
-        select: restSelect(feedSelect()),
-        status: "eq.approved",
-        store_id: `eq.${storeId}`,
-        end_date: `gte.${nowIso}`,
-        order: "created_at.desc,id.asc",
-        limit: String(PAGE),
-        offset: String(offset),
-      });
-      rows.push(...page);
-      if (page.length < PAGE) break;
-    }
-    return rows.map(mapCampaignRow);
-  },
   async byIds(ids) {
     const valid = ids.filter(isUuid);
-    return valid.length ? (await campaignsByIds(valid, false)).map(mapCampaignRow) : [];
+    return valid.length ? (await campaignsByIds(valid)).map(mapCampaignRow) : [];
   },
 };
 
@@ -156,8 +113,6 @@ export const source: DataSource = import.meta.env.VITE_DATA === "fixtures"
       stores: () => fixtures().then((s) => s.stores()),
       store: (slug) => fixtures().then((s) => s.store(slug)),
       deal: (id) => fixtures().then((s) => s.deal(id)),
-      search: (terms, feed) => fixtures().then((s) => s.search(terms, feed)),
-      storeDeals: (id) => fixtures().then((s) => s.storeDeals(id)),
       byIds: (ids) => fixtures().then((s) => s.byIds(ids)),
     }
   : live;

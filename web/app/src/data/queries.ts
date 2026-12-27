@@ -1,16 +1,13 @@
 // TanStack Query hooks over data/source.ts. One shared feed query, like the
 // app: every screen reads ["campaigns"] and slices it.
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Campaign } from "../lib/campaign";
-import { normalizeAzText, synonymsFor } from "../lib/search-match";
 import { source } from "./source";
 import { useLang } from "../i18n";
 import { localizeCategoryName, localizeSubcategoryName } from "../i18n/category-names";
 import type { Lang } from "../i18n/lang";
 import type { Category, Subcategory } from "./types";
-import { MARKET_PAGE_SIZE, marketBrowse, marketOverview, type MarketSort } from "./market";
-import { countByCategory } from "../lib/home";
+import { marketBrowse, marketOverview } from "./market";
 
 // Names come from the database in Azerbaijani; Russian and English from the
 // app's table (i18n/category-names.ts). One cached query, named per page language.
@@ -28,8 +25,9 @@ const subcategoryNames: Record<Lang, (rows: Subcategory[]) => Subcategory[]> = {
 const FEED_STALE_MS = 5 * 60_000;
 const TAXONOMY_STALE_MS = 60 * 60_000;
 
-export function useFeed() {
-  return useQuery({ queryKey: ["campaigns"], queryFn: () => source.feed(), staleTime: FEED_STALE_MS });
+/** Every deal at once: a big download, so a page that can do without it says so. */
+export function useFeed({ enabled = true }: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: ["campaigns"], queryFn: () => source.feed(), staleTime: FEED_STALE_MS, enabled });
 }
 
 export function useCategories() {
@@ -66,10 +64,6 @@ export function useDeal(id: string) {
   });
 }
 
-export function useStoreDeals(storeId: string | undefined) {
-  return useQuery({ queryKey: ["store-deals", storeId], queryFn: () => source.storeDeals(storeId!), enabled: !!storeId, staleTime: 0 });
-}
-
 /** Saved deals by id, ended ones included; cards already in the feed are not fetched again. */
 export function useDealsByIds(ids: string[]) {
   const feed = useFeed().data;
@@ -86,48 +80,10 @@ export function useDealsByIds(ids: string[]) {
   });
 }
 
-/** Server search for `q` (already debounced by the caller). Terms include the app's synonyms. */
-export function useSearch(q: string) {
-  const feed = useFeed().data;
-  const term = q.trim();
-  const terms = useMemo(() => synonymsFor(normalizeAzText(term)), [term]);
-  return useQuery({
-    queryKey: ["search", term],
-    queryFn: () => source.search(terms, feed),
-    enabled: term.length > 0,
-    placeholderData: keepPreviousData,
-  });
-}
-
 const MARKET_STALE_MS = 10 * 60_000;
 
 export function useMarketOverview() {
   return useQuery({ queryKey: ["market-overview"], queryFn: marketOverview, staleTime: MARKET_STALE_MS });
-}
-
-export function useMarketBrowse(storeId: string | null, subcategoryId: string | null, sort: MarketSort, enabled = true) {
-  return useInfiniteQuery({
-    queryKey: ["market-browse", storeId, subcategoryId, sort],
-    enabled,
-    staleTime: MARKET_STALE_MS,
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) => marketBrowse({ storeId, subcategoryId, sort, page: pageParam }),
-    getNextPageParam: (last, pages) => (last.length < MARKET_PAGE_SIZE ? undefined : pages.length),
-  });
-}
-
-/** Market products found by the words typed in the search box (the app's market shelf), best match first. */
-export function useMarketSearch(q: string) {
-  const query = q.trim();
-  return useInfiniteQuery({
-    queryKey: ["market-search", query],
-    enabled: query.length > 0,
-    staleTime: MARKET_STALE_MS,
-    placeholderData: keepPreviousData,
-    initialPageParam: 0,
-    queryFn: ({ pageParam }) => marketBrowse({ storeId: null, subcategoryId: null, sort: "discount", page: pageParam, query }),
-    getNextPageParam: (last, pages) => (last.length < MARKET_PAGE_SIZE ? undefined : pages.length),
-  });
 }
 
 /**
@@ -140,18 +96,6 @@ export function useMarketItem(id: string | null, storeId: string | undefined, ti
     queryKey: ["market-item", id],
     enabled: !!id && !!storeId && !!title,
     staleTime: MARKET_STALE_MS,
-    queryFn: async () => (await marketBrowse({ storeId: storeId!, subcategoryId: null, sort: "discount", page: 0, query: title })).find((it) => it.id === id) ?? null,
+    queryFn: async () => (await marketBrowse({ storeId: storeId!, query: title! })).find((it) => it.id === id) ?? null,
   });
-}
-
-/** Active deals per category: the feed, plus the market catalog products (never in the feed) under "market". */
-export function useCategoryCounts(): Map<string, number> | null {
-  const { data: feed } = useFeed();
-  const { data: market } = useMarketOverview();
-  return useMemo(() => {
-    if (!feed) return null;
-    const counts = countByCategory(feed);
-    if (market?.total) counts.set("market", (counts.get("market") ?? 0) + market.total);
-    return counts;
-  }, [feed, market]);
 }

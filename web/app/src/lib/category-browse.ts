@@ -1,62 +1,60 @@
 // Copied from dropy-aqreqator apps/mobile/src/lib/category-browse.ts so the site lists, sorts and
 // searches exactly like the app. Keep the two in step when one changes.
 
-// Browsing one big store inside a category (user, 2026-12-03: Elektronika →
-// Baku Electronics was one flat list of 162 phones, laptops and fridges —
-// "1 məhsula görə 100-lərlə məhsula baxmaq məcburiyyəti"). Same pattern as
-// Trendyol / Wolt / Amazon store pages: the store's deals split into product
-// type sections (a few cards each + "Hamısına bax"), a search box that looks
-// only inside what is on screen, and price sort / price range.
+// Finding a title by what is typed, on the device itself.
 
-import { normalizeAzText, synonymsFor } from "./search-match";
-import { isDigerSubcategorySlug, isInDigerRemainder, namedSubcategorySlugs, visibleSubcategories } from "./subcategory-remainder";
+import { foldWords, normalizeAzText, synonymsFor } from "./search-match";
 
 function words(s: string): string[] {
   return normalizeAzText(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
 
-/**
- * True when every word typed matches the start of a word in the title
- * ("xiao 12" finds "Smartfon Xiaomi 18 Pro 12GB"). Known synonyms count
- * ("telefon" finds "Smartfon …"). An empty query matches everything.
- */
-export function matchesQuery(title: string, query: string): boolean {
-  const q = words(query);
-  if (q.length === 0) return true;
-  const titleWords = words(title);
-  const titleText = ` ${titleWords.join(" ")} `;
-  return q.every((term) =>
+/** Every term (or a synonym) starts a word of the line; 4+ letters may stand inside one. */
+function fits(line: string, terms: string[], spell: (s: string) => string): boolean {
+  return terms.every((term) =>
     synonymsFor(term).some((syn) => {
-      const s = normalizeAzText(syn);
+      const s = spell(syn);
       // multi-word synonyms ("dodaq boyası") match as a phrase
-      if (s.includes(" ")) return titleText.includes(` ${s}`);
-      return titleWords.some((w) => w.startsWith(s) || (s.length >= 4 && w.includes(s)));
+      return line.includes(` ${s}`) || (s.length >= 4 && !s.includes(" ") && line.includes(s));
     }),
   );
 }
 
-export type SubSection<C> = { slug: string; name: string; campaigns: C[] };
+// A title's words, as written and folded, kept: the same few thousand titles
+// are compared on every letter typed.
+const titleLines = new Map<string, { written: string; folded?: string }>();
+function linesOf(title: string) {
+  let line = titleLines.get(title);
+  if (!line) {
+    if (titleLines.size > 30_000) titleLines.clear();
+    line = { written: ` ${words(title).join(" ")} ` };
+    titleLines.set(title, line);
+  }
+  return line;
+}
+
+let lastQuery: { query: string; terms: string[]; folded: string[] } | null = null;
 
 /**
- * One store's deals split by product type, busiest first and the catch-alls
- * ("Mağaza kampaniyaları", "Digər") last — the order of the chips above.
- * Returns an empty list when there is nothing to split (one type only, or
- * subcategories not loaded yet): the caller then shows the plain list.
+ * True when every word typed matches the start of a word in the title
+ * ("xiao 12" finds "Smartfon Xiaomi 18 Pro 12GB"), as written or however it
+ * is spelled ("iphone17", "s 25", "planset" — see foldWords). Typed with
+ * Azerbaijani letters it means exactly them: "çan" is not "can", "süd" is not
+ * "suda". Known synonyms count ("telefon" finds "Smartfon …"). An empty query
+ * matches everything.
  */
-export function groupBySubcategory<C extends { subcategorySlug?: string | null }>(
-  campaigns: C[],
-  subcategories: { slug: string; name: string }[],
-): SubSection<C>[] {
-  if (subcategories.length === 0) return [];
-  const named = namedSubcategorySlugs(subcategories);
-  const sections = visibleSubcategories(subcategories, campaigns).map(({ sub }) => ({
-    slug: sub.slug,
-    name: sub.name,
-    campaigns: isDigerSubcategorySlug(sub.slug)
-      ? campaigns.filter((c) => isInDigerRemainder(c.subcategorySlug, named))
-      : campaigns.filter((c) => c.subcategorySlug === sub.slug),
-  }));
-  return sections.length > 1 ? sections : [];
+export function matchesQuery(title: string, query: string): boolean {
+  if (lastQuery?.query !== query) {
+    const exact = /[əöüçşğ]/.test(normalizeAzText(query));
+    lastQuery = { query, terms: words(query), folded: exact ? [] : foldWords(query).split(" ").filter(Boolean) };
+  }
+  const { terms, folded } = lastQuery;
+  if (terms.length === 0) return true;
+  const line = linesOf(title);
+  if (fits(line.written, terms, normalizeAzText)) return true;
+  if (folded.length === 0) return false;
+  line.folded ??= ` ${foldWords(title)} `;
+  return fits(line.folded, folded, foldWords);
 }
 
 /** "≤ 10 ₼", "10–50 ₼", "1000+ ₼" for a price preset. */

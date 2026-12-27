@@ -1,14 +1,11 @@
 // Market catalog products (supermarket PDF catalogs, Bazarstore's product
 // list). As in the app (apps/mobile/src/hooks/use-market-items.ts) they are
-// never in the feed: counts come from market_overview(), products page by page
-// from market_browse() (migration 0091).
+// never in the feed: counts come from market_overview(), the lists from
+// browse() with every other card (data/browse.ts), one product from market_browse().
 import { formatPrice } from "../lib/format-price";
 import { rpc } from "./rest";
 
-export type MarketSort = "discount" | "price" | "ending";
-export const MARKET_PAGE_SIZE = 40;
-
-type MarketItemRow = {
+export type MarketItemRow = {
   id: string;
   store_id: string;
   subcategory_slug: string | null;
@@ -100,15 +97,9 @@ export async function marketOverview(): Promise<MarketOverview> {
   return summarize(await rpc<CountRow[]>("market_overview", {}));
 }
 
-export async function marketBrowse(p: { storeId: string | null; subcategoryId: string | null; sort: MarketSort; page: number; query?: string }): Promise<MarketItem[]> {
+/** A market's own products by name, best match first. */
+export async function marketBrowse(p: { storeId: string; query: string }): Promise<MarketItem[]> {
   if (OFF) return [];
-  const rows = await rpc<MarketItemRow[]>("market_browse", {
-    p_store_id: p.storeId,
-    p_subcategory_id: p.subcategoryId,
-    p_sort: p.sort,
-    p_query: p.query || null,
-    p_page: p.page,
-    p_page_size: MARKET_PAGE_SIZE,
-  });
+  const rows = await rpc<MarketItemRow[]>("market_browse", { p_store_id: p.storeId, p_subcategory_id: null, p_sort: "discount", p_query: p.query, p_page: 0, p_page_size: 40 });
   return rows.map(mapMarketItem);
 }
