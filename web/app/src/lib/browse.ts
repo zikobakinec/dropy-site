@@ -24,15 +24,13 @@ export type Filters = Record<ListKey, string[]> & {
   price: PriceRange;
   /** At least this many percent off; 0 = any. */
   pct: number;
-  /** Added in the last so many days; 0 = any. */
-  days: number;
   /** Only what is the cheapest among the shops that sell it. */
   cheapest: boolean;
   /** Only what got cheaper in the last week. */
   drop: boolean;
 };
 
-export const NO_FILTERS: Filters = { cat: [], sub: [], type: [], brand: [], store: [], attrs: {}, price: {}, pct: 0, days: 0, cheapest: false, drop: false };
+export const NO_FILTERS: Filters = { cat: [], sub: [], type: [], brand: [], store: [], attrs: {}, price: {}, pct: 0, cheapest: false, drop: false };
 
 const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -51,10 +49,10 @@ export function toggleAttr(f: Filters, key: string, value: string): Filters {
 }
 
 /** A group of the filter page: a named list, one feature ("attr:reng"), or one of the single choices. */
-export type Group = ListKey | "price" | "pct" | "days" | Switch | `attr:${string}`;
+export type Group = ListKey | "price" | "pct" | Switch | `attr:${string}`;
 /** Groups that are only on or off. */
 export type Switch = "cheapest" | "drop";
-const single = (g: Group): g is "price" | "pct" | "days" | Switch => g === "price" || g === "pct" || g === "days" || g === "cheapest" || g === "drop";
+const single = (g: Group): g is "price" | "pct" | Switch => g === "price" || g === "pct" || g === "cheapest" || g === "drop";
 const attrOf = (g: Group) => (g.startsWith("attr:") ? g.slice(5) : null);
 
 export function groupValues(f: Filters, group: Group): string[] {
@@ -85,7 +83,6 @@ export function applied(f: Filters): Applied[] {
     ...Object.entries(f.attrs).flatMap(([k, values]) => values.map((value): Applied => ({ group: `attr:${k}`, value }))),
     ...(hasPriceRange(f.price) ? [{ group: "price" } as const] : []),
     ...(f.pct > 0 ? [{ group: "pct" } as const] : []),
-    ...(f.days > 0 ? [{ group: "days" } as const] : []),
     ...(f.cheapest ? [{ group: "cheapest" } as const] : []),
     ...(f.drop ? [{ group: "drop" } as const] : []),
   ];
@@ -103,7 +100,6 @@ export function toRpc(f: Filters): Record<string, unknown> {
   if (attrs.length > 0) out.attrs = Object.fromEntries(attrs.map(([k, v]) => [k, [...v].sort()]));
   if (hasPriceRange(f.price)) out.price = [f.price.min ?? null, f.price.max ?? null];
   if (f.pct > 0) out.pct = f.pct;
-  if (f.days > 0) out.days = f.days;
   if (f.cheapest) out.cheapest = true;
   if (f.drop) out.drop = true;
   return out;
@@ -119,11 +115,10 @@ export type Facets = {
   attrs: { k: string; o: Value[] }[];
   price: { min: number | null; max: number | null; n: number }[] | null;
   pct: { v: number; n: number }[];
-  days: { v: number; n: number }[];
   cheapest: number;
   drop: number;
 };
-const NO_FACETS: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [], days: [], cheapest: 0, drop: 0 };
+const NO_FACETS: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [], cheapest: 0, drop: 0 };
 
 export function facetValues(facets: Facets, group: Group): Value[] {
   const attr = attrOf(group);
@@ -146,9 +141,8 @@ export function offeredKinds(f: Filters, facets: Facets | null): Value[] {
 }
 
 /** A filter one tap away, over the list: what most people look for in a list of deals. */
-export type Quick = { group: Switch | "pct" | "days"; n: number; filters: Filters };
+export type Quick = { group: Switch | "pct"; n: number; filters: Filters };
 const QUICK_PCT = 50;
-const QUICK_DAYS = 3;
 
 /** Those that would leave some of the cards, but not all of them. */
 export function quickFilters(f: Filters, facets: Facets | null, total: number): Quick[] {
@@ -158,7 +152,6 @@ export function quickFilters(f: Filters, facets: Facets | null, total: number): 
     { group: "drop", n: f.drop ? 0 : facets.drop, filters: { ...f, drop: true } },
     { group: "cheapest", n: f.cheapest ? 0 : facets.cheapest, filters: { ...f, cheapest: true } },
     { group: "pct", n: f.pct > 0 ? 0 : of(facets.pct, QUICK_PCT), filters: { ...f, pct: QUICK_PCT } },
-    { group: "days", n: f.days > 0 ? 0 : of(facets.days, QUICK_DAYS), filters: { ...f, days: QUICK_DAYS } },
   ];
   return all.filter((q) => q.n > 0 && q.n < total);
 }
@@ -201,8 +194,6 @@ function counted(cards: Campaign[], key: (c: Campaign) => string | undefined): V
   return [...n].map(([v, count]) => ({ v, n: count })).sort((a, b) => b.n - a.n || (a.v < b.v ? -1 : 1));
 }
 
-const DAY = 86_400_000;
-
 /**
  * The same page from the feed, for when the server's list cannot be reached:
  * without types, brands and features, which only the server knows.
@@ -216,7 +207,6 @@ export function localPage(deals: Campaign[], ask: { query: string; filters: Filt
     ...(f.sub.length > 0 && { sub: (c: Campaign) => f.sub.includes(c.subcategorySlug ?? "") }),
     ...(f.store.length > 0 && { store: (c: Campaign) => f.store.includes(c.storeSlug) }),
     ...(f.pct > 0 && { pct: (c: Campaign) => discountPercent(c) >= f.pct }),
-    ...(f.days > 0 && { days: (c: Campaign) => now - Date.parse(c.createdAt ?? c.startsAt) <= f.days * DAY }),
   };
   const priced = filterByPrice(live, f.price);
   /** Cards that pass everything but the given groups. */
@@ -311,7 +301,6 @@ export function readUrl(params: URLSearchParams): { filters: Filters; sort: Brow
       attrs,
       price: { min: parsePriceInput(params.get("min") ?? ""), max: parsePriceInput(params.get("max") ?? "") },
       pct: whole(params.get("endirim"), 99),
-      days: whole(params.get("gun"), 30),
       cheapest: params.get("ucuz") === "1",
       drop: params.get("dusen") === "1",
     },
@@ -333,7 +322,6 @@ export function writeUrl(params: URLSearchParams, f: Filters, sort: BrowseSort |
   if (f.price.min != null) out.set("min", String(f.price.min));
   if (f.price.max != null) out.set("max", String(f.price.max));
   set("endirim", f.pct);
-  set("gun", f.days);
   set("ucuz", f.cheapest ? 1 : null);
   set("dusen", f.drop ? 1 : null);
   set("sort", sort && SORT_URL[sort]);

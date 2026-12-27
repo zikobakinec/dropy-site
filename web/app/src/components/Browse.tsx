@@ -2,7 +2,7 @@
 // counts beside it (on a phone in a sheet), what is chosen and the order over
 // it. The choices live in the address, so a page can be shared and gone back to.
 import { Checkbox, Dialog } from "radix-ui";
-import { BadgePercent, Check, ChevronDown, Search, SlidersHorizontal, Sparkles, TrendingDown, Trophy, X } from "lucide-react";
+import { BadgePercent, Check, ChevronDown, Search, SlidersHorizontal, TrendingDown, Trophy, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useBrowse, type Browsed } from "../data/browse-queries";
@@ -236,17 +236,6 @@ function FilterPanel({ shelf, names, closed = false }: { shelf: Shelf; names: Fi
           </div>
         </Group>
       )}
-      {((facets?.days.length ?? 0) > 0 || f.days > 0) && (
-        <Group name="days" title={t("b.group.days")} startOpen={closed} chosen={f.days > 0 ? names.daysName(f.days) : ""}>
-          <div className="chip-set">
-            {(facets?.days ?? []).map((x) => (
-              <button key={x.v} type="button" aria-pressed={f.days === x.v} className="chip" onClick={() => set({ ...f, days: f.days === x.v ? 0 : x.v })}>
-                {names.daysName(x.v)} <span className="num">{num(x.n)}</span>
-              </button>
-            ))}
-          </div>
-        </Group>
-      )}
       {(["drop", "cheapest"] as const).map(
         (g) =>
           ((facets?.[g] ?? 0) > 0 || f[g]) && (
@@ -264,7 +253,7 @@ function FilterPanel({ shelf, names, closed = false }: { shelf: Shelf; names: Fi
   );
 }
 
-const QUICK_ICON = { drop: TrendingDown, cheapest: Trophy, pct: BadgePercent, days: Sparkles };
+const QUICK_ICON = { drop: TrendingDown, cheapest: Trophy, pct: BadgePercent };
 
 type Props = {
   shelf: Shelf;
@@ -383,7 +372,7 @@ export function Browse({ shelf, hidden = [], kinds = false, notice, empty }: Pro
               return (
                 <button key={q.group} type="button" className="chip kind quick" data-quick={q.group} onClick={() => shelf.set(q.filters)}>
                   <Icon aria-hidden="true" />
-                  {q.group === "days" ? t("b.quickNew") : names.appliedName({ group: q.group }, q.filters)} <span className="num">{num(q.n)}</span>
+                  {names.appliedName({ group: q.group }, q.filters)} <span className="num">{num(q.n)}</span>
                 </button>
               );
             })}

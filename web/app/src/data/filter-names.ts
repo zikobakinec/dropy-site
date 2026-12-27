@@ -6,7 +6,7 @@ import { priceRangeLabel } from "../lib/category-browse";
 import { typeName } from "./browse-queries";
 import { useCategories, useStores, useSubcategories } from "./queries";
 
-const ATTRS = ["model", "cins", "ekran", "ekrannov", "keyfiyyet", "hz", "yaddas", "ram", "cpu", "gpu", "btu", "kq", "ml", "reng"];
+const ATTRS = ["model", "cins", "ekran", "keyfiyyet", "yaddas", "ram", "cpu", "btu", "reng"];
 
 /** A feature the site does not know yet (the server is newer) has no title: it is not offered. */
 export const knowsGroup = (group: Group) => !group.startsWith("attr:") || ATTRS.includes(group.slice(5));
@@ -31,16 +31,13 @@ export function useFilterNames(facets: Facets | null) {
     return value;
   };
 
-  const daysName = (days: number) => (days === 1 ? t("b.lastDay") : t("b.lastDays", { count: days }));
-
   const appliedName = (a: Applied, f: Filters): string => {
     if (a.value !== undefined) return valueName(a.group, a.value);
     if (a.group === "price") return priceRangeLabel(f.price);
     if (a.group === "pct") return `${f.pct}%+`;
-    if (a.group === "days") return daysName(f.days);
     return groupName(a.group);
   };
 
-  return { groupName, valueName, appliedName, daysName, storeLogo: (slug: string) => shops.get(slug)?.logoUrl };
+  return { groupName, valueName, appliedName, storeLogo: (slug: string) => shops.get(slug)?.logoUrl };
 }
 export type FilterNames = ReturnType<typeof useFilterNames>;

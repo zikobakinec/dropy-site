@@ -18,8 +18,8 @@ describe("filters", () => {
   });
 
   it("every choice is a chip that takes itself off", () => {
-    const f = chosen({ type: ["iphone"], attrs: { reng: ["qara", "ag"] }, price: { min: 100 }, pct: 30, days: 3, cheapest: true, drop: true });
-    expect(applied(f)).toHaveLength(8);
+    const f = chosen({ type: ["iphone"], attrs: { reng: ["qara", "ag"] }, price: { min: 100 }, pct: 30, cheapest: true, drop: true });
+    expect(applied(f)).toHaveLength(7);
     expect(applied(f).reduce(removeApplied, f)).toEqual(NO_FILTERS);
     expect(toggleIn(NO_FILTERS, "attr:ram", "8").attrs).toEqual({ ram: ["8"] });
   });
@@ -31,11 +31,11 @@ describe("filters", () => {
 });
 
 describe("the address", () => {
-  const full = chosen({ sub: ["telefon"], type: ["iphone"], brand: ["Apple", "Honor"], store: ["a", "b"], attrs: { yaddas: ["128", "256"], reng: ["qara"] }, price: { min: 0, max: 900 }, pct: 30, days: 7, cheapest: true, drop: true });
+  const full = chosen({ sub: ["telefon"], type: ["iphone"], brand: ["Apple", "Honor"], store: ["a", "b"], attrs: { yaddas: ["128", "256"], reng: ["qara"] }, price: { min: 0, max: 900 }, pct: 30, cheapest: true, drop: true });
 
   it("keeps every choice, and the words", () => {
     const url = writeUrl(new URLSearchParams("q=iphone"), full, "price_asc");
-    expect(decodeURIComponent(url.toString())).toBe("q=iphone&alt=telefon&nov=iphone&brend=Apple,Honor&magaza=a,b&x-yaddas=128,256&x-reng=qara&min=0&max=900&endirim=30&gun=7&ucuz=1&dusen=1&sort=priceAsc");
+    expect(decodeURIComponent(url.toString())).toBe("q=iphone&alt=telefon&nov=iphone&brend=Apple,Honor&magaza=a,b&x-yaddas=128,256&x-reng=qara&min=0&max=900&endirim=30&ucuz=1&dusen=1&sort=priceAsc");
     expect(readUrl(url)).toEqual({ filters: full, sort: "price_asc" });
   });
 
@@ -52,8 +52,8 @@ describe("the address", () => {
   });
 
   it("takes no nonsense from it", () => {
-    expect(readUrl(new URLSearchParams("endirim=abc&gun=-4&min=x&sort=nearest&alt=,,&x-reng="))).toEqual({ filters: NO_FILTERS, sort: null });
-    expect(readUrl(new URLSearchParams("endirim=5000&gun=9999")).filters).toMatchObject({ pct: 99, days: 30 });
+    expect(readUrl(new URLSearchParams("endirim=abc&min=x&sort=nearest&alt=,,&x-reng="))).toEqual({ filters: NO_FILTERS, sort: null });
+    expect(readUrl(new URLSearchParams("endirim=5000")).filters).toMatchObject({ pct: 99 });
   });
 
   it("opens a shelf", () => {
@@ -83,7 +83,6 @@ describe("without the server", () => {
     expect(ids(NO_FILTERS, "iphone")).toEqual(["1"]);
     expect(ids(NO_FILTERS)).toEqual(["2", "3", "1"]);
     expect(ids(chosen({ sub: ["telefon"], pct: 20 }))).toEqual(["2"]);
-    expect(ids(chosen({ days: 3 }))).toEqual(["2"]);
     expect(ids(chosen({ price: { max: 1000 } }))).toEqual(["2"]);
   });
 
@@ -107,15 +106,14 @@ it("an offer names its brand once", () => {
 });
 
 describe("filters one tap away", () => {
-  const facets: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [{ v: 20, n: 9 }, { v: 50, n: 4 }], days: [{ v: 3, n: 10 }], cheapest: 0, drop: 2 };
+  const facets: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [{ v: 20, n: 9 }, { v: 50, n: 4 }], cheapest: 0, drop: 2 };
   const names = (f: Filters, total = 10) => quickFilters(f, facets, total).map((q) => q.group);
   it("offers what leaves some of the cards, not none and not all", () => {
     expect(names(NO_FILTERS)).toEqual(["drop", "pct"]);
-    expect(names(NO_FILTERS, 40)).toEqual(["drop", "pct", "days"]);
     expect(quickFilters(NO_FILTERS, null, 10)).toEqual([]);
   });
   it("does not offer what is chosen, or another step of it", () => {
-    expect(names({ ...NO_FILTERS, drop: true, pct: 20 }, 40)).toEqual(["days"]);
+    expect(names({ ...NO_FILTERS, drop: true, pct: 20 }, 40)).toEqual([]);
     const [drop] = quickFilters({ ...NO_FILTERS, brand: ["LG"] }, facets, 10);
     expect(toRpc(drop!.filters)).toEqual({ brand: ["LG"], drop: true });
   });
