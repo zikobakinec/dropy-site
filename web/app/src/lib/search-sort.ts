@@ -11,8 +11,6 @@
 // items with a price first in order, items without a price at the end.
 import { parseMoneyInput } from "./money-input";
 
-export type SortKey = "relevant" | "nearest" | "new" | "priceAsc" | "priceDesc" | "discount" | "ending";
-
 type Sortable = { priceValue?: number; createdAt?: string; startsAt: string };
 
 /** When the card appeared in Dropy; older cached feeds lack createdAt, so fall back to startsAt. */
@@ -32,23 +30,6 @@ export function sortByPrice<T extends Sortable>(items: T[], direction: "asc" | "
   const sign = direction === "asc" ? 1 : -1;
   priced.sort((a, b) => sign * (a.priceValue! - b.priceValue!));
   return [...priced, ...unpriced];
-}
-
-/**
- * "Ən yaxın" (map #9): deals whose store has a branch near you first, by that
- * distance; deals of stores without a known branch (online shops) keep their
- * order at the end. `kmOf` gives a store's nearest-branch distance or null.
- */
-export function sortByNearest<T extends { storeSlug: string }>(items: T[], kmOf: (storeSlug: string) => number | null): T[] {
-  const cache = new Map<string, number | null>();
-  const km = (slug: string) => {
-    if (!cache.has(slug)) cache.set(slug, kmOf(slug));
-    return cache.get(slug)!;
-  };
-  const near = items.filter((c) => km(c.storeSlug) != null);
-  const rest = items.filter((c) => km(c.storeSlug) == null);
-  near.sort((a, b) => km(a.storeSlug)! - km(b.storeSlug)!);
-  return [...near, ...rest];
 }
 
 export type PriceRange = { min?: number; max?: number };
@@ -73,12 +54,3 @@ export function filterByPrice<T extends Sortable>(items: T[], range: PriceRange)
       (range.max == null || c.priceValue <= range.max),
   );
 }
-
-/** One-tap ranges shown in the filter sheet, in manat. */
-export const PRICE_PRESETS: { min?: number; max?: number }[] = [
-  { max: 10 },
-  { min: 10, max: 50 },
-  { min: 50, max: 200 },
-  { min: 200, max: 1000 },
-  { min: 1000 },
-];

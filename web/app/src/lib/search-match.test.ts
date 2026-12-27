@@ -29,27 +29,6 @@ describe("normalizeAzText", () => {
   });
 });
 
-import { isModifierOnlyMatch } from "./search-match";
-
-describe("isModifierOnlyMatch", () => {
-  it("drops a title where the word is only an ingredient or a series name", () => {
-    expect(isModifierOnlyMatch("Grain Water Cleansing Oil (Düyü Ekstraktlı Təmizləyici Yağ)", "Düyü")).toBe(true);
-    expect(isModifierOnlyMatch("Maru-derm Düyü seriyası məhsulları", "düyü")).toBe(true);
-    expect(isModifierOnlyMatch("Çiyələk ətirli şampun", "çiyələk")).toBe(true);
-  });
-
-  it("keeps a title where the word is the product itself", () => {
-    expect(isModifierOnlyMatch("Alemshah Basmati düyü 1750 q", "düyü")).toBe(false);
-    expect(isModifierOnlyMatch("Düyü ekstraktlı krem və düyü 1 kq", "düyü")).toBe(false);
-    expect(isModifierOnlyMatch("Sədəf Doktorskaya kolbasa", "kolbasa")).toBe(false);
-  });
-
-  it("leaves multi-word searches and non-matching titles alone", () => {
-    expect(isModifierOnlyMatch("Düyü ekstraktlı krem", "düyü krem")).toBe(false);
-    expect(isModifierOnlyMatch("Samsung Galaxy", "düyü")).toBe(false);
-  });
-});
-
 describe("matchStoresByName", () => {
   const stores = [
     { name: "A’Fandy Jewelry" },

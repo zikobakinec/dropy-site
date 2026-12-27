@@ -51,38 +51,38 @@ export function normalizeAzText(s: string): string {
   return s.replace(/[İIı]/g, "i").toLowerCase();
 }
 
-// Words that, right after the searched word, mean the product only *contains*
-// it: "Düyü ekstraktlı təmizləyici", "Maru-derm Düyü seriyası" are cosmetics,
-// not rice (user screenshot, 2026-11-18). Normalized (see normalizeAzText).
-const MODIFIER_WORDS = new Set([
-  "ekstrakt", "ekstrakti", "ekstraktli", "ekstraktlı",
-  "seriya", "seriyasi", "seriyali",
-  "etirli", "ətirli", "dadli", "dadlı", "qoxulu",
-  "terkibli", "tərkibli", "esasli", "əsaslı",
-].map((w) => normalizeAzText(w)));
+const FOLDED: Record<string, string> = { ə: "e", ö: "o", ü: "u", ç: "c", ş: "s", ğ: "g" };
+
+/**
+ * One spelling for a typed text and a title (2026-12-22): "iphone17pro" =
+ * "iPhone 17 Pro", "s 25" = "S25", "256 GB" = "256gb", "S25+" = "s25 plus",
+ * "planset" = "Planşet". The server's offer_words() (migration 0190) does the
+ * same; both must agree.
+ */
+export function foldWords(s: string): string {
+  return normalizeAzText(s)
+    .replace(/\u0307/g, "") // the loose dot a lower-cased "İ" leaves behind
+    .replace(/[əöüçşğ]/g, (c) => FOLDED[c]!)
+    .replace(/([a-z0-9])\+(?![0-9])/g, "$1 plus ")
+    .replace(/[^a-z0-9а-яё]+/g, " ")
+    .replace(/([0-9]) ?(?:gb|mm|inch|duym)(?![a-z0-9а-яё])/g, "$1 ")
+    .replace(/([0-9]) tb(?![a-z0-9а-яё])/g, "$1tb")
+    .replace(/([a-z]{3,})([0-9])/g, "$1 $2")
+    .replace(/([0-9])([a-z]{3,})/g, "$1 $2")
+    .replace(/([0-9])fe(?![a-z0-9а-яё])/g, "$1 fe")
+    .replace(/(^| )([asmxg]) ([0-9]{1,3}[a-z]{0,2})(?![a-z0-9а-яё])/g, "$1$2$3")
+    .replace(/(^| )promax(?![a-z0-9а-яё])/g, "$1pro max")
+    .replace(/ +/g, " ")
+    .trim();
+}
 
 function words(s: string): string[] {
   return normalizeAzText(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
 
-/**
- * True when a one-word search appears in the title only as an ingredient or
- * scent ("düyü ekstraktlı", "çiyələk ətirli"), never as the product itself.
- * Multi-word searches are left alone.
- */
-export function isModifierOnlyMatch(title: string, query: string): boolean {
-  const q = words(query);
-  if (q.length !== 1) return false;
-  const term = q[0]!;
-  const w = words(title);
-  let seen = false;
-  for (let i = 0; i < w.length; i++) {
-    if (!w[i]!.startsWith(term)) continue;
-    seen = true;
-    const next = w[i + 1];
-    if (!next || !MODIFIER_WORDS.has(next)) return false;
-  }
-  return seen;
+/** A short list's own search box: "idman" finds "İdman və istirahət", "sexsi" finds "Şəxsi qulluq". */
+export function nameHas(name: string, query: string): boolean {
+  return foldWords(name).includes(foldWords(query));
 }
 
 /** Letters and digits only, as single-space-separated words. */

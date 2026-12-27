@@ -100,7 +100,7 @@ export const CompareTile = memo(function CompareTile({ product }: { product: Com
   );
 });
 
-function CompareTiles({ id, items, to, more }: { id: string; items: ComparedProduct[]; to: string; more?: string }) {
+function CompareTiles({ id, items, to }: { id: string; items: ComparedProduct[]; to: string }) {
   const row = useRow();
   const { t } = useT();
   return (
@@ -112,7 +112,7 @@ function CompareTiles({ id, items, to, more }: { id: string; items: ComparedProd
         </div>
         <div className="section-tools">
           <Link className="link" to={to}>
-            {more ?? t("row.seeAll")}
+            {t("row.seeAll")}
           </Link>
           <RowArrows row={row} label={t("compare.title")} />
         </div>
@@ -126,23 +126,42 @@ function CompareTiles({ id, items, to, more }: { id: string; items: ComparedProd
   );
 }
 
-/** A category's row of the products several stores sell. Nothing when there are none. */
+/** One line to a long list of its own, so that what was asked for starts on the first screen. */
+function CompareLink({ items, to }: { items: ComparedProduct[]; to: string }) {
+  const { t, num } = useT();
+  return (
+    <Link className="compare-link" to={to}>
+      <span className="compare-link-photos" aria-hidden="true">
+        {items.flatMap((p) => (p.imageUrl ? [p.imageUrl] : [])).slice(0, 3).map((url) => (
+          <img key={url} src={thumbUrl(url, "logo")} alt="" width={48} height={48} loading="lazy" decoding="async" />
+        ))}
+      </span>
+      <span className="compare-link-text">
+        <b>{t("compare.title")}</b>
+        <small>{t("compare.shelfNote")}</small>
+      </span>
+      <span className="compare-link-count num">{t("compare.productCount", { count: num(items[0]!.total) })}</span>
+      <ChevronRight aria-hidden="true" />
+    </Link>
+  );
+}
+
+/** A category's way to the products several stores sell. Nothing when there are none. */
 export function CompareShelf({ shelf, sub = null }: { shelf: string; sub?: string | null }) {
   const paths = usePaths();
   const items = useCompareList({ shelf, sub, pageSize: 12 }).data?.pages[0] ?? [];
-  // One or two are no row; the deals' own cards tell of them.
-  if (items.length < 3) return null;
-  return <CompareTiles key={sub ?? ""} id="compare-shelf" items={items} to={paths.compareList({ shelf, sub })} />;
+  // One or two are no list; the deals' own cards tell of them.
+  return items.length < 3 ? null : <CompareLink items={items} to={paths.compareList({ shelf, sub })} />;
 }
 
 /** Above the search results: the product the words name at every store, or the products several stores sell. */
 export function SearchCompare({ q, found }: { q: string; found: NonNullable<ReturnType<typeof useSearchCompare>> }) {
   const paths = usePaths();
-  const { t, num } = useT();
   if (found.kind === "one") return <CompareBlock q={q} {...found} />;
   if (found.items.length === 1) return <ProductBlock productKey={found.items[0]!.key} />;
-  const more = found.total > found.items.length ? `${t("row.seeAll")} (${num(found.total)})` : undefined;
-  return <CompareTiles key={q} id="compare-found" items={found.items} to={paths.compareList({ q })} more={more} />;
+  const to = paths.compareList({ q });
+  // More than one row of them is a list of its own.
+  return found.total > 5 ? <CompareLink items={found.items} to={to} /> : <CompareTiles key={q} id="compare-found" items={found.items} to={to} />;
 }
 
 /** The same block for one product by its key: the only one a search found. */

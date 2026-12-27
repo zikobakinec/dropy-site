@@ -1,10 +1,9 @@
 import { DropdownMenu } from "radix-ui";
-import { Bookmark, ChevronDown, LayoutGrid, Store, UserRound } from "lucide-react";
+import { Bookmark, Store, UserRound } from "lucide-react";
 import { Link, NavLink, useLocation, useMatch, useNavigate } from "react-router";
-import { useCategories, useCategoryCounts } from "../data/queries";
-import { categoryArt } from "../lib/categories";
 import { LANGS, LANG_KEY, switchLang, usePaths, useT, type Lang } from "../i18n";
 import { store } from "../lib/storage";
+import { CategoriesMenu } from "./CategoriesMenu";
 import { SearchBox } from "./SearchBox";
 import type { ReactNode } from "react";
 
@@ -61,40 +60,6 @@ function LangMenu() {
               {LANG_NAMES[l]}
             </DropdownMenu.Item>
           ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
-  );
-}
-
-function CategoriesMenu() {
-  const navigate = useNavigate();
-  const paths = usePaths();
-  const { t } = useT();
-  const { data: categories } = useCategories();
-  const counts = useCategoryCounts();
-  const list = (categories ?? []).filter((c) => !counts || (counts.get(c.slug) ?? 0) > 0);
-  return (
-    <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className="nav-item" aria-label={t("nav.categories")}>
-        <LayoutGrid aria-hidden="true" />
-        <span className="label">{t("nav.categories")}</span>
-        <ChevronDown className="chevron" aria-hidden="true" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content className="menu" align="end" sideOffset={10} collisionPadding={12}>
-          {list.map((c) => {
-            const art = categoryArt(c.icon);
-            return (
-              <DropdownMenu.Item key={c.slug} className="menu-item" onSelect={() => navigate(paths.category(c.slug))}>
-                {art ? <img src={art} alt="" width={36} height={36} loading="lazy" /> : <span className="ph" />}
-                <span>
-                  {c.name}
-                  {counts && <small className="num">{t("count.deals", { n: counts.get(c.slug) ?? 0 })}</small>}
-                </span>
-              </DropdownMenu.Item>
-            );
-          })}
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>

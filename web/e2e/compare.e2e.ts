@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-// «Harada ucuzdur»: the row on a category, the list, one product at every store, and the deal page's block.
-test("category row → one product at every store → its deal", async ({ page }) => {
+// «Harada ucuzdur»: the line on a category, the list, one product at every store, and the deal page's block.
+test("category line → the list → one product at every store → its deal", async ({ page }) => {
   await page.goto("./kateqoriya/elektronika");
-  const row = page.locator(".compare-shelf");
-  await expect(row.getByRole("heading", { name: "Harada ucuzdur" })).toBeVisible();
-  const tile = row.locator(".deal-card").first();
+  await page.locator("main .compare-link").click();
+  await expect(page).toHaveURL(/muqayise\?/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Harada ucuzdur");
+  const tile = page.locator(".deal-grid .deal-card").first();
   const name = (await tile.locator(".deal-title").textContent())!;
   await tile.locator("a.cover").click();
   await expect(page).toHaveURL(/harada-ucuzdur\?k=/);

@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { groupBySubcategory, matchesQuery, priceRangeLabel } from "./category-browse";
+import { describe, expect, it } from "vitest";
+import { matchesQuery, priceRangeLabel } from "./category-browse";
 
 describe("matchesQuery", () => {
   const title = "Smartfon Xiaomi 18 Pro 12GB/256GB White";
@@ -17,35 +17,22 @@ describe("matchesQuery", () => {
     expect(matchesQuery("Ütü Philips", "ÜTÜ")).toBe(true);
     expect(matchesQuery("Televizor Samsung 55", "tv")).toBe(true);
   });
+  it("finds a product however its name is typed", () => {
+    const s25 = "Samsung Galaxy S25 (SM-S931) 12 GB / 128 GB Silver Shadow";
+    for (const q of ["S25", "Samsung s25", "samsung s 25", "s25 128gb", "s25 128 gb", "galaxy s25 12/128"]) expect([q, matchesQuery(s25, q)]).toEqual([q, true]);
+    for (const q of ["s26", "samsung s24", "iphone s25", "s25 256"]) expect([q, matchesQuery(s25, q)]).toEqual([q, false]);
+    expect(matchesQuery("Smartfon Apple iPhone 17 Pro Max 256GB", "iphone17promax")).toBe(true);
+    expect(matchesQuery("Planşet HONOR Pad X7b", "planset")).toBe(true);
+    expect(matchesQuery("Uşaq ayaqqabısı", "usaq ayaqqabi")).toBe(true);
+    // Azerbaijani letters typed on purpose mean exactly them
+    expect(matchesQuery("Dəsmal prag can", "çan")).toBe(false);
+    expect(matchesQuery("Suda oyun üçün top", "süd")).toBe(false);
+    expect(matchesQuery("Çanta TUCANO", "çan")).toBe(true);
+    // a size stays findable by its number
+    expect(matchesQuery("Köynək S 44", "44")).toBe(true);
+  });
   it("does not match the middle of short words", () => {
     expect(matchesQuery("Kondisioner Gree", "on")).toBe(false);
-  });
-});
-
-describe("groupBySubcategory", () => {
-  const subs = [
-    { slug: "el-telefon", name: "Telefonlar" },
-    { slug: "el-noutbuk", name: "Noutbuklar" },
-    { slug: "el-diger", name: "Digər" },
-  ];
-  it("splits busiest first, catch-all last", () => {
-    const items = [
-      { id: 1, subcategorySlug: "el-noutbuk" },
-      { id: 2, subcategorySlug: "el-telefon" },
-      { id: 3, subcategorySlug: "el-telefon" },
-      { id: 4, subcategorySlug: null },
-    ];
-    const g = groupBySubcategory(items, subs);
-    expect(g.map((s) => [s.slug, s.campaigns.length])).toEqual([
-      ["el-telefon", 2],
-      ["el-noutbuk", 1],
-      ["el-diger", 1],
-    ]);
-  });
-  it("returns nothing when one type only or subs not loaded", () => {
-    const items = [{ subcategorySlug: "el-telefon" }];
-    expect(groupBySubcategory(items, subs)).toEqual([]);
-    expect(groupBySubcategory(items, [])).toEqual([]);
   });
 });
 
