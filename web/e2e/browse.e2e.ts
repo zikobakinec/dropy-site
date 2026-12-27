@@ -93,6 +93,7 @@ test("search box: offers while typing, keys, words of before", async ({ page }) 
   await box.click();
   await expect(list.getByRole("option").first()).toHaveAccessibleName(/^Smart/);
   await expect(list).toContainText("Populyar axtarışlar");
+  await expect(list).toContainText("Ən çox baxılanlar");
   await list.getByRole("button", { name: /Smart/ }).first().click();
   await expect(list.getByRole("option", { name: /^Smart/ })).toHaveCount(0);
   await box.press("Escape");
@@ -111,6 +112,17 @@ test("search: a slip is corrected, a kind narrows, nothing found offers words", 
   await page.goto("./axtaris?q=yoxdurbele");
   await page.locator(".empty-words").getByRole("link", { name: "palto" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("«palto»");
+});
+
+test("a filter one tap away narrows the list, stands as a chip and comes off", async ({ page }) => {
+  await page.goto("./kateqoriya/elektronika");
+  const all = await count(page);
+  await page.locator('[data-quick="drop"]').click();
+  await expect(page).toHaveURL(/dusen=1/);
+  await expect.poll(() => count(page)).toBeLessThan(all);
+  await expect(page.locator('[data-quick="drop"]')).toHaveCount(0);
+  await page.locator(".chip.on", { hasText: "Qiyməti düşənlər" }).click();
+  await expect.poll(() => count(page)).toBe(all);
 });
 
 test("deep links open directly", async ({ page }) => {

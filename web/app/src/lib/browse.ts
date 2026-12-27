@@ -28,9 +28,11 @@ export type Filters = Record<ListKey, string[]> & {
   days: number;
   /** Only what is the cheapest among the shops that sell it. */
   cheapest: boolean;
+  /** Only what got cheaper in the last week. */
+  drop: boolean;
 };
 
-export const NO_FILTERS: Filters = { cat: [], sub: [], type: [], brand: [], store: [], attrs: {}, price: {}, pct: 0, days: 0, cheapest: false };
+export const NO_FILTERS: Filters = { cat: [], sub: [], type: [], brand: [], store: [], attrs: {}, price: {}, pct: 0, days: 0, cheapest: false, drop: false };
 
 const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -49,14 +51,16 @@ export function toggleAttr(f: Filters, key: string, value: string): Filters {
 }
 
 /** A group of the filter page: a named list, one feature ("attr:reng"), or one of the single choices. */
-export type Group = ListKey | "price" | "pct" | "days" | "cheapest" | `attr:${string}`;
+export type Group = ListKey | "price" | "pct" | "days" | Switch | `attr:${string}`;
+/** Groups that are only on or off. */
+export type Switch = "cheapest" | "drop";
+const single = (g: Group): g is "price" | "pct" | "days" | Switch => g === "price" || g === "pct" || g === "days" || g === "cheapest" || g === "drop";
 const attrOf = (g: Group) => (g.startsWith("attr:") ? g.slice(5) : null);
 
 export function groupValues(f: Filters, group: Group): string[] {
   const attr = attrOf(group);
   if (attr) return f.attrs[attr] ?? [];
-  if (group === "price" || group === "pct" || group === "days" || group === "cheapest") return [];
-  return f[group as ListKey];
+  return single(group) ? [] : f[group as ListKey];
 }
 
 export function toggleIn(f: Filters, group: Group, value: string): Filters {
@@ -83,6 +87,7 @@ export function applied(f: Filters): Applied[] {
     ...(f.pct > 0 ? [{ group: "pct" } as const] : []),
     ...(f.days > 0 ? [{ group: "days" } as const] : []),
     ...(f.cheapest ? [{ group: "cheapest" } as const] : []),
+    ...(f.drop ? [{ group: "drop" } as const] : []),
   ];
 }
 
@@ -100,6 +105,7 @@ export function toRpc(f: Filters): Record<string, unknown> {
   if (f.pct > 0) out.pct = f.pct;
   if (f.days > 0) out.days = f.days;
   if (f.cheapest) out.cheapest = true;
+  if (f.drop) out.drop = true;
   return out;
 }
 
@@ -115,13 +121,46 @@ export type Facets = {
   pct: { v: number; n: number }[];
   days: { v: number; n: number }[];
   cheapest: number;
+  drop: number;
 };
-const NO_FACETS: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [], days: [], cheapest: 0 };
+const NO_FACETS: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [], days: [], cheapest: 0, drop: 0 };
 
 export function facetValues(facets: Facets, group: Group): Value[] {
   const attr = attrOf(group);
   if (attr) return facets.attrs.find((a) => a.k === attr)?.o ?? [];
-  return group === "price" || group === "pct" || group === "days" || group === "cheapest" ? [] : facets[group as ListKey];
+  return single(group) ? [] : facets[group as ListKey];
+}
+
+/**
+ * Most of what the words found are mobile phones: those have a comparison of
+ * their own, by model, and are not in the list of products several stores sell.
+ * "telefon" would open that list on the home phones.
+ */
+export const mostlyPhones = (facets: Facets | null, total: number) => (facets?.sub.find((x) => x.v === "elektronika-telefon")?.n ?? 0) > total / 2;
+
+/** The kinds offered over a search: not those of a card or two among hundreds, the filters have them. */
+export function offeredKinds(f: Filters, facets: Facets | null): Value[] {
+  const all = (facets?.type ?? []).filter((x) => x.n > 0);
+  const top = Math.max(...all.map((x) => x.n), 0);
+  return all.filter((x) => x.l && !f.type.includes(x.v) && x.n >= 0.03 * top).slice(0, 10);
+}
+
+/** A filter one tap away, over the list: what most people look for in a list of deals. */
+export type Quick = { group: Switch | "pct" | "days"; n: number; filters: Filters };
+const QUICK_PCT = 50;
+const QUICK_DAYS = 3;
+
+/** Those that would leave some of the cards, but not all of them. */
+export function quickFilters(f: Filters, facets: Facets | null, total: number): Quick[] {
+  if (!facets) return [];
+  const of = (list: { v: number; n: number }[], v: number) => list.find((x) => x.v === v)?.n ?? 0;
+  const all: Quick[] = [
+    { group: "drop", n: f.drop ? 0 : facets.drop, filters: { ...f, drop: true } },
+    { group: "cheapest", n: f.cheapest ? 0 : facets.cheapest, filters: { ...f, cheapest: true } },
+    { group: "pct", n: f.pct > 0 ? 0 : of(facets.pct, QUICK_PCT), filters: { ...f, pct: QUICK_PCT } },
+    { group: "days", n: f.days > 0 ? 0 : of(facets.days, QUICK_DAYS), filters: { ...f, days: QUICK_DAYS } },
+  ];
+  return all.filter((q) => q.n > 0 && q.n < total);
 }
 
 /** A row of the browse RPC: the feed's columns, and a market product's own. */
@@ -221,7 +260,7 @@ export function localTree(deals: Campaign[], cat: string, now: number = Date.now
 }
 
 export type Hint = { t: "type" | "sub" | "cat" | "brand" | "store"; v: string; l?: string; sub?: string; cat?: string; brand?: string; logo?: string };
-export type HintItem = { id: string; title: string; price: number | null; old_price: number | null; market: boolean; store: string; image_url: string | null };
+export type HintItem = { id: string; title: string; price: number | null; old_price: number | null; market: boolean; store: string; slug?: string; image_url: string | null };
 export type Suggestion = { hints: Hint[]; items: HintItem[] };
 
 /** The start of each word that was typed, and the rest that is offered: the rest is what is shown bold. */
@@ -274,6 +313,7 @@ export function readUrl(params: URLSearchParams): { filters: Filters; sort: Brow
       pct: whole(params.get("endirim"), 99),
       days: whole(params.get("gun"), 30),
       cheapest: params.get("ucuz") === "1",
+      drop: params.get("dusen") === "1",
     },
     // "Yalnız bitmək üzrə olanlar" was a filter: what ends first now stands first.
     sort: (sort && URL_SORT[sort]) || (params.get("bitir") === "1" ? "ending" : params.get("msort") === "price" ? "price_asc" : null),
@@ -295,6 +335,7 @@ export function writeUrl(params: URLSearchParams, f: Filters, sort: BrowseSort |
   set("endirim", f.pct);
   set("gun", f.days);
   set("ucuz", f.cheapest ? 1 : null);
+  set("dusen", f.drop ? 1 : null);
   set("sort", sort && SORT_URL[sort]);
   return out;
 }

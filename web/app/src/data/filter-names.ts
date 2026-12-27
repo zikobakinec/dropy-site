@@ -6,7 +6,7 @@ import { priceRangeLabel } from "../lib/category-browse";
 import { typeName } from "./browse-queries";
 import { useCategories, useStores, useSubcategories } from "./queries";
 
-const ATTRS = ["cins", "ekran", "ekrannov", "keyfiyyet", "hz", "yaddas", "ram", "cpu", "gpu", "btu", "kq", "ml", "reng"];
+const ATTRS = ["model", "cins", "ekran", "ekrannov", "keyfiyyet", "hz", "yaddas", "ram", "cpu", "gpu", "btu", "kq", "ml", "reng"];
 
 /** A feature the site does not know yet (the server is newer) has no title: it is not offered. */
 export const knowsGroup = (group: Group) => !group.startsWith("attr:") || ATTRS.includes(group.slice(5));

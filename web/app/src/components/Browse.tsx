@@ -2,7 +2,7 @@
 // counts beside it (on a phone in a sheet), what is chosen and the order over
 // it. The choices live in the address, so a page can be shared and gone back to.
 import { Checkbox, Dialog } from "radix-ui";
-import { Check, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
+import { BadgePercent, Check, ChevronDown, Search, SlidersHorizontal, Sparkles, TrendingDown, Trophy, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { useBrowse, type Browsed } from "../data/browse-queries";
@@ -15,6 +15,8 @@ import {
   applied,
   facetValues,
   groupValues,
+  offeredKinds,
+  quickFilters,
   readUrl,
   removeApplied,
   toRpc,
@@ -245,22 +247,24 @@ function FilterPanel({ shelf, names, closed = false }: { shelf: Shelf; names: Fi
           </div>
         </Group>
       )}
-      {((facets?.cheapest ?? 0) > 0 || f.cheapest) && (
-        <div className="filter-group filter-single">
-          <Tick checked={f.cheapest} onChange={() => set({ ...f, cheapest: !f.cheapest })} count={num(facets?.cheapest ?? 0)}>
-            <span className="check-label">
-              <b>{t("b.group.cheapest")}</b>
-              <small>{t("b.cheapestNote")}</small>
-            </span>
-          </Tick>
-        </div>
+      {(["drop", "cheapest"] as const).map(
+        (g) =>
+          ((facets?.[g] ?? 0) > 0 || f[g]) && (
+            <div key={g} className="filter-group filter-single">
+              <Tick checked={f[g]} onChange={() => set({ ...f, [g]: !f[g] })} count={num(facets?.[g] ?? 0)}>
+                <span className="check-label">
+                  <b>{t(`b.group.${g}`)}</b>
+                  <small>{t(`b.${g}Note`)}</small>
+                </span>
+              </Tick>
+            </div>
+          ),
       )}
     </div>
   );
 }
 
-/** How many kinds stand over a search; the filters have them all. */
-const KINDS = 12;
+const QUICK_ICON = { drop: TrendingDown, cheapest: Trophy, pct: BadgePercent, days: Sparkles };
 
 type Props = {
   shelf: Shelf;
@@ -283,7 +287,8 @@ export function Browse({ shelf, hidden = [], kinds = false, notice, empty }: Pro
   const chosen = applied(f).filter((a) => !shelf.fixed.includes(a.group));
   const told = chosen.filter((a) => !hidden.includes(a.group));
   const reset = () => shelf.set({ ...NO_FILTERS, ...Object.fromEntries(shelf.fixed.map((g) => [g, f[g as "cat"]])) });
-  const offered = kinds ? (browse.facets?.type ?? []).filter((x) => x.l && !f.type.includes(x.v)).slice(0, KINDS) : [];
+  const offered = kinds ? offeredKinds(f, browse.facets) : [];
+  const quick = quickFilters(f, browse.facets, browse.total);
 
   // Another choice is another list: it is read from its top.
   const key = useMemo(() => JSON.stringify([toRpc(f), sort, shelf.query]), [f, sort, shelf.query]);
@@ -356,7 +361,7 @@ export function Browse({ shelf, hidden = [], kinds = false, notice, empty }: Pro
             </select>
           </label>
         </div>
-        {(told.length > 0 || offered.length > 0) && (
+        {(told.length > 0 || offered.length > 0 || quick.length > 0) && (
           <div className="sub-chips applied" role="group" aria-label={t("b.chosen")}>
             {told.map((a) => {
               const name = names.appliedName(a, f);
@@ -372,6 +377,16 @@ export function Browse({ shelf, hidden = [], kinds = false, notice, empty }: Pro
                 {x.l} <span className="num">{num(x.n)}</span>
               </button>
             ))}
+            {/* What most people look for in a list of deals, one tap away. */}
+            {quick.map((q) => {
+              const Icon = QUICK_ICON[q.group];
+              return (
+                <button key={q.group} type="button" className="chip kind quick" data-quick={q.group} onClick={() => shelf.set(q.filters)}>
+                  <Icon aria-hidden="true" />
+                  {q.group === "days" ? t("b.quickNew") : names.appliedName({ group: q.group }, q.filters)} <span className="num">{num(q.n)}</span>
+                </button>
+              );
+            })}
           </div>
         )}
         {notice}

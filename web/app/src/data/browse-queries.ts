@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useLang } from "../i18n";
 import type { Lang } from "../i18n/lang";
-import { NO_FILTERS, localPage, localTree, readAnswer, toRpc, type BrowseItem, type BrowsePage, type BrowseSort, type Facets, type Filters, type Shelf, type Suggestion } from "../lib/browse";
+import { NO_FILTERS, localPage, localTree, readAnswer, toRpc, type BrowseItem, type BrowsePage, type BrowseSort, type Facets, type Filters, type HintItem, type Shelf, type Suggestion } from "../lib/browse";
 import { countByCategory } from "../lib/home";
 import { useDebounced } from "../lib/use-debounced";
 import { browseSource } from "./browse";
@@ -123,6 +123,12 @@ export function useCategoryCounts(): Map<string, number> | null {
 
 export function usePopularSearches() {
   return useQuery({ queryKey: ["popular-searches"], staleTime: TREE_STALE_MS, retry: false, queryFn: browseSource.popular });
+}
+
+/** The products opened most in the last week, for the empty search box. */
+export function useMostViewed(enabled: boolean): HintItem[] {
+  const { data } = useQuery({ queryKey: ["browse-viewed"], enabled, staleTime: TREE_STALE_MS, retry: false, queryFn: () => browseSource.suggest("", "az") });
+  return data?.items ?? [];
 }
 
 const NO_SUGGESTION: Suggestion = { hints: [], items: [] };

@@ -31,8 +31,11 @@ const all = () =>
     };
   }));
 
-type Asked = { cat?: string[]; sub?: string[]; type?: string[]; brand?: string[]; store?: string[]; attrs?: { reng?: string[] }; price?: [number | null, number | null]; pct?: number };
-type Test = "cat" | "sub" | "type" | "brand" | "store" | "reng" | "price" | "pct";
+type Asked = { cat?: string[]; sub?: string[]; type?: string[]; brand?: string[]; store?: string[]; attrs?: { reng?: string[] }; price?: [number | null, number | null]; pct?: number; drop?: boolean };
+type Test = "cat" | "sub" | "type" | "brand" | "store" | "reng" | "price" | "pct" | "drop";
+
+/** No history here: every other percent counts as got cheaper this week. */
+const dropped = (c: Card) => c.pct % 2 === 0 && c.price != null;
 
 function passes(c: Card, f: Asked, skip: Test[] = []): boolean {
   const inList = (key: "cat" | "sub" | "type" | "brand" | "store") => skip.includes(key) || !f[key]?.length || f[key].includes(c[key]);
@@ -41,6 +44,7 @@ function passes(c: Card, f: Asked, skip: Test[] = []): boolean {
     inList("cat") && inList("sub") && inList("type") && inList("brand") && inList("store") &&
     (skip.includes("reng") || !f.attrs?.reng?.length || f.attrs.reng.includes(c.colour ?? "")) &&
     (skip.includes("pct") || !f.pct || c.pct >= f.pct) &&
+    (skip.includes("drop") || !f.drop || dropped(c)) &&
     (skip.includes("price") || !f.price || (c.price != null && (min == null || c.price >= min) && (max == null || c.price <= max)))
   );
 }
@@ -90,6 +94,7 @@ export const browseFixture: BrowseSource = {
       attrs: [{ k: "reng", o: counted(without("reng"), (c) => c.colour, (c) => ({ l: c.colour === "qara" ? "Qara" : "Boz" })) }].filter((a) => a.o.length > 0),
       price: [[null, 50], [50, 200], [200, null]].map(([min, max]) => ({ min: min!, max: max!, n: without("price").filter((c) => c.price != null && (min == null || c.price >= min) && (max == null || c.price < max)).length })).filter((b) => b.n > 0),
       pct: [10, 20, 30, 40, 50].map((v) => ({ v, n: without("pct").filter((c) => c.pct >= v).length })).filter((x) => x.n > 0),
+      drop: without("drop").filter(dropped).length,
     };
     return {
       total: hits.length,
@@ -112,10 +117,10 @@ export const browseFixture: BrowseSource = {
   async suggest(query) {
     await wait(60);
     const found = typed(query);
-    const store = all().find((c) => c.storeName.toLowerCase().startsWith(query.toLowerCase()));
+    const store = query && all().find((c) => c.storeName.toLowerCase().startsWith(query.toLowerCase()));
     return {
       hints: [
-        ...counted(found, (c) => c.type).slice(0, 4).map(({ v }) => {
+        ...counted(query ? found : [], (c) => c.type).slice(0, 4).map(({ v }) => {
           const c = found.find((x) => x.type === v)!;
           return { t: "type" as const, v, l: c.typeName, sub: c.sub, cat: c.cat };
         }),

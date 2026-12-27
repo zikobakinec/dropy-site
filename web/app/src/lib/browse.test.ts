@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NO_FILTERS, applied, hintLabel, localPage, localTree, readAnswer, readUrl, removeApplied, shelfOrder, shelfQuery, splitTyped, toRpc, toggleIn, toggleValue, writeUrl, type BrowseRow, type Filters } from "./browse";
+import { NO_FILTERS, applied, hintLabel, localPage, localTree, mostlyPhones, offeredKinds, quickFilters, readAnswer, readUrl, removeApplied, shelfOrder, shelfQuery, splitTyped, toRpc, toggleIn, toggleValue, writeUrl, type BrowseRow, type Facets, type Filters } from "./browse";
 import type { Campaign } from "./campaign";
 
 const NOW = Date.parse("2026-12-27T10:00:00Z");
@@ -18,8 +18,8 @@ describe("filters", () => {
   });
 
   it("every choice is a chip that takes itself off", () => {
-    const f = chosen({ type: ["iphone"], attrs: { reng: ["qara", "ag"] }, price: { min: 100 }, pct: 30, days: 3, cheapest: true });
-    expect(applied(f)).toHaveLength(7);
+    const f = chosen({ type: ["iphone"], attrs: { reng: ["qara", "ag"] }, price: { min: 100 }, pct: 30, days: 3, cheapest: true, drop: true });
+    expect(applied(f)).toHaveLength(8);
     expect(applied(f).reduce(removeApplied, f)).toEqual(NO_FILTERS);
     expect(toggleIn(NO_FILTERS, "attr:ram", "8").attrs).toEqual({ ram: ["8"] });
   });
@@ -31,11 +31,11 @@ describe("filters", () => {
 });
 
 describe("the address", () => {
-  const full = chosen({ sub: ["telefon"], type: ["iphone"], brand: ["Apple", "Honor"], store: ["a", "b"], attrs: { yaddas: ["128", "256"], reng: ["qara"] }, price: { min: 0, max: 900 }, pct: 30, days: 7, cheapest: true });
+  const full = chosen({ sub: ["telefon"], type: ["iphone"], brand: ["Apple", "Honor"], store: ["a", "b"], attrs: { yaddas: ["128", "256"], reng: ["qara"] }, price: { min: 0, max: 900 }, pct: 30, days: 7, cheapest: true, drop: true });
 
   it("keeps every choice, and the words", () => {
     const url = writeUrl(new URLSearchParams("q=iphone"), full, "price_asc");
-    expect(decodeURIComponent(url.toString())).toBe("q=iphone&alt=telefon&nov=iphone&brend=Apple,Honor&magaza=a,b&x-yaddas=128,256&x-reng=qara&min=0&max=900&endirim=30&gun=7&ucuz=1&sort=priceAsc");
+    expect(decodeURIComponent(url.toString())).toBe("q=iphone&alt=telefon&nov=iphone&brend=Apple,Honor&magaza=a,b&x-yaddas=128,256&x-reng=qara&min=0&max=900&endirim=30&gun=7&ucuz=1&dusen=1&sort=priceAsc");
     expect(readUrl(url)).toEqual({ filters: full, sort: "price_asc" });
   });
 
@@ -104,4 +104,34 @@ it("an offer names its brand once", () => {
   expect(hintLabel({ t: "type", v: "televizor", brand: "Samsung" }, "Televizorlar")).toBe("Samsung Televizorlar");
   expect(hintLabel({ t: "type", v: "apple-watch", brand: "Apple" }, "Apple Watch")).toBe("Apple Watch");
   expect(hintLabel({ t: "brand", v: "Apple", brand: "Apple" }, "Apple")).toBe("Apple");
+});
+
+describe("filters one tap away", () => {
+  const facets: Facets = { cat: [], sub: [], type: [], brand: [], store: [], attrs: [], price: null, pct: [{ v: 20, n: 9 }, { v: 50, n: 4 }], days: [{ v: 3, n: 10 }], cheapest: 0, drop: 2 };
+  const names = (f: Filters, total = 10) => quickFilters(f, facets, total).map((q) => q.group);
+  it("offers what leaves some of the cards, not none and not all", () => {
+    expect(names(NO_FILTERS)).toEqual(["drop", "pct"]);
+    expect(names(NO_FILTERS, 40)).toEqual(["drop", "pct", "days"]);
+    expect(quickFilters(NO_FILTERS, null, 10)).toEqual([]);
+  });
+  it("does not offer what is chosen, or another step of it", () => {
+    expect(names({ ...NO_FILTERS, drop: true, pct: 20 }, 40)).toEqual(["days"]);
+    const [drop] = quickFilters({ ...NO_FILTERS, brand: ["LG"] }, facets, 10);
+    expect(toRpc(drop!.filters)).toEqual({ brand: ["LG"], drop: true });
+  });
+
+  it("the kinds of a card or two among hundreds are left to the filters", () => {
+    const type = [{ v: "iphone", n: 88, l: "iPhone" }, { v: "qab", n: 3, l: "Qab" }, { v: "domofon", n: 1, l: "Domofon" }];
+    expect(offeredKinds(NO_FILTERS, { ...facets, type }).map((x) => x.v)).toEqual(["iphone", "qab"]);
+    expect(offeredKinds({ ...NO_FILTERS, type: ["iphone"] }, { ...facets, type }).map((x) => x.v)).toEqual(["qab"]);
+    expect(offeredKinds(NO_FILTERS, { ...facets, type: type.slice(2) })).toHaveLength(1);
+    expect(offeredKinds(NO_FILTERS, null)).toEqual([]);
+  });
+
+  it("knows a search that found mostly mobile phones", () => {
+    const sub = [{ v: "elektronika-telefon", n: 30 }, { v: "elektrik-mallari", n: 2 }];
+    expect(mostlyPhones({ ...facets, sub }, 32)).toBe(true);
+    expect(mostlyPhones({ ...facets, sub }, 90)).toBe(false);
+    expect(mostlyPhones(null, 0)).toBe(false);
+  });
 });

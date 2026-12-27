@@ -8,6 +8,7 @@ import { StoreLogo } from "../components/StoreLogo";
 import { usePopularSearches } from "../data/browse-queries";
 import { useSearchCompare } from "../data/compare-queries";
 import { useStores } from "../data/queries";
+import { mostlyPhones } from "../lib/browse";
 import { matchStoresByName } from "../lib/search-match";
 import { usePaths, useT, type Key } from "../i18n";
 import { usePageTitle } from "../lib/use-page-title";
@@ -17,7 +18,8 @@ export function SearchPage() {
   const q = (params.get("q") ?? "").trim();
   const shelf = useShelf({ query: q });
   const { browse, sort } = shelf;
-  const compare = useSearchCompare(q);
+  const found = useSearchCompare(q);
+  const compare = found?.kind === "list" && mostlyPhones(browse.facets, browse.total) ? null : found;
   const { data: storeList } = useStores();
   const popular = usePopularSearches().data ?? [];
   const paths = usePaths();

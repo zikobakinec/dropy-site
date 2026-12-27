@@ -1,10 +1,10 @@
 import { ChevronRight, History, LayoutGrid, Search, Store as StoreIcon, Tag, TrendingUp, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { usePopularSearches, useSuggest } from "../data/browse-queries";
+import { useMostViewed, usePopularSearches, useSuggest } from "../data/browse-queries";
 import { useCategories, useSubcategories } from "../data/queries";
 import { usePaths, useT, type Key } from "../i18n";
-import { hintLabel, shelfQuery, splitTyped, type Hint } from "../lib/browse";
+import { hintLabel, shelfQuery, splitTyped, type Hint, type HintItem } from "../lib/browse";
 import { formatPrice } from "../lib/format-price";
 import { thumbUrl } from "../lib/image-url";
 import { addRecent } from "../lib/recent-searches";
@@ -26,12 +26,16 @@ const keepRecent = (list: string[]) => store(RECENT, JSON.stringify(list));
 export const rememberSearch = (words: string) => keepRecent(addRecent(readRecent(), words));
 
 type Row = { key: string; to: string; label: string; words?: string; node: ReactNode };
+/** How many lines of each kind the empty box offers. */
+const RECENT_ROWS = 5;
+const WORD_ROWS = 5;
+const VIEWED_ROWS = 4;
 
 type Props = { size?: "header" | "hero"; autoFocus?: boolean; id: string };
 
 /**
  * The search field with what the big shops offer under it: before anything is
- * typed the words of before and what others look for, then with every letter
+ * typed the words of before, what others look for and open, then with every letter
  * kinds of things, sections, brands, stores and products. Enter opens
  * /axtaris?q=… or the line the arrows stand on.
  */
@@ -55,6 +59,7 @@ export function SearchBox({ size = "header", autoFocus, id }: Props) {
   const { data: categories } = useCategories();
   const { data: subcategories } = useSubcategories();
   const popular = usePopularSearches().data ?? [];
+  const viewed = useMostViewed(open && !typing).slice(0, VIEWED_ROWS);
   const cat = (slug?: string) => categories?.find((c) => c.slug === slug)?.name;
   const sub = (slug?: string) => subcategories?.find((s) => s.slug === slug)?.name;
 
@@ -111,6 +116,27 @@ export function SearchBox({ size = "header", autoFocus, id }: Props) {
     ];
   };
 
+  const itemRow = (i: HintItem, words?: string): Row => ({
+    key: i.id,
+    to: i.market ? paths.product(`deal:${i.id}`) : paths.deal(i.id),
+    label: i.title,
+    words,
+    node: (
+      <>
+        <span className="hint-photo">{i.image_url && <img src={thumbUrl(i.image_url, "logo")} alt="" width={48} height={48} loading="lazy" decoding="async" />}</span>
+        <span className="hint-text">
+          <span className="offered">{i.title}</span>
+          <small className="hint-price num">
+            {i.price != null && <b>{formatPrice(i.price)}</b>}
+            {i.old_price != null && i.old_price !== i.price && <s>{formatPrice(i.old_price)}</s>}
+            <span>{i.store}</span>
+          </small>
+        </span>
+      </>
+    ),
+  });
+
+  const others = popular.filter((w) => !recent.some((r) => r.toLocaleLowerCase("az") === w.toLocaleLowerCase("az"))).slice(0, WORD_ROWS);
   const rows: Row[] = typing
     ? [
         {
@@ -131,35 +157,18 @@ export function SearchBox({ size = "header", autoFocus, id }: Props) {
           ),
         },
         ...suggestion.hints.flatMap(hintRow),
-        ...suggestion.items.map((i): Row => ({
-          key: i.id,
-          to: i.market ? paths.product(`deal:${i.id}`) : paths.deal(i.id),
-          label: i.title,
-          words: typed,
-          node: (
-            <>
-              <span className="hint-photo">{i.image_url && <img src={thumbUrl(i.image_url, "logo")} alt="" width={48} height={48} loading="lazy" decoding="async" />}</span>
-              <span className="hint-text">
-                <span className="offered">{i.title}</span>
-                <small className="hint-price num">
-                  {i.price != null && <b>{formatPrice(i.price)}</b>}
-                  {i.old_price != null && i.old_price !== i.price && <s>{formatPrice(i.old_price)}</s>}
-                  <span>{i.store}</span>
-                </small>
-              </span>
-            </>
-          ),
-        })),
+        ...suggestion.items.map((i) => itemRow(i, typed)),
       ]
     : [
         ...recent.map((w) => wordRow(w, <History aria-hidden="true" />, `r:${w}`)),
-        ...popular.filter((w) => !recent.some((r) => r.toLocaleLowerCase("az") === w.toLocaleLowerCase("az"))).map((w) => wordRow(w, <TrendingUp aria-hidden="true" />, `p:${w}`)),
+        ...others.map((w) => wordRow(w, <TrendingUp aria-hidden="true" />, `p:${w}`)),
+        ...viewed.map((i) => itemRow(i)),
       ];
   const shown = open && rows.length > 0;
   const active = shown && at >= 0 && at < rows.length ? at : -1;
 
   const show = () => {
-    setRecent(readRecent().slice(0, 6));
+    setRecent(readRecent().slice(0, RECENT_ROWS));
     setOpen(true);
     setAt(-1);
   };
@@ -200,12 +209,14 @@ export function SearchBox({ size = "header", autoFocus, id }: Props) {
   const forget = (words?: string) => {
     const left = words ? readRecent().filter((w) => w !== words) : [];
     keepRecent(left);
-    setRecent(left.slice(0, 6));
+    setRecent(left.slice(0, RECENT_ROWS));
   };
 
   const title = (at: number) => {
     if (typing) return at === 1 + suggestion.hints.length && suggestion.items.length > 0 ? t("suggest.products") : null;
-    return at === 0 && recent.length > 0 ? t("suggest.recent") : at === recent.length ? t("suggest.popular") : null;
+    if (at === 0 && recent.length > 0) return t("suggest.recent");
+    if (at === recent.length && others.length > 0) return t("suggest.popular");
+    return at === recent.length + others.length ? t("suggest.viewed") : null;
   };
 
   return (
