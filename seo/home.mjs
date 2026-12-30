@@ -220,6 +220,7 @@ export function homePage({ deals, categories, stores, markets, stylesheet, fonts
 <link rel="canonical" href="${SITE}/" />
 <meta name="google-site-verification" content="wCw_REq40FkF7cN2wkxMXclufNYFbNUp9BrQB-nxxAI" />
 <meta name="msvalidate.01" content="66354C6981813485B44002104AC64846" />
+<meta name="yandex-verification" content="7033d5c340079435" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />

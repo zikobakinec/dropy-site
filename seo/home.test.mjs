@@ -72,6 +72,7 @@ test("the search engines' ownership codes stay on the home page", () => {
   const html = build([deal("era", 40)]);
   assert.match(html, /name="google-site-verification" content="wCw_REq40FkF7cN2wkxMXclufNYFbNUp9BrQB-nxxAI"/);
   assert.match(html, /name="msvalidate\.01" content="66354C6981813485B44002104AC64846"/);
+  assert.match(html, /name="yandex-verification" content="7033d5c340079435"/);
 });
 
 // The store list keeps a logo only inside the store's deals: the row was drawn without logos.
