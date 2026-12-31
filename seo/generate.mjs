@@ -23,7 +23,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { brandOf, checkedOn, database, dealTitle, dealTitles, fetchFacts, mainVariants, specRows, unseenIds } from "./facts.mjs";
+import { brandOf, checkedOn, database, dealTitle, dealTitles, fetchFacts, liveCount, mainVariants, specRows, unseenIds } from "./facts.mjs";
 import { appFonts, appStylesheet, homePage } from "./home.mjs";
 import { related } from "./related.mjs";
 
@@ -1773,7 +1773,9 @@ async function main() {
   if (!markets && !existsSync(join(ROOT, JURNAL_HUB))) throw new Error("no market catalogs (FEED_KEY, or the API) — refusing to publish without them");
 
   // The stores' own facts, photos and last check (without them nothing is published, like without the catalogs).
-  const facts = await fetchFacts({ rows: rows.length });
+  // Counted against the deals still live now, the instant the facts are read for.
+  const factsAt = new Date();
+  const facts = await fetchFacts({ rows: liveCount(rows, factsAt), now: factsAt });
   if (facts) {
     for (const r of rows) Object.assign(r, facts.get(r.id));
     const unseen = unseenIds(rows, new Date());

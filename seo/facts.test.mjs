@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { brandOf, checkedOn, dealTitle, dealTitles, fetchFacts, mainVariants, shortName, specRows, unseenIds } from "./facts.mjs";
+import { brandOf, checkedOn, dealTitle, dealTitles, fetchFacts, liveCount, mainVariants, shortName, specRows, unseenIds } from "./facts.mjs";
 import { buildSite, campaignPage, campaignPath, storeIntro } from "./generate.mjs";
 
 // SEO audit 2026-12-23, issues 4, 6, 19, 24 and 25.
@@ -153,4 +153,10 @@ test("facts are read page by page; a day without checks looks further back", asy
   const live = [{ id: "a", last_verified_at: at(5) }, { id: "b", last_verified_at: at(25) }, { id: "c", last_verified_at: at(30) }, { id: "d" }];
   assert.deepEqual([...unseenIds(live, NOW)], ["c", "d"]);
   assert.deepEqual([...unseenIds([{ id: "a", last_verified_at: at(30) }, { id: "b", last_verified_at: at(31) }, { id: "c", last_verified_at: at(80) }], NOW)], ["c"], "most look unseen: the check did not run today");
+});
+
+test("liveCount leaves out deals that ended after the feed was built", () => {
+  const now = new Date("2027-01-01T00:30:00Z");
+  const rows = [{ end_date: "2026-12-31T20:00:00Z" }, { end_date: "2027-01-05T20:00:00Z" }, { end_date: null }, {}];
+  assert.equal(liveCount(rows, now), 3);
 });
