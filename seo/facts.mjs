@@ -9,6 +9,9 @@ const TITLE_MAX = 60;
 /** The database, for our own programs: through api.dropy.az, which knows them by FEED_KEY; null without it (a local run). */
 export const database = (env = process.env) => (env.FEED_KEY ? { url: "https://api.dropy.az/rest/v1", headers: { "x-dropy-key": env.FEED_KEY, "Content-Type": "application/json" } } : null);
 
+/** Feed rows still live at `now`: the feed can still list deals that ended since it was built (the 31.12 evening run). */
+export const liveCount = (rows, now = new Date()) => rows.filter((r) => !(Date.parse(r.end_date ?? "") <= now.getTime())).length;
+
 /** id → { details, image_urls, last_verified_at, price, old_price, subcategory_id } of every live deal; null = a local run. */
 export async function fetchFacts({ rows, now = new Date(), env = process.env, get = fetch }) {
   const db = database(env);
