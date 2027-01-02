@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { freshness, signature } from "./fresh.mjs";
 import { buildSite, pastStorePage } from "./generate.mjs";
-import { INDEXNOW_KEY, INDEXNOW_MAX, payload, send } from "./indexnow.mjs";
+import { changedOf, INDEXNOW_KEY, INDEXNOW_MAX, payload, send } from "./indexnow.mjs";
 import { pastStore, usefulPast } from "./past.mjs";
 
 const page = (body, title = "T") => `<html><head><title>${title}</title></head><body><header>x</header><main class="wrap">${body}</main><footer>Yenilənib: 2 yanvar</footer></body></html>`;
@@ -61,4 +61,12 @@ test("the Market page counts the catalogs' products and their discount", () => {
     jurnalTop: [{ title: "Yağ", price: 5, old_price: 10, _store: { slug: "bravo-seed", name: "Bravo" } }],
   }).pages["/endirimler/market/"];
   assert.match(html, /<title>[^<]*401 məhsul, 50%-dək/);
+});
+
+test("IndexNow waits until the site shows this run, and never announces an older list", async () => {
+  const state = (at, paths) => ({ "last-run.json": JSON.stringify({ at }), "changed.json": JSON.stringify(paths) });
+  const answers = [state("old", ["/old/"]), state("old", ["/old/"]), state("new", ["/new/"])];
+  const opts = { tries: 3, sleep: async () => {} };
+  assert.deepEqual(await changedOf("new", async () => answers.shift(), opts), ["/new/"]);
+  await assert.rejects(changedOf("new", async () => state("old", ["/old/"]), opts), /still shows the run of old/);
 });

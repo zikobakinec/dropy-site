@@ -34,9 +34,26 @@ export async function send(paths, fetchImpl = fetch) {
   return `${body.urlList.length} addresses sent (HTTP ${res.status})`;
 }
 
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * The list of the run that made the site at `at`. For a short while after
+ * publishing the edge still hands out the version before it: the first two runs
+ * (2027-01-02) announced the older list.
+ */
+export async function changedOf(at, read, { tries = 12, waitMs = 20_000, sleep = pause } = {}) {
+  for (let left = tries; ; left--) {
+    const texts = await read();
+    const live = JSON.parse(texts?.["last-run.json"] ?? "{}").at;
+    if (!at || live === at) return JSON.parse(texts?.["changed.json"] ?? "[]");
+    if (left <= 1) throw new Error(`the site still shows the run of ${live}, not ${at}`);
+    await sleep(waitMs);
+  }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  readLive(process.env.STATE_KEY, fetch, 5000)
-    .then((texts) => send(JSON.parse(texts?.["changed.json"] ?? "[]")))
+  changedOf(process.env.BUILT_AT, () => readLive(process.env.STATE_KEY, fetch, 5000))
+    .then((paths) => send(paths))
     .then((said) => console.log(said))
     .catch((e) => {
       console.error(e.message);
