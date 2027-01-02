@@ -32,6 +32,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+    outputs:
+      at: ${{ steps.built.outputs.at }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -45,6 +47,8 @@ jobs:
         env:
           # Opens the full deal list, the stores' facts and the market catalogs at api.dropy.az.
           FEED_KEY: ${{ secrets.FEED_KEY }}
+      - id: built
+        run: node -p "'at=' + JSON.parse(require('fs').readFileSync('seo/last-run.json', 'utf8')).at" >> "$GITHUB_OUTPUT"
       - run: node seo/state.mjs save
         env:
           STATE_KEY: ${{ secrets.STATE_KEY }}
@@ -119,4 +123,5 @@ jobs:
         continue-on-error: true
         run: node seo/indexnow.mjs
         env:
+          BUILT_AT: ${{ needs.build.outputs.at }}
           STATE_KEY: ${{ secrets.STATE_KEY }}
