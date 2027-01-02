@@ -420,15 +420,15 @@ test("a catalog taken down before its last day is not called ended on a future d
   assert.match(p, /Bu jurnal artıq yenilənmir, yenisi gözlənilir\./);
 });
 
-test("the store page and the footer keep the link to a catalog that has just ended", () => {
+test("a market has one page: the store address forwards to its catalog, also just after it ended", () => {
   const { pages } = buildSite([row(1, "bravo", 20, "market")], new Date("2026-12-03T05:15:00Z"), { jurnalStores: new Map([["oba-seed", 40]]), jurnalNames: new Map([["oba-seed", "OBA"], ["bravo-seed", "Bravo"]]) });
-  assert.match(pages["/magaza/bravo/"], /href="\/endirim-jurnali\/bravo\/">BRAVO endirim jurnalı →/);
+  assert.equal(pages["/magaza/bravo/"], redirectPage("/endirim-jurnali/bravo/"));
+  for (const [path, html] of Object.entries(pages)) assert.ok(!html.includes('href="/magaza/bravo/"'), path);
   assert.match(pages["/endirimler/"], /href="\/endirim-jurnali\/bravo\/">Bravo endirim jurnalı<\/a>/);
 });
 
-test("store page links its jurnal and the footer links the hub when markets exist", () => {
+test("the footer links the hub when markets exist", () => {
   const { pages } = buildSite([row(1, "bravo", 20, "market")], new Date("2026-11-28T08:00:00Z"), { jurnalStores: new Map([["bravo-seed", 562]]) });
-  assert.match(pages["/magaza/bravo/"], /href="\/endirim-jurnali\/bravo\/">BRAVO endirim jurnalı — 562 məhsul →/);
   assert.match(pages["/endirimler/"], /href="\/endirim-jurnali\/">Market kataloqları və endirim jurnalları<\/a>/);
   assert.ok(!buildSite([row(1, "bravo", 20)], new Date("2026-11-28T08:00:00Z")).pages["/endirimler/"].includes("/endirim-jurnali/"));
 });

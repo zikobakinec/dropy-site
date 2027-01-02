@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs seo/related.test.mjs seo/pack.test.mjs
+      - run: node --test seo/generate.test.mjs seo/copy.test.mjs seo/publish.test.mjs seo/home.test.mjs seo/facts.test.mjs seo/related.test.mjs seo/pack.test.mjs seo/fresh.test.mjs
       - run: node seo/state.mjs load
         env:
           STATE_KEY: ${{ secrets.STATE_KEY }}
@@ -93,6 +93,7 @@ jobs:
       pages: write
       id-token: write
       actions: write   # deletes the archive below
+      contents: read
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -108,3 +109,14 @@ jobs:
         run: |
           ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=github-pages&per_page=100" --jq '.artifacts[] | select(.expired | not) | .id')
           for id in $ids; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
+      # Bing and Yandex hear which pages changed (seo/indexnow.mjs). Its trouble
+      # does not matter to the site: they also read the sitemap.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tell Bing and Yandex what changed
+        continue-on-error: true
+        run: node seo/indexnow.mjs
+        env:
+          STATE_KEY: ${{ secrets.STATE_KEY }}

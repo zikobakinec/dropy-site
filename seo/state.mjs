@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, gzipSync } from "node:zlib";
 
-export const STATE_FILES = ["campaigns.json", "stores.json", "store-cats.json", "jurnal.json", "jurnal-last.json", "last-run.json"];
+export const STATE_FILES = ["campaigns.json", "stores.json", "store-cats.json", "jurnal.json", "jurnal-last.json", "last-run.json", "store-last.json", "fresh.json", "changed.json"];
 const LOCKED = "state.bin";
 const IV = 12;
 const TAG = 16;
@@ -44,7 +44,7 @@ export function unseal(bytes, secret) {
 }
 
 /** The live file opened, or null when the site has none. */
-async function readLive(secret, fetchImpl, pauseMs) {
+export async function readLive(secret, fetchImpl, pauseMs) {
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetchImpl(`https://dropy.az/seo/${LOCKED}?t=${Date.now()}`, { signal: AbortSignal.timeout(60_000) });

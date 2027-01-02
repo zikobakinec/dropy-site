@@ -25,3 +25,6 @@ web/e2e/.results/
 /seo/jurnal.json
 /seo/jurnal-last.json
 /seo/last-run.json
+/seo/store-last.json
+/seo/fresh.json
+/seo/changed.json

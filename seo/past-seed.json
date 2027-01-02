@@ -1,0 +1,1431 @@
+{
+ "darella-seed": {
+  "name": "Darella",
+  "seen": "2026-12-31T05:44:59.798Z",
+  "end": "2026-12-31T19:59:59.000Z",
+  "total": 21,
+  "items": [
+   {
+    "title": "Ürək formalı Təbii Əqiq Kulon",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://www.darella.az/uploads/productImages/1772385306_1.webp"
+   },
+   {
+    "title": "Dəyərli Təbii Yoğun Pələng Gözü Daşından Ürək Kolyesi",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://www.darella.az/uploads/productImages/1772440546_0.webp"
+   },
+   {
+    "title": "\"Balıqlar Bürcü\" Bənövşəyi Daşlı Qızıl Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765988362_0.webp"
+   },
+   {
+    "title": "Xərçəng Bürcü Boyunbağı – Qızılı Parıltı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765987835_1.webp"
+   },
+   {
+    "title": "Zərif Mirvari Xalxal – \"Pure Elegance\" Qızılı Qolbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765985338_0_6942cc3ace12b.webp"
+   },
+   {
+    "title": "Təbii Boz Ağat \"Ay\" Kulonu",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://www.darella.az/uploads/productImages/1772384247_1.webp"
+   },
+   {
+    "title": "Parlaq Sirkon Daşlı Rose Gold Halka Sırğalar",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765985005_1.webp"
+   },
+   {
+    "title": "Həmzə və Nəzər muncuğu elementli qızılı sancaq (Broş)",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1771369287_0.webp"
+   },
+   {
+    "title": "Dolça - Aquarius Bürcü Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765983281_1.webp"
+   },
+   {
+    "title": "Bürclər Seriyası: Oğlaq (Capricorn) Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765987953_2.webp"
+   },
+   {
+    "title": "Monstera yarpağı dizaynlı qızılı sırğalar",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1771535782_0.webp"
+   },
+   {
+    "title": "Gemini (Əkizlər) Bürclü Qızıl Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765987531_0.webp"
+   },
+   {
+    "title": "Qırmızı Kristal Kulon",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://www.darella.az/uploads/productImages/1772383775_1.webp"
+   },
+   {
+    "title": "Zərif Girdə Boyunbağı – \"Ledi\" Kolleksiyası",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765997168_2.webp"
+   },
+   {
+    "title": "Zodiak Seriyası: Oxatan Bürcü Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765996968_2.webp"
+   },
+   {
+    "title": "\"Planetlərin Ahəngi\" Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765979513_0_6942b57934154.webp"
+   },
+   {
+    "title": "Nəzər muncuğu və Xəmsə əli ilə qızılı sancaq-broş",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://www.darella.az/uploads/productImages/1772284138_1.webp"
+   },
+   {
+    "title": "Bürclər Seriyası: \"Əqrəb\" Bürclü Qızılı Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765997284_0.webp"
+   },
+   {
+    "title": "Leo (Şir) Bürcü – Qızıl Suyuna Salınmış Yaqut Rəngli Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765984782_1.webp"
+   },
+   {
+    "title": "Libra (Tərəzi) Bürcü – Lapis Lazuli Seriyalı Qızılı Boyunbağı",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://darella.az/uploads/productImages/1765982797_0.webp"
+   },
+   {
+    "title": "Təbii Aqat \"Ürək\" Kulonu",
+    "price": 4.9,
+    "old_price": 12.25,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "12.25 ₼ → 4.9 ₼",
+    "image_url": "https://www.darella.az/uploads/productImages/1772398619_0.webp"
+   }
+  ]
+ },
+ "a-fandy-jewelry-mwqakur2": {
+  "name": "A’Fandy Jewelry",
+  "seen": "2026-11-29T13:47:43.301Z",
+  "end": "2026-11-29T13:47:43.301Z",
+  "total": 12,
+  "items": [
+   {
+    "title": "Sırğa",
+    "price": 5,
+    "old_price": 12,
+    "discount_type": "percent",
+    "discount_value": 58,
+    "discount_label": "12 ₼ → 5 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795354818683-2hw5vn"
+   },
+   {
+    "title": "Sırğa",
+    "price": 4,
+    "old_price": 9,
+    "discount_type": "percent",
+    "discount_value": 56,
+    "discount_label": "9 ₼ → 4 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795355195108-kgl5ku"
+   },
+   {
+    "title": "Ring boyunbağı",
+    "price": 6,
+    "old_price": 12,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "12 ₼ → 6 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795278452548-1xzjyr"
+   },
+   {
+    "title": "Boyunbağı",
+    "price": 6,
+    "old_price": 12,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "12 ₼ → 6 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795354759903-rjqksp"
+   },
+   {
+    "title": "Üzüklər",
+    "price": 3,
+    "old_price": 6,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "6 ₼ → 3 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795355017140-io3u1i"
+   },
+   {
+    "title": "Qolbaqlar",
+    "price": 4,
+    "old_price": 8,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "8 ₼ → 4 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795354354999-otzvd4"
+   },
+   {
+    "title": "Qolbaqlar",
+    "price": 4,
+    "old_price": 8,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "8 ₼ → 4 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795354540865-ncf4xo"
+   },
+   {
+    "title": "Qolbaq",
+    "price": 4,
+    "old_price": 8,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "8 ₼ → 4 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795354606809-2d4eg6"
+   },
+   {
+    "title": "Qolbaqlar",
+    "price": 5,
+    "old_price": 10,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "10 ₼ → 5 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795354849804-n715x2"
+   },
+   {
+    "title": "Sırğa",
+    "price": 6,
+    "old_price": 12,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "12 ₼ → 6 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795355081860-bdisyh"
+   },
+   {
+    "title": "Sırğa",
+    "price": 3,
+    "old_price": 6,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "6 ₼ → 3 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795355243344-qi34ku"
+   },
+   {
+    "title": "Sırğa",
+    "price": 8,
+    "old_price": 15,
+    "discount_type": "percent",
+    "discount_value": 47,
+    "discount_label": "15 ₼ → 8 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/campaign-photos/ddc0c1c9-cecf-4e88-b59a-264f44eebf58/1795355131419-vtp1jd"
+   }
+  ]
+ },
+ "evfemiya-seed": {
+  "name": "Evfemiya",
+  "seen": "2026-12-23T12:42:33.016Z",
+  "total": 284,
+  "items": [
+   {
+    "title": "Jumbo Majestic - 6 Nəfərlik 24 Parça Çəhrayı Yemək Dəsti",
+    "price": 85.6,
+    "old_price": 449.7,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "449.7 ₼ → 85.6 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8681085388980/2hored1.jpg"
+   },
+   {
+    "title": "Karaca Peacock 24 Parça 6 Nəfərlik Səhər Yeməyi Dəsti",
+    "price": 69.9,
+    "old_price": 349.5,
+    "discount_type": "percent",
+    "discount_value": 80,
+    "discount_label": "349.5 ₼ → 69.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650004066/8683650004066 (2).jpeg"
+   },
+   {
+    "title": "Karaca Lovega 26 Parça 6 Nəfərlik Səhər Yeməyi Dəsti",
+    "price": 69.9,
+    "old_price": 349.5,
+    "discount_type": "percent",
+    "discount_value": 80,
+    "discount_label": "349.5 ₼ → 69.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650016229/8683650016229-1.jpg"
+   },
+   {
+    "title": "Karaca Tokio - 60 Parça Kvadratik Yemək Dəsti",
+    "price": 245.1,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 80,
+    "discount_label": "1198 ₼ → 245.1 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918792244/1gaa15v.jpg"
+   },
+   {
+    "title": "Karaca Melina 60 Parça Kvadratik Yemək Dəsti",
+    "price": 257.5,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 79,
+    "discount_label": "1198 ₼ → 257.5 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918731694/8697918731694 (1).jpeg"
+   },
+   {
+    "title": "Karaca New Dylan 60 Parça 12 Nəfərlik Yemək Dəsti",
+    "price": 247.4,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 79,
+    "discount_label": "1198 ₼ → 247.4 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918843403/5kvk201.jpg"
+   },
+   {
+    "title": "Karaca New Mine - 60 Parça Yarı-Kvadratik Yemək Dəsti",
+    "price": 247.4,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 79,
+    "discount_label": "1198 ₼ → 247.4 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918843373/80n35ef.jpeg"
+   },
+   {
+    "title": "Karaca Mine Kvadrat 60 Parça 12 Nəfərlik Yemək Dəsti",
+    "price": 293.1,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 76,
+    "discount_label": "1198 ₼ → 293.1 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918792220/5d5ntp2.jpeg"
+   },
+   {
+    "title": "Karaca New Martina Pink 60 Parça 12 Nəfərlik Farfor Yemək Dəsti",
+    "price": 293.1,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 76,
+    "discount_label": "1198 ₼ → 293.1 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918843397/5nfgrzi.jpeg"
+   },
+   {
+    "title": "Jumbo Lime 28 Parça 6 Nəfərlik Səhər Yeməyi Dəsti",
+    "price": 83.2,
+    "old_price": 333,
+    "discount_type": "percent",
+    "discount_value": 75,
+    "discount_label": "333 ₼ → 83.2 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8681085394547/5d7ya8u.jpg"
+   },
+   {
+    "title": "Karaca Lacie - 60 Parça Qızılı Yarı-Kvadratik Yemək Dəsti",
+    "price": 304.4,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 75,
+    "discount_label": "1198 ₼ → 304.4 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918807559/2qb04kw.jpeg"
+   },
+   {
+    "title": "Karaca Autumn 53 Parça 12 Nəfərlik Yemək Dəsti",
+    "price": 299,
+    "old_price": 1198,
+    "discount_type": "percent",
+    "discount_value": 75,
+    "discount_label": "1198 ₼ → 299 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650406341/005k7id.jpg"
+   },
+   {
+    "title": "Jumbo 9000 Çkb 5 Parça Servis Dəsti",
+    "price": 35,
+    "old_price": 119.7,
+    "discount_type": "percent",
+    "discount_value": 71,
+    "discount_label": "119.7 ₼ → 35 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8681085382551/8681085382551 (1).jpeg"
+   },
+   {
+    "title": "Karaca Elegance Bone Floda 53 Parça 12 Nəfərlik Yemək Dəsti Gold",
+    "price": 199.99,
+    "old_price": 666.7,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "666.7 ₼ → 199.99 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650245797/1kpqbem.jpg"
+   },
+   {
+    "title": "RCR Timeless 2-li Mürəbbə Qabı 260 ml",
+    "price": 12.99,
+    "old_price": 43.3,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "43.3 ₼ → 12.99 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8000201379624/27ze9yd.jpg"
+   },
+   {
+    "title": "Karaca Home Basic Tünd Boz - Gül Rəngi İki Tərəfli Tək Nəfərlik Yataq Dəsti",
+    "price": 49.9,
+    "old_price": 166.3,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "166.3 ₼ → 49.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8680214300664/8680214300664 (1).jpg"
+   },
+   {
+    "title": "Karaca Home Melosa Çəhrayı 100% Pambıq Cüt Nəfərlik Yataq Dəsti",
+    "price": 49.9,
+    "old_price": 166.4,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "166.4 ₼ → 49.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8680214250563/85r4kvj.jpeg"
+   },
+   {
+    "title": "Karaca Home Josef Boz Cizgili Saten İki Nəfərlik Yataq Dəsti",
+    "price": 49.99,
+    "old_price": 166.63,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "166.63 ₼ → 49.99 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8680214331095/a1pb2z3.jpg"
+   },
+   {
+    "title": "Karaca Olla 22 Parçalı Səhər Yeməyi Dəsti",
+    "price": 74.99,
+    "old_price": 249.98,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "249.98 ₼ → 74.99 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650109884/bt9foqm.jpg"
+   },
+   {
+    "title": "Karaca Forever Bone Globe 24 Parça 6 Nəfərlik Yemək Dəsti",
+    "price": 99.99,
+    "old_price": 333.3,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "333.3 ₼ → 99.99 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650030232/tlh9kvb.jpg"
+   },
+   {
+    "title": "Karaca Daisy Wave Shape Farfor 27 Parça 6 Nəfərlik Yemək Dəsti Platinium",
+    "price": 119.9,
+    "old_price": 399.9,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "399.9 ₼ → 119.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8683650075257/5o99j80.jpeg"
+   },
+   {
+    "title": "Karaca Fall - 60 Parça Qızılı Yemək Dəsti RND",
+    "price": 299.9,
+    "old_price": 999,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "999 ₼ → 299.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918773298/8697918773298 (1).jpeg"
+   },
+   {
+    "title": "Karaca Siena New Bone Gold 56 Parça 12 Nəfərlik Yemək Dəsti",
+    "price": 299.9,
+    "old_price": 999.7,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "999.7 ₼ → 299.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918668525/7848hbi.png"
+   },
+   {
+    "title": "Karaca Lexi New Bone 56 Parça 12 Nəfərlik Yemək Dəsti Gold",
+    "price": 299.9,
+    "old_price": 999.7,
+    "discount_type": "percent",
+    "discount_value": 70,
+    "discount_label": "999.7 ₼ → 299.9 ₼",
+    "image_url": "https://evfemiya.az/test/pro/img/8697918792183/8697918792183-1.jpg"
+   }
+  ]
+ },
+ "salonbazari-seed": {
+  "name": "Salonbazari",
+  "seen": "2026-11-17T15:46:11.782Z",
+  "total": 48,
+  "items": [
+   {
+    "title": "100 ML Burberry Her Burberry",
+    "price": 60,
+    "old_price": 150,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "150 ₼ → 60 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-4d71bb35-857b-4d50-a4c0-7307ad72f2c6.webp"
+   },
+   {
+    "title": "Carolina Herrera La Bomba",
+    "price": 56,
+    "old_price": 140,
+    "discount_type": "percent",
+    "discount_value": 60,
+    "discount_label": "140 ₼ → 56 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-5a58ada0-269f-4739-a9d8-473c6627b184.webp"
+   },
+   {
+    "title": "Creed Aventus Absolu",
+    "price": 58.5,
+    "old_price": 130,
+    "discount_type": "percent",
+    "discount_value": 55,
+    "discount_label": "130 ₼ → 58.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-9a1b1fe9-5a10-49ed-89e4-3d63bfd2408b.webp"
+   },
+   {
+    "title": "UTU FENI",
+    "price": 32.5,
+    "old_price": 65,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "65 ₼ → 32.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-ce9e841d-f033-42ad-ace3-a6aa31da7ad2.webp"
+   },
+   {
+    "title": "UTU FENi",
+    "price": 32.5,
+    "old_price": 65,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "65 ₼ → 32.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-149732bd-b15b-4c9f-95a2-070add0004bb.webp"
+   },
+   {
+    "title": "UTU FENI NOVA",
+    "price": 32.5,
+    "old_price": 65,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "65 ₼ → 32.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-38d5a794-77b3-4641-ad2e-71fe01ea5f47.webp"
+   },
+   {
+    "title": "Mercedec2000",
+    "price": 17.5,
+    "old_price": 35,
+    "discount_type": "percent",
+    "discount_value": 50,
+    "discount_label": "35 ₼ → 17.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-415efa37-3c9b-4260-9b3a-2f0f7289daa4.webp"
+   },
+   {
+    "title": "50 ML Jo malone Orris Sandalwood",
+    "price": 66,
+    "old_price": 110,
+    "discount_type": "percent",
+    "discount_value": 40,
+    "discount_label": "110 ₼ → 66 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-ca49bb08-cc99-441d-a773-76d86ef4288b.webp"
+   },
+   {
+    "title": "Permanent",
+    "price": 66,
+    "old_price": 110,
+    "discount_type": "percent",
+    "discount_value": 40,
+    "discount_label": "110 ₼ → 66 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-5c9b6e26-ad5c-4033-8a23-2c4330742409.webp"
+   },
+   {
+    "title": "Estel Haute Couture Saç spreyi",
+    "price": 12,
+    "old_price": 20,
+    "discount_type": "percent",
+    "discount_value": 40,
+    "discount_label": "20 ₼ → 12 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-e4ca0784-d97e-4057-a900-dcda1a67e7d7.png"
+   },
+   {
+    "title": "ALMAZ VE TOZ DERMOBRZIYA",
+    "price": 1960,
+    "old_price": 2800,
+    "discount_type": "percent",
+    "discount_value": 30,
+    "discount_label": "2 800 ₼ → 1 960 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-95361394-cb69-429b-9b0e-7b058643a3ab.webp"
+   },
+   {
+    "title": "BİO MASAJ",
+    "price": 525,
+    "old_price": 750,
+    "discount_type": "percent",
+    "discount_value": 30,
+    "discount_label": "750 ₼ → 525 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-fbb75c99-e0d3-4cff-bcce-a8f53c9f5072.webp"
+   },
+   {
+    "title": "İnfraqırmızı işiq (saç bakimi)",
+    "price": 196,
+    "old_price": 280,
+    "discount_type": "percent",
+    "discount_value": 30,
+    "discount_label": "280 ₼ → 196 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-d5c08bae-de60-4168-b870-89f4ec7080f6.webp"
+   },
+   {
+    "title": "Termo yorğan cihazi",
+    "price": 298.2,
+    "old_price": 420,
+    "discount_type": "percent",
+    "discount_value": 29,
+    "discount_label": "420 ₼ → 298.20 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-4a4b5c43-402d-4867-86e7-fcf64b4701dc.webp"
+   },
+   {
+    "title": "LED İSİK",
+    "price": 60.35,
+    "old_price": 85,
+    "discount_type": "percent",
+    "discount_value": 29,
+    "discount_label": "85 ₼ → 60.35 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-2b3ce251-1dfe-4589-9354-03626b478508.webp"
+   },
+   {
+    "title": "ESTEL AIREX saç spreyi",
+    "price": 9.99,
+    "old_price": 13.5,
+    "discount_type": "percent",
+    "discount_value": 26,
+    "discount_label": "13.50 ₼ → 9.99 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-b4d1e17e-3c43-477d-afc4-2b39f619fc52.png"
+   },
+   {
+    "title": "Hydrafacial cihazi",
+    "price": 525,
+    "old_price": 700,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "700 ₼ → 525 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-58cd03c5-bcda-4d8f-8df5-328a143f644c.webp"
+   },
+   {
+    "title": "Dırnaq yonma cihazi",
+    "price": 67.5,
+    "old_price": 90,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "90 ₼ → 67.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-2b4654fc-8d86-45d0-8a8c-8f51ba6d9354.webp"
+   },
+   {
+    "title": "ESTEL Otium CHOCOLATIER \"Dark Classic\" (Тёмный шоколад) Saç və Bədən Baxım Dəsti",
+    "price": 30,
+    "old_price": 40,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "40 ₼ → 30 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-e9d73c79-be8a-4e83-bbdc-b02d533a1d96.png"
+   },
+   {
+    "title": "ESTEL CHOCOLATIER \"Ağ Şokolad\" (Белый шоколад) Saç Baxım Dəstidir.",
+    "price": 30,
+    "old_price": 40,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "40 ₼ → 30 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-095b994c-8b54-4727-9c48-eabc6836b575.png"
+   },
+   {
+    "title": "RF& kavitasiya",
+    "price": 900,
+    "old_price": 1200,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "1 200 ₼ → 900 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-5476b0ca-021b-4c9e-be90-72f2c8c42a42.webp"
+   },
+   {
+    "title": "5D RF&KAVİTASİYA",
+    "price": 1387.5,
+    "old_price": 1850,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "1 850 ₼ → 1 387.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-46bc2fb8-7b05-4a69-85c7-ea5d0012cda9.webp"
+   },
+   {
+    "title": "KARBON PİLİNG.TATTOO SİLƏN cihaz",
+    "price": 1387.5,
+    "old_price": 1850,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "1 850 ₼ → 1 387.50 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-329ee6d7-f4e0-448f-ad26-a40a323ce883.webp"
+   },
+   {
+    "title": "LED MOON LİGHT HQ- 55x",
+    "price": 56.25,
+    "old_price": 75,
+    "discount_type": "percent",
+    "discount_value": 25,
+    "discount_label": "75 ₼ → 56.25 ₼",
+    "image_url": "https://salonbazari.az/uploads/images/listings-5b06c316-21cf-455a-b362-e2ca6019518a.webp"
+   }
+  ]
+ },
+ "supertoys-seed": {
+  "name": "Supertoys",
+  "seen": "2026-11-29T14:30:53.325Z",
+  "total": 87,
+  "items": [
+   {
+    "title": "Robot yumurta HATCHWIZARD D730",
+    "price": 5,
+    "old_price": 37,
+    "discount_type": "percent",
+    "discount_value": 86,
+    "discount_label": "37,00 ₼ → 5,00 ₼",
+    "image_url": "https://www.supertoys.az/robot-yumurta-hatchwizard-d730-surpriz-oyuncaqlar-25017-12-K.jpg"
+   },
+   {
+    "title": "Ördək lotka 8366-28A",
+    "price": 2,
+    "old_price": 13,
+    "discount_type": "percent",
+    "discount_value": 85,
+    "discount_label": "13,00 ₼ → 2,00 ₼",
+    "image_url": "https://www.supertoys.az/ordk-lotka-8366-28a-ana-v-usaq-10983-77-K.png"
+   },
+   {
+    "title": "Ukrayina mozaika 3381",
+    "price": 2,
+    "old_price": 13,
+    "discount_type": "percent",
+    "discount_value": 85,
+    "discount_label": "13,00 ₼ → 2,00 ₼",
+    "image_url": "https://www.supertoys.az/ukrayina-mozaika-3381-zehni-inkisaf-mhsullar-24574-14-K.jpg"
+   },
+   {
+    "title": "Taxta pazl (378-21)",
+    "price": 2,
+    "old_price": 13,
+    "discount_type": "percent",
+    "discount_value": 85,
+    "discount_label": "13,00 ₼ → 2,00 ₼",
+    "image_url": "https://www.supertoys.az/taxta-pazl-378-21-taxta-oyuncaqlar-16019-10-K.png"
+   },
+   {
+    "title": "Bubble ayı (62-3) HN1868-1",
+    "price": 3,
+    "old_price": 19,
+    "discount_type": "percent",
+    "discount_value": 84,
+    "discount_label": "19,00 ₼ → 3,00 ₼",
+    "image_url": "https://www.supertoys.az/bubble-ayi-62-3-hn1868-1-hamam-oyuncaqlari-10380-72-K.webp"
+   },
+   {
+    "title": "Səbət İşıqlı 669-1",
+    "price": 5,
+    "old_price": 30,
+    "discount_type": "percent",
+    "discount_value": 83,
+    "discount_label": "30,00 ₼ → 5,00 ₼",
+    "image_url": "https://www.supertoys.az/sbt-isiqli-669-1-mist-oyuncaqlari-24242-13-K.jpg"
+   },
+   {
+    "title": "Hədəf tapancası B3227 (350-31)",
+    "price": 10,
+    "old_price": 60,
+    "discount_type": "percent",
+    "discount_value": 83,
+    "discount_label": "60,00 ₼ → 10,00 ₼",
+    "image_url": "https://www.supertoys.az/hdf-tapancasi-b3227-350-31-digr-silahlar-27428-33-K.jpg"
+   },
+   {
+    "title": "Taxta böcək oyunu EL-13",
+    "price": 4,
+    "old_price": 23,
+    "discount_type": "percent",
+    "discount_value": 83,
+    "discount_label": "23,00 ₼ → 4,00 ₼",
+    "image_url": "https://www.supertoys.az/taxta-bock-oyunu-el-13-taxta-oyuncaqlar-16043-10-K.png"
+   },
+   {
+    "title": "DINO - fırlanan fəvvarə (73-2) WX2308",
+    "price": 3,
+    "old_price": 18,
+    "discount_type": "percent",
+    "discount_value": 83,
+    "discount_label": "18,00 ₼ → 3,00 ₼",
+    "image_url": "https://www.supertoys.az/dino-firlanan-fvvar-73-2-wx2308-digr-masaustu-oyunlar-10493-73-K.jpg"
+   },
+   {
+    "title": "Ördək - fırlanan fəvvarə (73-3)",
+    "price": 3,
+    "old_price": 18,
+    "discount_type": "percent",
+    "discount_value": 83,
+    "discount_label": "18,00 ₼ → 3,00 ₼",
+    "image_url": "https://www.supertoys.az/ordk-firlanan-fvvar-73-3-digr-masaustu-oyunlar-10522-73-K.jpg"
+   },
+   {
+    "title": "Puzzle Squid Game 500 ədəd 88001-23",
+    "price": 2,
+    "old_price": 11,
+    "discount_type": "percent",
+    "discount_value": 82,
+    "discount_label": "11,00 ₼ → 2,00 ₼",
+    "image_url": "https://www.supertoys.az/puzzle-squid-game-500-dd-88001-23-karton-pazllar-25082-13-K.jpg"
+   },
+   {
+    "title": "Nərdivan Karusel 688-7/9/10",
+    "price": 2,
+    "old_price": 11,
+    "discount_type": "percent",
+    "discount_value": 82,
+    "discount_label": "11,00 ₼ → 2,00 ₼",
+    "image_url": "https://www.supertoys.az/nrdivan-karusel-688-7910-oyuncaqlar-27849-31-K.jpg"
+   },
+   {
+    "title": "RU. Mətbəx 602",
+    "price": 25,
+    "old_price": 140,
+    "discount_type": "percent",
+    "discount_value": 82,
+    "discount_label": "140,00 ₼ → 25,00 ₼",
+    "image_url": "https://www.supertoys.az/ru-mtbx-602-mtbxlr-23970-13-K.jpg"
+   },
+   {
+    "title": "Mozayka Rezin 365-26 (143-3)",
+    "price": 4,
+    "old_price": 22,
+    "discount_type": "percent",
+    "discount_value": 82,
+    "discount_label": "22,00 ₼ → 4,00 ₼",
+    "image_url": "https://www.supertoys.az/mozayka-rezin-365-26-143-3-zehni-inkisaf-mhsullar-24536-14-K.jpg"
+   },
+   {
+    "title": "Yeni İl İşığı 705-11 YY MP3",
+    "price": 10,
+    "old_price": 56,
+    "discount_type": "percent",
+    "discount_value": 82,
+    "discount_label": "56,00 ₼ → 10,00 ₼",
+    "image_url": "https://www.supertoys.az/yeni-il-isigi-705-11-yy-mp3-digr-elektronikalar-13568-96-K.png"
+   },
+   {
+    "title": "Skeyt Longboard 15866-5",
+    "price": 15,
+    "old_price": 84,
+    "discount_type": "percent",
+    "discount_value": 82,
+    "discount_label": "84,00 ₼ → 15,00 ₼",
+    "image_url": "https://www.supertoys.az/skeyt-longboard-15866-5-skeytlr-15486-10-K.png"
+   },
+   {
+    "title": "Fiqur 59-6 (GODZILLA VS KONG)",
+    "price": 5,
+    "old_price": 26,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "26,00 ₼ → 5,00 ₼",
+    "image_url": "https://www.supertoys.az/fiqur-59-6-godzilla-vs-kong-qhrmanlar-24921-19-K.jpg"
+   },
+   {
+    "title": "Tapança COP-357 (304-955/957) BH669",
+    "price": 5,
+    "old_price": 27,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "27,00 ₼ → 5,00 ₼",
+    "image_url": "https://www.supertoys.az/tapanca-cop-357-304-955957-bh669-tapanca-27395-33-K.jpg"
+   },
+   {
+    "title": "RU. Karusel 01977",
+    "price": 8,
+    "old_price": 42,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "42,00 ₼ → 8,00 ₼",
+    "image_url": "https://www.supertoys.az/ru-karusel-01977-ana-v-usaq-23803-77-K.jpg"
+   },
+   {
+    "title": "Skeyt Longboard 50-4",
+    "price": 15,
+    "old_price": 77,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "77,00 ₼ → 15,00 ₼",
+    "image_url": "https://www.supertoys.az/skeyt-longboard-50-4-skeytlr-15489-10-K.png"
+   },
+   {
+    "title": "Danışan Qələm Dovşan 304-971 Q10",
+    "price": 14,
+    "old_price": 73,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "73,00 ₼ → 14,00 ₼",
+    "image_url": "https://www.supertoys.az/danisan-qelem-dovsan-304-971-q10-oyuncaqlar-23179-19-K.jpg"
+   },
+   {
+    "title": "Gece Lampası 184-11/12",
+    "price": 3,
+    "old_price": 16,
+    "discount_type": "percent",
+    "discount_value": 81,
+    "discount_label": "16,00 ₼ → 3,00 ₼",
+    "image_url": "https://www.supertoys.az/gece-lampasi-184-1112-gec-lampasi-22605-17-K.jpg"
+   },
+   {
+    "title": "Elek Tapanca Gel 827-5 (195-1)",
+    "price": 10,
+    "old_price": 51,
+    "discount_type": "percent",
+    "discount_value": 80,
+    "discount_label": "51,00 ₼ → 10,00 ₼",
+    "image_url": "https://www.supertoys.az/elek-tapanca-gel-827-5-195-1-tapanca-24434-14-K.jpg"
+   },
+   {
+    "title": "Kukla Barbie 323-36 LLQ89012",
+    "price": 4,
+    "old_price": 15,
+    "discount_type": "percent",
+    "discount_value": 73,
+    "discount_label": "15,00 ₼ → 4,00 ₼",
+    "image_url": "https://www.supertoys.az/kukla-barbie-323-36-llq89012-barbie-dolls-25106-19-K.jpg"
+   }
+  ]
+ },
+ "casio-seed": {
+  "name": "Casio",
+  "seen": "2026-12-24T13:07:03.428Z",
+  "total": 30,
+  "items": [
+   {
+    "title": "EDIFICE EF-539D-1A2VUDF",
+    "price": 288.15,
+    "old_price": 339,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "339 ₼ → 288.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/EDIFICE-EF-539D-1A2VUDF.jpg"
+   },
+   {
+    "title": "CASIO W-220H-1AVDF",
+    "price": 92.65,
+    "old_price": 109,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "109 ₼ → 92.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/08/CASIO-W-220H-1AVDF.jpg"
+   },
+   {
+    "title": "CASIO W-220H-1A3VDF",
+    "price": 92.65,
+    "old_price": 109,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "109 ₼ → 92.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/08/CASIO-W-220H-1A3VDF.jpg"
+   },
+   {
+    "title": "CASIO W-215H-4AVDF",
+    "price": 50.15,
+    "old_price": 59,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "59 ₼ → 50.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/CASIO-W-215H-4AVDF.jpg"
+   },
+   {
+    "title": "CASIO LTP-1335D-1AVDF",
+    "price": 84.15,
+    "old_price": 99,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "99 ₼ → 84.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/CASIO-LTP-1335D-1AVDF.jpg"
+   },
+   {
+    "title": "CASIO LTP-V002D-1B3UDF",
+    "price": 67.15,
+    "old_price": 79,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "79 ₼ → 67.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/CASIO-LTP-V002D-1B3UDF.jpg"
+   },
+   {
+    "title": "G-SHOCK GM-S5600PG-4DR",
+    "price": 381.65,
+    "old_price": 449,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "449 ₼ → 381.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GM-S5600PG-4DR.jpg"
+   },
+   {
+    "title": "G-SHOCK DW-6900SHB-7DR",
+    "price": 245.65,
+    "old_price": 289,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "289 ₼ → 245.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2026/07/G-SHOCK-DW-6900SHB-7DR.jpg"
+   },
+   {
+    "title": "EDIFICE ECB-2200P-1ADF",
+    "price": 424.15,
+    "old_price": 499,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "499 ₼ → 424.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/06/EDIFICE-ECB-2200P-1ADF.jpg"
+   },
+   {
+    "title": "G-SHOCK GMA-S2100SK-4ADR",
+    "price": 245.65,
+    "old_price": 289,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "289 ₼ → 245.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GMA-S2100SK-4ADR.jpg"
+   },
+   {
+    "title": "G-SHOCK GMA-S2100SK-2ADR",
+    "price": 245.65,
+    "old_price": 289,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "289 ₼ → 245.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GMA-S2100SK-2ADR.jpg"
+   },
+   {
+    "title": "G-SHOCK GMA-S120GB-1ADR",
+    "price": 313.65,
+    "old_price": 369,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "369 ₼ → 313.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GMA-S120GB-1ADR.jpg"
+   },
+   {
+    "title": "G-SHOCK GM-S2100GB-1ADR",
+    "price": 415.65,
+    "old_price": 489,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "489 ₼ → 415.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GM-S2100GB-1ADR.jpg"
+   },
+   {
+    "title": "EDIFICE EFK-200D-2ADR",
+    "price": 679.15,
+    "old_price": 799,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "799 ₼ → 679.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2026/07/EDIFICE-EFK-200D-2ADR.jpg"
+   },
+   {
+    "title": "CASIO MTP-M305L-7AVDF",
+    "price": 194.65,
+    "old_price": 229,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "229 ₼ → 194.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/CASIO-MTP-M305L-7AVDF.jpg"
+   },
+   {
+    "title": "CASIO LTP-1335D-4AVDF",
+    "price": 92.65,
+    "old_price": 109,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "109 ₼ → 92.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/CASIO-LTP-1335D-4AVDF.jpg"
+   },
+   {
+    "title": "EDIFICE EFS-S650DC-1ADF",
+    "price": 534.65,
+    "old_price": 629,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "629 ₼ → 534.65 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/07/EDIFICE-EFS-S650DC-1ADF.jpg"
+   },
+   {
+    "title": "G-SHOCK GWG-1000-1A1DR",
+    "price": 1274.15,
+    "old_price": 1499,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "1499 ₼ → 1274.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GWG-1000-1A1DR.jpg"
+   },
+   {
+    "title": "CASIO A130WE-3ADF",
+    "price": 152.15,
+    "old_price": 179,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "179 ₼ → 152.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2026/08/CASIO-A130WE-3ADF.jpg"
+   },
+   {
+    "title": "CASIO MQ-24GA-1ADF",
+    "price": 135.15,
+    "old_price": 159,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "159 ₼ → 135.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2026/06/CASIO-MQ-24GA-1ADF.jpg"
+   },
+   {
+    "title": "G-SHOCK GST-B100D-1ADR",
+    "price": 849.15,
+    "old_price": 999,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "999 ₼ → 849.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GST-B100D-1ADR.jpg"
+   },
+   {
+    "title": "G-SHOCK GA-B001-4ADR",
+    "price": 271.15,
+    "old_price": 319,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "319 ₼ → 271.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/G-SHOCK-GA-B001-4ADR.jpg"
+   },
+   {
+    "title": "CASIO MTP-M300D-2AVDF",
+    "price": 186.15,
+    "old_price": 219,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "219 ₼ → 186.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/04/CASIO-MTP-M300D-2AVDF.jpg"
+   },
+   {
+    "title": "CASIO A168WEGB-1BDF",
+    "price": 169.15,
+    "old_price": 199,
+    "discount_type": "percent",
+    "discount_value": 15,
+    "discount_label": "199 ₼ → 169.15 ₼",
+    "image_url": "https://casio.az/wp-content/uploads/2025/01/wevweve.jpg"
+   }
+  ]
+ },
+ "decoliv-seed": {
+  "name": "Decoliv",
+  "seen": "2026-11-26T20:41:21.252Z",
+  "end": "2026-11-30T19:59:59.999Z",
+  "total": 26,
+  "items": [
+   {
+    "title": "Runner 35x180 sm",
+    "price": 8.9,
+    "old_price": 14.9,
+    "discount_type": "percent",
+    "discount_value": 40,
+    "discount_label": "14.90 ₼ → 8.90 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/a5f6a1f81632196bfbba.jpg"
+   },
+   {
+    "title": "Ayaqlı həsir səbət 22x20 sm",
+    "price": 9.24,
+    "old_price": 14.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "14.90 ₼ → 9.24 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/86c5b8ff9abe7579fe85.jpg"
+   },
+   {
+    "title": "Yumru həsir xalça 100 sm",
+    "price": 21.6,
+    "old_price": 34.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "34.90 ₼ → 21.60 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/4adb9573c8d08b1e6a79.jpg"
+   },
+   {
+    "title": "Hamam tərliyi",
+    "price": 1.8,
+    "old_price": 2.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "2.90 ₼ → 1.80 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/4298edc1bd96840451ac.jpg"
+   },
+   {
+    "title": "6-lı hamam dəsti, ağ, taxta qapaqlı",
+    "price": 18.5,
+    "old_price": 29.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "29.90 ₼ → 18.50 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/cf94e7e03d06d2235bf3.jpg"
+   },
+   {
+    "title": "Hamam ayaqaltısı 69x35 sm",
+    "price": 4.9,
+    "old_price": 7.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "7.90 ₼ → 4.90 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/100023a784cf876bdca8.jpg"
+   },
+   {
+    "title": "Çörək və saxlama qabı dəsti (4-lü)",
+    "price": 27.8,
+    "old_price": 44.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "44.90 ₼ → 27.80 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/028fa86f6b827e40d2b9.jpg"
+   },
+   {
+    "title": "Qara tutacaqlı səbət 24x22 sm",
+    "price": 4.9,
+    "old_price": 7.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "7.90 ₼ → 4.90 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/0f6a5fb16432791745f9.jpg"
+   },
+   {
+    "title": "Qulplu həsir səbət 24x22 sm",
+    "price": 4.9,
+    "old_price": 7.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "7.90 ₼ → 4.90 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/6e62d2a68338b0af53e2.jpg"
+   },
+   {
+    "title": "Naxışlı həsir səbət 25x18 sm",
+    "price": 6.76,
+    "old_price": 10.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "10.90 ₼ → 6.76 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/1b6b429fe43f7ef8c464.jpg"
+   },
+   {
+    "title": "Saxlama qabı dəsti (3-lü, sarımsaq, kartof, soğan)",
+    "price": 24.75,
+    "old_price": 39.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "39.90 ₼ → 24.75 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/f09e7e7ca57ccd219529.jpg"
+   },
+   {
+    "title": "Süni bitki orxideya 65 sm",
+    "price": 24.7,
+    "old_price": 39.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "39.90 ₼ → 24.70 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/9baa750d803b8bc9a659.jpg"
+   },
+   {
+    "title": "4-lü hamam dəsti, keramik, yumru halqalı",
+    "price": 16.7,
+    "old_price": 26.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "26.90 ₼ → 16.70 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/21518eb35fec7819ed18.jpg"
+   },
+   {
+    "title": "Pişik şəkilli pled 180x130 sm",
+    "price": 18.5,
+    "old_price": 29.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "29.90 ₼ → 18.50 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/8cf37bb8fdb6f8598f3f.jpg"
+   },
+   {
+    "title": "Muncuqlu qulplu həsir səbət 25x18 sm",
+    "price": 3.66,
+    "old_price": 5.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "5.90 ₼ → 3.66 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/224ee53544fffec6c3b3.jpg"
+   },
+   {
+    "title": "BDO fırça qabı 8x5x20 sm",
+    "price": 3.4,
+    "old_price": 5.5,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "5.50 ₼ → 3.40 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/202b14362dc6f6a647f7.jpg"
+   },
+   {
+    "title": "Toxunma torlu qulplu həsir səbət 21x15 sm",
+    "price": 9.24,
+    "old_price": 14.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "14.90 ₼ → 9.24 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/b6564b1064dea39b0943.jpg"
+   },
+   {
+    "title": "Dəri runner 90 sm",
+    "price": 2.8,
+    "old_price": 4.5,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "4.50 ₼ → 2.80 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/1644b5db9144e9a532b4.jpg"
+   },
+   {
+    "title": "Qulplu hündür həsir səbət 13x34 sm",
+    "price": 4.9,
+    "old_price": 7.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "7.90 ₼ → 4.90 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/32a9329ee776a31daa4b.jpg"
+   },
+   {
+    "title": "Zebra naxışlı səbət orqanayzer",
+    "price": 7.99,
+    "old_price": 12.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "12.90 ₼ → 7.99 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/ac2598de14a51b7f4301.jpg"
+   },
+   {
+    "title": "Hamam ayaqaltısı 69x39 sm",
+    "price": 5.5,
+    "old_price": 8.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "8.90 ₼ → 5.50 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/4166af6ab7a1ec90704c.jpg"
+   },
+   {
+    "title": "Laptop çantası 34x25 sm",
+    "price": 9.25,
+    "old_price": 14.9,
+    "discount_type": "percent",
+    "discount_value": 38,
+    "discount_label": "14.90 ₼ → 9.25 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/3e1eca8a2750c39d0005.jpg"
+   },
+   {
+    "title": "Qırmızı süfrə 138x220 sm",
+    "price": 26,
+    "old_price": 39.9,
+    "discount_type": "percent",
+    "discount_value": 35,
+    "discount_label": "39.90 ₼ → 26.00 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/2151fffe2c82cf00dfe4.jpg"
+   },
+   {
+    "title": "BDO orqanayzer 24x17x20 sm",
+    "price": 19,
+    "old_price": 29,
+    "discount_type": "percent",
+    "discount_value": 34,
+    "discount_label": "29.00 ₼ → 19.00 ₼",
+    "image_url": "https://lzsanyxptvziidujidgi.supabase.co/storage/v1/object/public/catalog-items/store-mirror/decoliv-seed/a0c70aefe5d8ad3f9c90.jpg"
+   }
+  ]
+ }
+}

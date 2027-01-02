@@ -63,11 +63,14 @@ test("the menu is there on a phone too, and 'endirimlər' always means the home 
   assert.match(pages[campaignPath(deal(1, "era", "tv", 10))], /Endirimlər<\/a> › <a href="\/endirimler\/elektronika\/">Elektronika<\/a> › <span>Mal 1</);
 });
 
-test("a catalog links to its store page only when there is one (Wolt Market had none: a dead link)", () => {
+test("a catalog page shows the market's other deals itself, no link back to the store page", () => {
   const market = (slug, name) => ({ store: { slug, name }, total: 40, subcats: [{ name: "Süd məhsulları", count: 40 }], items: [{ id: "i1", title: "Süd", old_price: 2, new_price: 1, discount_pct: 50, end_date: "2027-01-05T00:00:00Z", image_url: "https://s.test/1.jpg" }], catalogs: [] });
   const markets = [market("bravo", "Bravo"), market("wolt-market-seed", "Wolt Market")];
-  const { pages } = buildJurnal(markets, NOW, {}, new Set(["bravo"]));
-  assert.match(pages["/endirim-jurnali/bravo/"], /href="\/magaza\/bravo\/"/);
+  const { pages } = buildJurnal(markets, NOW, {}, new Map([["bravo", [deal(1, "bravo", "market", 10)]]]));
+  assert.doesNotMatch(pages["/endirim-jurnali/bravo/"], /href="\/magaza\/bravo\//);
+  assert.match(pages["/endirim-jurnali/bravo/"], /<h2>Bravo: digər aksiyalar<\/h2>/);
+  assert.ok(pages["/endirim-jurnali/bravo/"].includes(campaignPath(deal(1, "bravo", "market", 10))));
+  assert.doesNotMatch(pages["/endirim-jurnali/wolt-market/"], /digər aksiyalar/);
   assert.doesNotMatch(pages["/endirim-jurnali/wolt-market/"], /href="\/magaza\/wolt-market\/"/);
   assert.match(pages["/endirim-jurnali/wolt-market/"], /href="\/endirimler\/market\/">Bütün market endirimləri/);
 });
