@@ -4,7 +4,7 @@
 // Accounts, saved deals, filters and the other languages stay in /app/.
 import {
   APP_STORE_URL, EVENTS, JURNAL_HUB, PLAY_LINK, SITE, azDay, badge, campaignPath, catalogPeriod, esc, eventInSeason, eventYear, inEvent,
-  isHttpUrl, jsonLd, jurnalPath, manat, percentOf, periodText, pricesOf, sharperLogo, thumb, urlSlug, OG_IMAGE,
+  isHttpUrl, jsonLd, jurnalPath, manat, percentOf, periodText, pricesOf, sharperLogo, thumb, OG_IMAGE, storePath,
 } from "./generate.mjs";
 
 const DAY = 24 * 3600_000;
@@ -268,7 +268,7 @@ ${ld}
 </div></section>
 ${row({ id: "row-top", title: "Bu günün ən böyük endirimləri", hint: "Qiyməti mağazanın saytında yoxlanılıb, hər mağazadan növbə ilə", cards: top.map(dealCard), more: { href: "/endirimler/", label: "Hamısına baxın" } })}${row({ id: "row-catalogs", title: "Market kataloqları", hint: "Köhnə və yeni qiymətlə, vərəqləmədən", cards: markets.map(catalogCard), more: { href: JURNAL_HUB, label: "Bütün kataloqlar" } })}${row({ id: "row-ending", title: "Bitməsinə az qalıb", hint: "Növbəti 7 gündə bitən endirimlər", cards: ending.map(dealCard), more: { href: appLink("/axtaris?sort=ending"), label: "Hamısına baxın" } })}${season.join("")}<section class="section" aria-labelledby="home-stores"><div class="shell">
 <div class="section-head"><h2 id="home-stores">Ən çox endirimi olan mağazalar</h2><a class="link" href="/magazalar/">Bütün mağazalar</a></div>
-<ul class="store-band">${busiest.map((s) => `<li><a class="store-pill" href="/magaza/${urlSlug(s.slug)}/">${logo(s, 38)}<span>${esc(s.name)} <small class="num">${count(s.items.length)}</small></span></a></li>`).join("")}</ul>
+<ul class="store-band">${busiest.map((s) => `<li><a class="store-pill" href="${storePath(s.slug)}">${logo(s, 38)}<span>${esc(s.name)} <small class="num">${count(s.items.length)}</small></span></a></li>`).join("")}</ul>
 </div></section>
 ${row({ id: "row-new", title: "Yeni gələnlər", hint: "Dropy.az-a son əlavə olunanlar", cards: fresh.map(dealCard), more: { href: appLink("/axtaris?sort=new"), label: "Hamısına baxın" } })}<section class="section home-about" aria-labelledby="home-about"><div class="shell">
 <h2 id="home-about">Endirimlər haradan gəlir?</h2>
